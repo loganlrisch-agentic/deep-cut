@@ -193,5 +193,36 @@
     return api('/api/puzzle', { method: 'POST', body: { game, date, score, playerId: playerId(), ...(isPractice ? { practice: true } : {}) } });
   }
 
-  window.DC = { esc, local, isPractice, playerId, api, gate, openSignup, footerSignup, practiceBar, share, countdown, bars, submitResult };
+  // ---------- Keep playing ----------
+
+  const todayET = () => new Intl.DateTimeFormat('en-CA', { timeZone: 'America/New_York', year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date());
+  const GAMES = [
+    { id: 'deep-cut', name: 'Deep Cut', url: '/deep-cut/', blurb: 'Five prompts. The rarer your right answer, the more it scores.', done: (d) => { const s = local.get(`deepcut:v1:${d}`); return Boolean(s && s.phase === 'done'); } },
+    { id: 'crowd', name: 'Crowd Control', url: '/crowd-control/', blurb: "You're the DJ. Five requests, keep the floor full.", done: (d) => { const s = local.get(`deepcut:v1:crowd:${d}`); return Boolean(s && s.phase === 'done'); } },
+    { id: 'rewind', name: 'Rewind', url: '/rewind/', blurb: 'Build a timeline of five songs, one at a time.', done: (d) => { const s = local.get(`deepcut:v1:rewind:${d}`); return Boolean(s && s.done); } },
+    { id: 'riffle', name: 'Riffle', url: '/riffle/', blurb: "Guess the day's music word. One guess per letter.", done: (d) => { const s = local.get(`deepcut:v1:riffle:${d}`); return Boolean(s && s.done); } },
+    { id: 'four', name: 'Four on the Floor', url: '/four-on-the-floor/', blurb: 'Sort 16 music tiles into four hidden groups.', done: (d) => { const s = local.get(`deepcut:v1:four:${d}`); return Boolean(s && s.done); } },
+  ];
+
+  // Shows the other games, the ones not played yet today first.
+  function moreGames(el, currentId) {
+    if (!el) return;
+    const d = todayET();
+    const others = GAMES.filter((g) => g.id !== currentId).map((g) => ({ ...g, played: g.done(d) }));
+    others.sort((a, b) => Number(a.played) - Number(b.played));
+    const left = others.filter((g) => !g.played).length;
+    const note = left === 0
+      ? "You've played every game today. New ones drop at midnight."
+      : left === others.length
+        ? `${others.length} more games are waiting for you today.`
+        : `${left} more ${left === 1 ? 'game' : 'games'} left to play today.`;
+    el.className = 'more-games';
+    el.innerHTML = `<h3>Keep playing</h3><p>${esc(note)}</p>
+      <ul class="mg-list">${others.map((g) => `<li><a class="mg-card${g.played ? ' played' : ''}" href="${g.url}">
+        <p class="mg-name">${esc(g.name)}</p><p class="mg-blurb">${esc(g.blurb)}</p><span class="mg-tag">${g.played ? 'Played ✓' : 'Play'}</span>
+      </a></li>`).join('')}</ul>
+      <a class="all-games" href="/" style="justify-self:start;background:#efeee9;color:#131313"><span class="all-games-icon" aria-hidden="true"><i></i><i></i><i></i><i></i></span>See all games</a>`;
+  }
+
+  window.DC = { esc, local, isPractice, playerId, api, gate, openSignup, footerSignup, practiceBar, share, countdown, bars, submitResult, moreGames };
 })();

@@ -59,7 +59,7 @@
 <div class="shell">
   <header class="top">
     <h1 class="brand"><a href="/">Deep Cut Daily</a></h1>
-    <span class="crumb" id="crumb">Riffle</span>
+    <a class="all-games" href="/"><span class="all-games-icon" aria-hidden="true"><i></i><i></i><i></i><i></i></span>All games</a>
   </header>
   <div id="practice" hidden></div>
   <main id="view" tabindex="-1"><p class="muted">Loading today's word…</p></main>
@@ -162,6 +162,7 @@
       ${data.puzzle.fact ? `<p class="fact">${esc(data.puzzle.fact)}</p>` : ''}
       <div class="row"><button class="btn" type="button" id="copy">Copy results</button><button class="btn btn-quiet" type="button" id="again">${DC.isPractice ? 'Play again' : 'Play again for practice'}</button><span class="copied" id="copied" role="status"></span></div>
       <div class="spread" id="spread"><h3>How everyone did today</h3><p class="spread-note">Loading…</p></div>
+      <div id="more-games"></div>
       <p class="countdown muted">Next word in <b id="countdown">--:--:--</b></p>
     </section>`;
   }
@@ -177,6 +178,7 @@
     $('#copy').addEventListener('click', () => DC.share(shareText(), $('#copied'), $('#copy').parentElement));
     $('#again').addEventListener('click', playAgain);
     stopCountdown = DC.countdown($('#countdown'), data.nextResetAt, () => location.reload());
+    DC.moreGames($('#more-games'), 'riffle');
     try {
       const r = await DC.submitResult('riffle', S.date, score());
       S.sent = true; save();
@@ -264,7 +266,6 @@
       }
       return;
     }
-    $('#crumb').textContent = `Riffle No. ${data.number}`;
     const saved = DC.local.get(key(data.date));
     S = saved && saved.date === data.date && Array.isArray(saved.guesses) ? saved : fresh();
     await loadWords(N());

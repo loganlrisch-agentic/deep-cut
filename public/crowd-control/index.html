@@ -69,7 +69,7 @@
 <div class="shell">
   <header class="top">
     <h1 class="brand"><a href="/">Deep Cut Daily</a></h1>
-    <span class="crumb" id="crumb">Crowd Control</span>
+    <a class="all-games" href="/"><span class="all-games-icon" aria-hidden="true"><i></i><i></i><i></i><i></i></span>All games</a>
   </header>
   <div id="practice" hidden></div>
   <main id="view" tabindex="-1"><p class="muted">Loading tonight's gig…</p></main>
@@ -314,12 +314,14 @@
         <ol class="setlist">${rows}</ol>
         <div class="row"><button class="btn" type="button" id="copy">Copy results</button><button class="btn btn-quiet" type="button" id="again">${DC.isPractice ? 'Play again' : 'Play again for practice'}</button><span class="copied" id="copied" role="status"></span></div>
         <div class="spread" id="spread" ${pending ? 'hidden' : ''}><h3>How everyone did tonight</h3><p class="spread-note">Loading…</p></div>
-        <p class="countdown muted">Next gig in <b id="countdown">--:--:--</b></p>
+        <div id="more-games"></div>
+      <p class="countdown muted">Next gig in <b id="countdown">--:--:--</b></p>
       </div>`;
     $('#copy').addEventListener('click', () => DC.share(shareText(), $('#copied'), $('#copy').parentElement));
     $('#again').addEventListener('click', playAgain);
     view.querySelectorAll('[data-retry]').forEach((b) => b.addEventListener('click', () => { renderEnd(); judge(Number(b.dataset.retry)); }));
     stopCountdown = DC.countdown($('#countdown'), data.nextResetAt, () => location.reload());
+    DC.moreGames($('#more-games'), 'crowd');
     if (!pending && !S.picks.some((p) => p && p.status === 'error')) loadSpread(score);
   }
 
@@ -366,7 +368,6 @@
     }
     const sn = Date.parse(data.serverNow || '');
     clockOffset = Number.isNaN(sn) ? 0 : sn - Date.now();
-    $('#crumb').textContent = `Crowd Control No. ${data.number}`;
     const saved = DC.local.get(key(data.date));
     S = saved && saved.date === data.date && Array.isArray(saved.picks) ? saved : fresh();
     render();
