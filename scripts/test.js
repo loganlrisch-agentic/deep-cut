@@ -217,7 +217,7 @@ async function main() {
     check('the old tier format still reads', v({ valid: true, tier: 'B_SIDE', canonical: 'X' }).tier === 'B_SIDE');
 
     console.log('Decades, not years');
-    check('a venue the page can\'t draw falls back to one that matches the event', sceneFor('A barn wedding in Vermont', 'spaceship') === 'ballroom' && sceneFor('A hoedown at the ranch', '') === 'barn' && sceneFor('Somewhere', '', '2026-11-04').length > 2);
+    check('a venue the page can\'t draw falls back to one that matches the event', sceneFor('A barn wedding in Vermont', 'spaceship') === 'ballroom' && sceneFor('A hoedown at the ranch', '') === 'barn' && sceneFor('A summer block party in Brooklyn', '') === 'block' && sceneFor('Somewhere', '', '2026-11-04').length > 2);
     check('a trainwreck stays a trainwreck even when the judge marks it invalid', parseCrowdVerdict({ valid: false, tier: 'TRAINWRECK' }).points === -50);
     const flagged = findYearPrompts(['Name a band from the 1990s', 'Name a song from the 80s', 'Name a song from 1987', "Name a hit from '87", 'Name a band from the early 80s', 'Name a rapper from the 2000s'].map((text) => ({ text })));
     check('prompts with a year are caught', flagged.length === 3 && flagged.every((t) => /1987|'87|early/.test(t)), JSON.stringify(flagged));

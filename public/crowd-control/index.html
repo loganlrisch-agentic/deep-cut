@@ -146,13 +146,14 @@
   let stage = null;
   let finaleShown = false;
   let stageAt = -1; // which request the venue is showing
-  const quiet = { sync() {}, arrive() {}, waiting() {}, react() {}, finale() {} };
+  const quiet = { sync() {}, arrive() {}, waiting() {}, react() {}, finale() {}, score() {} };
 
   function syncStage() {
     if (!stage) return;
     const current = S.phase === 'round' && !S.picks[S.index] ? S.index : -1;
     stageAt = current;
     stage.sync({ energy: energy(), picks: S.picks, current, names: reqs().map((r) => r.name) });
+    stage.score(total());
   }
 
   const save = () => DC.local.set(key(S.date), S);
@@ -288,6 +289,7 @@
       p.verdict = v;
       p.status = 'done';
       stage.react(i, v.tier, energy(i + 1));
+      stage.score(total());
     } catch (err) {
       p.status = 'error';
       p.error = err.message || 'The judge could not be reached.';

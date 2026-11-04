@@ -219,3 +219,251 @@
 .venue.blackout .v-glow { inset: 0; opacity: 0.55; mix-blend-mode: screen; animation: police 0.9s steps(1) infinite; }
 @keyframes police { 0% { background: radial-gradient(45% 60% at 28% 45%, #ff1f1f, transparent 70%); } 50% { background: radial-gradient(45% 60% at 72% 45%, #1f6bff, transparent 70%); } }
 .venue.blackout .led, .venue.blackout .tile, .venue.blackout .screen, .venue.blackout .bulb, .venue.blackout .neon { animation: none; opacity: 0.2; }
+
+/* ---- Outfits that match the room. Variants v0-v4 are given at random; v4 always goes without. ---- */
+.acc { display: none; position: absolute; left: 50%; z-index: 2; transform: translateX(-50%); pointer-events: none; }
+.p.dj .acc, .p.surfer .acc { display: none !important; }
+/* Cowboy hats in the barn. */
+.scene-barn .p:is(.v0, .v1, .v2) .acc { display: block; top: -0.9cqw; width: 2.2cqw; height: 1.2cqw; background: #8b5a2b; border-radius: 0.7cqw 0.7cqw 0.15cqw 0.15cqw; }
+.scene-barn .p:is(.v0, .v1, .v2) .acc::after { content: ""; position: absolute; left: -0.8cqw; right: -0.8cqw; bottom: -0.25cqw; height: 0.55cqw; border-radius: 50%; background: #6b4423; }
+/* Beanies at the ski lodge. */
+.scene-ski .p:is(.v0, .v1, .v2, .v3) .acc { display: block; top: -0.55cqw; width: 2.3cqw; height: 1.35cqw; background: var(--hat); border-radius: 1.2cqw 1.2cqw 0.2cqw 0.2cqw; box-shadow: inset 0 -0.35cqw 0 rgba(255, 255, 255, 0.35); }
+.scene-ski .p:is(.v0, .v1, .v2, .v3) .acc::after { content: ""; position: absolute; left: 50%; top: -0.45cqw; width: 0.75cqw; height: 0.75cqw; border-radius: 50%; background: #f4f4f4; transform: translateX(-50%); }
+/* Space helmets on the station. */
+.scene-space .p:not(.v4) .acc { display: block; top: -0.55cqw; width: 3.2cqw; height: 3.2cqw; border-radius: 50%; border: 0.22cqw solid rgba(230, 240, 255, 0.9); background: radial-gradient(circle at 30% 30%, rgba(255, 255, 255, 0.5) 0 12%, rgba(160, 210, 255, 0.18) 14%); }
+/* Bow ties and gowns in the ballroom. */
+.scene-ballroom .p:is(.v0, .v2) .acc { display: block; top: 2.85cqw; width: 1.4cqw; height: 0.75cqw; background: #111; clip-path: polygon(0 0, 50% 38%, 100% 0, 100% 100%, 50% 62%, 0 100%); }
+.scene-ballroom .p:is(.v1, .v3) .lg { width: 3.5cqw; background: var(--c); clip-path: polygon(22% 0, 78% 0, 100% 100%, 0 100%); filter: brightness(0.92); }
+/* Party hats at the house party. */
+.scene-house .p:is(.v0, .v1) .acc { display: block; top: -1.9cqw; width: 0; height: 0; border-left: 0.8cqw solid transparent; border-right: 0.8cqw solid transparent; border-bottom: 2cqw solid var(--hat); transform: translateX(-50%) rotate(-12deg); }
+.scene-house .p:is(.v0, .v1) .acc::after { content: ""; position: absolute; left: -0.3cqw; top: -0.5cqw; width: 0.6cqw; height: 0.6cqw; border-radius: 50%; background: #ffd23f; }
+/* Sunglasses at the beach and the desert. */
+.scene-beach .p:is(.v0, .v1) .acc, .scene-desert .p:is(.v0, .v1) .acc, .p.bouncer .acc { display: block; top: 1.25cqw; width: 2cqw; height: 0.6cqw; border-radius: 0.25cqw; background: #111; }
+/* Leis on volcano island. */
+.scene-volcano .p:is(.v0, .v1, .v2) .acc { display: block; top: 2.5cqw; width: 2.9cqw; height: 0.85cqw; border-radius: 0 0 1.4cqw 1.4cqw; background: repeating-linear-gradient(90deg, #ff6f91 0 0.5cqw, #ffd166 0.5cqw 1cqw, #06d6a0 1cqw 1.5cqw); }
+/* Backwards caps at the block party. */
+.scene-block .p:is(.v0, .v1) .acc { display: block; top: -0.35cqw; width: 2.3cqw; height: 1.05cqw; background: var(--hat); border-radius: 1.1cqw 1.1cqw 0 0; }
+.scene-block .p:is(.v0, .v1) .acc::after { content: ""; position: absolute; left: 1.7cqw; bottom: 0; width: 1.2cqw; height: 0.35cqw; background: var(--hat); filter: brightness(0.75); }
+/* Halloween costumes in the haunted mansion: witch, vampire, bedsheet ghost, pumpkin head. */
+.scene-haunted .p.v0 .acc { display: block; top: -2.1cqw; width: 0; height: 0; border-left: 1.05cqw solid transparent; border-right: 1.05cqw solid transparent; border-bottom: 2.3cqw solid #151018; }
+.scene-haunted .p.v0 .acc::after { content: ""; position: absolute; left: -1.9cqw; top: 2.1cqw; width: 3.8cqw; height: 0.55cqw; border-radius: 50%; background: #151018; }
+.scene-haunted .p.v0 .bd { background: #3a1a4a; }
+.scene-haunted .p.v1 .hd { background: #e9e4ee; border-top-color: #111; }
+.scene-haunted .p.v1 .bd { background: linear-gradient(90deg, #111 0 24%, #8b0000 24% 76%, #111 76%); }
+.scene-haunted .p.v1 .acc { display: block; top: 2.1cqw; width: 3.6cqw; height: 1.2cqw; background: #111; border-radius: 0.4cqw 0.4cqw 0 0; z-index: 0; }
+.scene-haunted .p.v2 :is(.hd, .bd, .ar) { background: #f4f4ff; }
+.scene-haunted .p.v2 .hd { border-top-color: #f4f4ff; }
+.scene-haunted .p.v2 .lg { width: 2.9cqw; background: #f4f4ff; clip-path: polygon(0 0, 100% 0, 100% 78%, 80% 100%, 60% 78%, 40% 100%, 20% 78%, 0 100%); }
+.scene-haunted .p.v2 .acc { display: block; top: 1.3cqw; width: 1.5cqw; height: 0.6cqw; background: radial-gradient(circle at 20% 50%, #111 0 34%, transparent 38%), radial-gradient(circle at 80% 50%, #111 0 34%, transparent 38%); }
+.scene-haunted .p.v3 .hd { background: #ff8a1e; border-top-color: #3a7a1a; border-radius: 45%; width: 2.5cqw; }
+.scene-haunted .p.v3 .acc { display: block; top: 1.1cqw; width: 1.7cqw; height: 1.1cqw; background: radial-gradient(circle at 25% 25%, #3a1600 0 18%, transparent 21%), radial-gradient(circle at 75% 25%, #3a1600 0 18%, transparent 21%), linear-gradient(#3a1600, #3a1600) 50% 88% / 70% 24% no-repeat; }
+.scene-haunted .p.req .acc { display: none; }
+
+/* ---- Side characters. ---- */
+.p.side .pb { animation-delay: 0s; }
+.p.crossed .al { transform: rotate(-82deg) translate(0.2cqw, -0.6cqw); animation: none !important; }
+.p.crossed .arr { transform: rotate(82deg) translate(-0.2cqw, -0.4cqw); animation: none !important; }
+.p.bouncer { width: 3.8cqw; height: 8.6cqw; }
+.p.bouncer .bd { width: 3.8cqw; }
+.p.teacher .acc { display: block; top: 1.25cqw; width: 2cqw; height: 0.6cqw; border: 0.2cqw solid #222; border-radius: 0.3cqw; background: transparent; }
+.p.teacher .hd { border-top-color: #9a9a9a; }
+.p.mascot { width: 3.8cqw; height: 9.2cqw; }
+.p.mascot .bd { width: 3.8cqw; }
+.p.mascot .hd { width: 3.4cqw; height: 3.4cqw; border-top: 0; background: radial-gradient(circle at 35% 40%, #111 0 7%, transparent 8%), radial-gradient(circle at 65% 40%, #111 0 7%, transparent 8%), radial-gradient(ellipse at 50% 70%, #f4e1c1 0 22%, transparent 24%), #8b5a2b; }
+.p.mascot .acc { display: block; top: -0.5cqw; width: 4.4cqw; height: 1.4cqw; background: radial-gradient(circle at 12% 50%, #6b4423 0 32%, transparent 34%), radial-gradient(circle at 88% 50%, #6b4423 0 32%, transparent 34%); z-index: 0; }
+.p.griller .acc { display: block; top: -1.5cqw; width: 2.3cqw; height: 1.9cqw; background: #fff; border-radius: 1.1cqw 1.1cqw 0.2cqw 0.2cqw; }
+.p.griller .arr { animation: flip 1.3s ease-in-out infinite; }
+@keyframes flip { 0%, 60%, 100% { transform: rotate(-30deg); } 75% { transform: rotate(-140deg); } }
+.p.skeleton .hd { background: radial-gradient(circle at 34% 55%, #111 0 15%, transparent 17%), radial-gradient(circle at 66% 55%, #111 0 15%, transparent 17%), #f4f4f0; border-top-color: #f4f4f0; }
+.p.skeleton .bd { background: repeating-linear-gradient(#f4f4f0 0 0.35cqw, #1a1220 0.35cqw 0.7cqw); }
+.p.skeleton .ar { background: #f4f4f0; }
+.p.skeleton .lg { background: linear-gradient(90deg, #f4f4f0 0 32%, transparent 32% 68%, #f4f4f0 68%); }
+.p.skeleton .acc { display: none !important; }
+.p.skeleton.rise { animation: rise-up 0.9s ease-out; }
+@keyframes rise-up { from { clip-path: inset(100% 0 0 0); } to { clip-path: inset(0 0 0 0); } }
+.p.skeleton.sink { animation: sink-down 0.9s ease-in forwards; }
+@keyframes sink-down { to { clip-path: inset(100% 0 0 0); } }
+.p.surfer .pb { transform: rotate(-84deg); animation: surf 0.4s ease-in-out infinite alternate !important; }
+@keyframes surf { from { transform: rotate(-84deg) translateX(0); } to { transform: rotate(-80deg) translateX(-8%); } }
+.p.wipeout .pb { animation: wipeout 1.4s ease-out !important; }
+@keyframes wipeout { 0% { transform: none; } 20% { transform: translateX(30%) rotate(30deg); } 40%, 70% { transform: translate(40%, 30%) rotate(95deg); } 100% { transform: none; } }
+.p.boarded { opacity: 0; transition: opacity 0.3s; }
+
+/* ---- Props. ---- */
+.prop { position: absolute; transform: translate(-50%, -100%) scale(var(--s)); transform-origin: 50% 100%; pointer-events: none; }
+.prop.hydrant { width: 2.2cqw; height: 3.6cqw; border-radius: 0.7cqw 0.7cqw 0.2cqw 0.2cqw; background: linear-gradient(90deg, #a8121f, #e0303e 50%, #a8121f); }
+.prop.hydrant .cap { position: absolute; left: -0.6cqw; right: -0.6cqw; top: 1.1cqw; height: 0.8cqw; border-radius: 0.3cqw; background: #c8202e; }
+.prop.hydrant .spray, .prop.hydrant .geyser { position: absolute; opacity: 0; }
+.prop.hydrant .spray { left: 1.8cqw; top: 0.4cqw; width: 14cqw; height: 6cqw; border-top: 0.7cqw dotted #9fd8ff; border-radius: 50% 50% 0 0; transform-origin: 0 100%; }
+.prop.hydrant .geyser { left: 50%; bottom: 3cqw; width: 2.2cqw; height: 22cqw; transform: translateX(-50%); background: linear-gradient(to top, rgba(159, 216, 255, 0.95), rgba(159, 216, 255, 0)); border-radius: 1cqw; }
+.venue.filler .prop.hydrant .spray { animation: spray 0.5s ease-in-out 8 alternate; }
+@keyframes spray { from { opacity: 0.95; transform: rotate(-6deg) scaleX(0.9); } to { opacity: 0.95; transform: rotate(4deg) scaleX(1.05); } }
+.venue.panic .prop.hydrant .geyser { animation: geyser 0.25s ease-out 14 alternate; }
+@keyframes geyser { from { opacity: 0.9; transform: translateX(-50%) scaleY(0.85); } to { opacity: 1; transform: translateX(-50%) scaleY(1.1); } }
+.prop.grill { width: 3.6cqw; height: 4cqw; }
+.prop.grill::before { content: ""; position: absolute; left: 0; right: 0; top: 0.6cqw; height: 1.8cqw; border-radius: 0 0 1.8cqw 1.8cqw; background: #1b1b1b; box-shadow: inset 0 0.3cqw 0 #ff5a1e; }
+.prop.grill::after { content: ""; position: absolute; left: 0.6cqw; right: 0.6cqw; bottom: 0; height: 1.8cqw; background: linear-gradient(90deg, #333 0 14%, transparent 14% 86%, #333 86%); }
+.prop.grill i { position: absolute; left: 30%; top: -1cqw; width: 1.4cqw; height: 1.4cqw; border-radius: 50%; background: rgba(220, 220, 220, 0.5); animation: grillsmoke 2.4s ease-out infinite; }
+.prop.grill .smoke2 { left: 55%; animation-delay: -1.2s; }
+@keyframes grillsmoke { from { transform: translateY(0) scale(0.6); opacity: 0.8; } to { transform: translateY(-5cqw) scale(2); opacity: 0; } }
+.prop.dog { width: 1px; height: 2.6cqw; }
+.dogrun { position: absolute; left: 0; bottom: 0; animation: dogrun 10s linear infinite; }
+.venue.panic .dogrun { animation-duration: 3s; }
+@keyframes dogrun { 0% { transform: translateX(-38cqw) scaleX(1); } 49% { transform: translateX(38cqw) scaleX(1); } 50% { transform: translateX(38cqw) scaleX(-1); } 99% { transform: translateX(-38cqw) scaleX(-1); } 100% { transform: translateX(-38cqw) scaleX(1); } }
+.dogb { position: absolute; left: -1.7cqw; bottom: 0.9cqw; width: 3.4cqw; height: 1.5cqw; border-radius: 0.8cqw; background: #c8924f; animation: trot 0.25s ease-in-out infinite alternate; }
+.venue.filler .dogb { animation: dogjump 0.4s ease-out infinite alternate; }
+@keyframes trot { to { transform: translateY(-0.25cqw); } }
+@keyframes dogjump { to { transform: translateY(-2.2cqw) rotate(-10deg); } }
+.dogb::before { content: ""; position: absolute; right: -0.9cqw; top: -0.9cqw; width: 1.6cqw; height: 1.4cqw; border-radius: 0.7cqw 0.7cqw 0.5cqw 0.7cqw; background: #c8924f; box-shadow: inset -0.3cqw -0.2cqw 0 #8b5a2b; }
+.dogb::after { content: ""; position: absolute; left: -0.8cqw; top: -0.2cqw; width: 1cqw; height: 0.35cqw; border-radius: 0.2cqw; background: #c8924f; transform: rotate(-30deg); animation: wag 0.2s linear infinite alternate; }
+@keyframes wag { to { transform: rotate(-60deg); } }
+.dogb .leg { position: absolute; bottom: -0.9cqw; width: 0.4cqw; height: 1cqw; background: #8b5a2b; }
+.dogb .l1 { left: 0.4cqw; } .dogb .l2 { right: 0.4cqw; }
+.prop.chick { width: 1px; height: 2cqw; }
+.chickw { position: absolute; left: 0; bottom: 0; animation: wander 9s ease-in-out infinite alternate; }
+.chick.c2 .chickw { animation-duration: 12s; animation-delay: -4s; } .chick.c3 .chickw { animation-duration: 7s; animation-delay: -2s; }
+@keyframes wander { 0% { transform: translateX(-6cqw) scaleX(1); } 49% { transform: translateX(6cqw) scaleX(1); } 51% { transform: translateX(6cqw) scaleX(-1); } 100% { transform: translateX(-6cqw) scaleX(-1); } }
+.venue.panic .chickw { animation-duration: 1.2s; }
+.chickw i { position: absolute; left: -0.9cqw; bottom: 0.3cqw; width: 1.8cqw; height: 1.4cqw; border-radius: 50% 60% 40% 50%; background: #f8f5ee; animation: peck 1.6s ease-in-out infinite; }
+.chickw i::before { content: ""; position: absolute; right: -0.1cqw; top: -0.35cqw; width: 0.55cqw; height: 0.45cqw; border-radius: 50%; background: #d62828; }
+.chickw i::after { content: ""; position: absolute; right: -0.45cqw; top: 0.35cqw; border-left: 0.5cqw solid #f2a52b; border-top: 0.2cqw solid transparent; border-bottom: 0.2cqw solid transparent; }
+@keyframes peck { 0%, 70%, 100% { transform: rotate(0); } 80% { transform: rotate(28deg) translateY(0.2cqw); } }
+
+/* ---- Overlays above the crowd. ---- */
+.v-over { position: absolute; inset: 0; z-index: 5; pointer-events: none; overflow: hidden; }
+.fog { position: absolute; left: -15%; right: -15%; bottom: -4%; height: 26%; background: radial-gradient(40% 60% at 25% 70%, rgba(255, 255, 255, 0.5), transparent 70%), radial-gradient(40% 60% at 70% 80%, rgba(255, 255, 255, 0.45), transparent 70%); filter: blur(6px); opacity: 0.55; animation: fog 14s ease-in-out infinite alternate; }
+.fog.purple { background: radial-gradient(40% 60% at 25% 70%, rgba(190, 160, 255, 0.5), transparent 70%), radial-gradient(40% 60% at 70% 80%, rgba(200, 180, 255, 0.45), transparent 70%); }
+@keyframes fog { from { transform: translateX(-6%); } to { transform: translateX(6%); } }
+.lasers { position: absolute; left: 50%; top: 36%; width: 0; height: 0; opacity: calc(var(--e) * 1.1); transition: opacity 1s; }
+.lasers i { position: absolute; left: 0; top: 0; width: 80cqw; height: 0.22cqw; transform-origin: 0 50%; background: linear-gradient(90deg, var(--b2), transparent 85%); box-shadow: 0 0 0.6cqw var(--b2); animation: laser 4s ease-in-out infinite alternate; }
+.lasers i:nth-child(1) { --a0: 20deg; --a1: 60deg; } .lasers i:nth-child(2) { --a0: 50deg; --a1: 90deg; animation-delay: -1s; background: linear-gradient(90deg, var(--b1), transparent 85%); }
+.lasers i:nth-child(3) { --a0: 80deg; --a1: 120deg; animation-delay: -2s; } .lasers i:nth-child(4) { --a0: 100deg; --a1: 140deg; animation-delay: -0.5s; background: linear-gradient(90deg, var(--b1), transparent 85%); }
+.lasers i:nth-child(5) { --a0: 130deg; --a1: 165deg; animation-delay: -1.5s; } .lasers i:nth-child(6) { --a0: 10deg; --a1: 170deg; animation-duration: 6s; }
+@keyframes laser { from { transform: rotate(var(--a0)); } to { transform: rotate(var(--a1)); } }
+.venue.hype .lasers i { animation-duration: 1.4s; }
+.co2 { position: absolute; top: 36%; width: 4cqw; height: 34cqw; transform: translate(-50%, -100%) scaleY(0); transform-origin: 50% 100%; background: linear-gradient(to top, rgba(255, 255, 255, 0.95), rgba(255, 255, 255, 0)); border-radius: 2cqw 2cqw 0 0; filter: blur(2px); }
+.co2.l { left: 36%; } .co2.r { left: 64%; }
+.venue.filler .co2 { animation: co2 1.3s ease-out 2; }
+@keyframes co2 { 0% { transform: translate(-50%, -100%) scaleY(0); opacity: 1; } 30% { transform: translate(-50%, -100%) scaleY(1); opacity: 1; } 100% { transform: translate(-50%, -100%) scaleY(1.1); opacity: 0; } }
+.strobe { position: absolute; inset: 0; background: #fff; opacity: 0; }
+.venue.hype .strobe { animation: strobe-w 0.55s steps(1) infinite; }
+@keyframes strobe-w { 0% { opacity: 0.16; } 12% { opacity: 0; } }
+.scene-warehouse.hype .p.dance .ar::after { content: ""; position: absolute; left: 50%; bottom: -1.2cqw; width: 0.4cqw; height: 1.6cqw; border-radius: 0.2cqw; background: #b4ff3a; box-shadow: 0 0 0.8cqw #b4ff3a; transform: translateX(-50%); }
+.scene-warehouse.hype .p.dance.v1 .ar::after, .scene-warehouse.hype .p.dance.v3 .ar::after { background: #ff3aa8; box-shadow: 0 0 0.8cqw #ff3aa8; }
+.sprink { position: absolute; bottom: 0; width: 26cqw; height: 26cqw; opacity: 0; background: conic-gradient(from -30deg at 50% 100%, transparent 0 0deg, rgba(159, 216, 255, 0.55) 0 60deg, transparent 60deg); filter: blur(1px); transform-origin: 50% 100%; }
+.sprink.l { left: -6cqw; } .sprink.r { right: -6cqw; }
+.venue.panic .sprink { opacity: 1; animation: sprink 0.6s ease-in-out infinite alternate; }
+@keyframes sprink { from { transform: rotate(-25deg); } to { transform: rotate(25deg); } }
+.hghost { position: absolute; width: 4cqw; height: 5cqw; border-radius: 2cqw 2cqw 0 0; background: radial-gradient(circle at 34% 34%, #222 0 7%, transparent 8%), radial-gradient(circle at 66% 34%, #222 0 7%, transparent 8%), radial-gradient(ellipse at 50% 58%, #222 0 9%, transparent 10%), rgba(244, 244, 255, 0.78); clip-path: polygon(0 0, 100% 0, 100% 100%, 83% 86%, 66% 100%, 50% 86%, 33% 100%, 17% 86%, 0 100%); }
+.hghost.g1 { opacity: calc(var(--e) * 1.2 - 0.2); animation: haunt1 11s ease-in-out infinite; }
+.hghost.g2 { opacity: calc(var(--e) * 1.4 - 0.5); animation: haunt2 14s ease-in-out infinite; }
+.hghost.g3 { opacity: 0; animation: haunt1 9s ease-in-out infinite reverse; transition: opacity 0.8s; }
+.venue.hype .hghost.g3 { opacity: 0.85; }
+@keyframes haunt1 { 0% { left: 8%; top: 50%; } 25% { left: 40%; top: 44%; } 50% { left: 80%; top: 56%; } 75% { left: 46%; top: 66%; } 100% { left: 8%; top: 50%; } }
+@keyframes haunt2 { 0% { left: 85%; top: 46%; } 33% { left: 22%; top: 62%; } 66% { left: 60%; top: 40%; } 100% { left: 85%; top: 46%; } }
+.venue.panic .hghost { animation-duration: 1.5s; }
+.lflash { position: absolute; inset: 0; background: #e8ecff; opacity: 0; mix-blend-mode: screen; }
+.venue.lightning .lflash { animation: lflash 0.7s linear; }
+@keyframes lflash { 0% { opacity: 0; } 8% { opacity: 0.6; } 16% { opacity: 0.05; } 26% { opacity: 0.45; } 100% { opacity: 0; } }
+.venue.lightning .sky-flash { animation: lflash 0.7s linear; }
+.venue.lightning .bolt { animation: lflash 0.7s linear; }
+
+/* ---- Moving details in each room. ---- */
+.chand { transform-box: fill-box; transform-origin: 50% 0; animation: chand 3s ease-in-out infinite alternate; }
+.venue.hype .chand { animation-duration: 0.9s; }
+@keyframes chand { from { transform: rotate(-4deg); } to { transform: rotate(4deg); } }
+.sparkle { animation: twinkle 0.9s ease-in-out infinite alternate; }
+.cake { transform-box: fill-box; transform-origin: 100% 100%; }
+.venue.panic .cake { animation: topple 0.6s 0.3s ease-in forwards; }
+.venue.scarred .cake { transform: rotate(84deg); }
+@keyframes topple { to { transform: rotate(84deg); } }
+.cake-splat { opacity: 0; transition: opacity 0.2s 0.8s; }
+.venue.panic .cake-splat, .venue.scarred .cake-splat { opacity: 1; }
+.firefly { animation: firefly 5s ease-in-out infinite; }
+@keyframes firefly { 0%, 100% { opacity: 0; transform: translate(0, 0); } 30% { opacity: 1; transform: translate(1.5px, -1px); } 60% { opacity: 0.2; transform: translate(-1px, 1.5px); } 80% { opacity: 1; transform: translate(1px, 0.5px); } }
+.flick { animation: flick 9s steps(1) infinite; }
+@keyframes flick { 0%, 100% { opacity: 0.85; } 40% { opacity: 0.1; } 70% { opacity: 0.85; } }
+.plane { animation: plane 24s linear infinite; }
+.plane.p2 { animation-duration: 33s; animation-delay: -15s; }
+@keyframes plane { from { transform: translate(-10px, 9px); } to { transform: translate(172px, 3px); } }
+.plane.p2 { animation-name: plane2; }
+@keyframes plane2 { from { transform: translate(172px, 14px) scaleX(-1); } to { transform: translate(-10px, 6px) scaleX(-1); } }
+.blink { animation: blinky 1.1s steps(1) infinite; } .blink.alt { animation-delay: -0.55s; }
+@keyframes blinky { 50% { opacity: 0; } }
+.gull { animation: gull 16s linear infinite; }
+.gull.g2 { animation-duration: 21s; animation-delay: -7s; } .gull.g3 { animation-duration: 13s; animation-delay: -10s; }
+@keyframes gull { 0% { transform: translate(-10px, 10px); } 50% { transform: translate(80px, 5px); } 100% { transform: translate(172px, 12px); } }
+.surf { animation: surf-in 3.2s ease-in-out infinite; }
+@keyframes surf-in { 0%, 100% { transform: translateY(-1.6px); opacity: 0.4; } 50% { transform: translateY(0.6px); opacity: 0.95; } }
+.spark { animation: spark 1.8s ease-out infinite; }
+@keyframes spark { from { transform: translate(0, 0); opacity: 1; } to { transform: translate(2px, -14px); opacity: 0; } }
+.alarm { opacity: 0.35; }
+.venue.panic .alarm, .venue.riot .alarm { animation: alarm 0.3s steps(1) infinite; }
+@keyframes alarm { 0% { opacity: 1; fill: #ff2e2e; } 50% { opacity: 0.2; } }
+.cow { animation: peek 13s ease-in-out infinite; }
+.horse { animation: peek 11s ease-in-out infinite; animation-delay: -5s; }
+@keyframes peek { 0%, 55%, 100% { transform: translateY(12px); } 62%, 88% { transform: translateY(0); } }
+.venue.panic .cow, .venue.panic .horse { animation: none; transform: translateY(-1px); }
+.scene-barn.filler .p.dance .pb { animation: linedance calc(var(--beat) * 4) ease-in-out infinite !important; animation-delay: 0s !important; }
+.scene-barn.filler .p.dance .al, .scene-barn.filler .p.dance .arr { animation: clap calc(var(--beat) * 2) ease-in-out infinite !important; animation-delay: 0s !important; }
+@keyframes linedance { 0%, 100% { transform: translateX(0); } 25% { transform: translateX(-55%) rotate(-6deg); } 50% { transform: translateX(0) translateY(-12%); } 75% { transform: translateX(55%) rotate(6deg); } }
+@keyframes clap { 0%, 100% { transform: rotate(0); } 50% { transform: rotate(120deg); } }
+.scene-boat .v-art, .scene-boat .v-people { animation: rock 5s ease-in-out infinite alternate; transform-origin: 50% 85%; }
+@keyframes rock { from { transform: rotate(-1.1deg) scale(1.04); } to { transform: rotate(1.1deg) scale(1.04); } }
+.lh-beam { transform-origin: 14px 19.5px; animation: lighthouse 7s ease-in-out infinite alternate; }
+@keyframes lighthouse { from { transform: rotate(-35deg) scaleX(-1); } to { transform: rotate(25deg) scaleX(-1); } }
+.dolphin { animation: dolphin 9s ease-in-out infinite; }
+.dolphin.d2 { animation-delay: -4.5s; animation-duration: 11s; }
+@keyframes dolphin { 0% { transform: translate(var(--dx), 34px) rotate(-40deg); } 8% { transform: translate(calc(var(--dx) + 7px), 25px) rotate(0deg); } 16%, 100% { transform: translate(calc(var(--dx) + 14px), 34px) rotate(40deg); } }
+.shake { transform-box: fill-box; transform-origin: 50% 0; animation: wobble 2s ease-in-out infinite alternate; }
+.venue.hype .shake { animation: wobble 0.23s linear infinite alternate; }
+.shake.k2 { animation-delay: -0.1s; } .shake.k3 { transform-origin: 50% 100%; }
+@keyframes wobble { from { transform: rotate(-1.5deg); } to { transform: rotate(1.5deg); } }
+.neighbor { transform: translateY(16px); transition: transform 0.35s ease-out; }
+.venue.panic .neighbor { transform: translateY(0); }
+.astro { animation: astro 30s linear infinite; }
+@keyframes astro { 0% { transform: translate(170px, 18px) rotate(0deg); } 100% { transform: translate(-12px, 8px) rotate(-200deg); } }
+.astro-arm { transform-box: fill-box; transform-origin: 50% 0; animation: wave-arm 0.6s ease-in-out infinite alternate; }
+@keyframes wave-arm { from { transform: rotate(-150deg); } to { transform: rotate(-100deg); } }
+.scene-space.panic .p.run .pb { animation: tumble 0.9s linear infinite !important; }
+@keyframes tumble { to { transform: rotate(360deg) translateY(-30%); } }
+.crack { opacity: 0; }
+.venue.panic .crack { animation: crack-in 0.15s 1s forwards; }
+.venue.scarred .crack { opacity: 1; }
+@keyframes crack-in { to { opacity: 1; } }
+.scene-aquarium.panic .shark { animation: slam 1.3s ease-in forwards; }
+@keyframes slam { 0% { transform: translate(-30px, 22px) scaleX(-1); } 70% { transform: translate(98px, 18px) scale(-2.2, 2.2); } 78% { transform: translate(96px, 17px) scale(-2.3, 2.3) rotate(4deg); } 100% { transform: translate(98px, 20px) scale(-2.1, 2.1); } }
+.avalanche { transform: translateY(-34px); }
+.venue.panic .avalanche { animation: avalanche 1.6s 0.3s ease-in forwards; }
+.venue.scarred .avalanche { transform: translateY(4px); }
+@keyframes avalanche { to { transform: translateY(4px); } }
+.rat { opacity: 0; }
+.rat.r1 { animation: rat 12s linear infinite; } .rat.r2 { animation: rat 15s linear infinite reverse; animation-delay: -6s; }
+@keyframes rat { 0% { transform: translate(-6px, 39px); opacity: 1; } 30% { transform: translate(170px, 39px); opacity: 1; } 31%, 100% { opacity: 0; transform: translate(170px, 39px); } }
+.venue.boarding .train { animation: train-in 1.2s ease-out forwards; }
+.venue.boarding.departing .train { animation: train-out 1.8s ease-in forwards; }
+@keyframes train-in { from { transform: translateX(175px); } to { transform: translateX(-80px); } }
+@keyframes train-out { from { transform: translateX(-80px); } to { transform: translateX(-420px); } }
+.go { opacity: 0; }
+.venue.panic .go { opacity: 1; animation: blinky 0.5s steps(1) infinite; }
+.venue.panic .screen { animation: none; fill: #c8102e; }
+.m-smile, .m-scream { opacity: 0; }
+.venue.filler .m-flat, .venue.panic .m-flat { opacity: 0; }
+.venue.filler .m-smile { opacity: 1; }
+.venue.panic .m-scream { opacity: 1; }
+.venue.panic .eyes { animation-duration: 0.2s; }
+.lid { transform-box: fill-box; transform-origin: 0 50%; animation: lid 12s ease-in-out infinite; }
+@keyframes lid { 0%, 70%, 100% { transform: scaleX(1); } 76%, 90% { transform: scaleX(0.18) skewY(-12deg); } }
+.venue.panic .lid { animation: none; transform: scaleX(0.12) skewY(-14deg); }
+.vamp { animation: twinkle 1s ease-in-out infinite alternate; }
+.candle { transition: opacity 0.2s; }
+.venue.panic .candle, .venue.scarred .candle { opacity: 0; }
+.wisp { opacity: 0; }
+.venue.panic .wisp { animation: smoke 1.6s ease-out 2; }
+
+/* ---- Effect pieces made on the fly. ---- */
+.spark-dot { position: absolute; width: 1cqw; height: 1cqw; margin: -0.5cqw 0 0 -0.5cqw; border-radius: 50%; box-shadow: 0 0 1cqw 0.2cqw currentColor; }
+.drone { position: absolute; width: 0.55cqw; height: 0.55cqw; border-radius: 50%; background: #e0f6ff; box-shadow: 0 0 0.8cqw #7ad7ff; transform: translate(-50%, -50%); }
+.beachball { position: absolute; width: 3.4cqw; height: 3.4cqw; border-radius: 50%; background: conic-gradient(#ff4d4d 0 60deg, #fff 60deg 120deg, #2e7dd8 120deg 180deg, #fff 180deg 240deg, #ffd23f 240deg 300deg, #fff 300deg); box-shadow: inset -0.5cqw -0.5cqw 0 rgba(0, 0, 0, 0.15); }
+.swarm { position: absolute; font-size: max(14px, 2.6cqw); line-height: 1; }
+.callout { position: absolute; padding: 0.3em 0.6em; border-radius: 0.6em; background: #fff; color: #111; font: 900 max(12px, 2.6cqw)/1 var(--display, system-ui); white-space: nowrap; transform: translate(-50%, 0) rotate(-4deg); box-shadow: 0 2px 8px rgba(0, 0, 0, 0.4); animation: stamp 0.3s cubic-bezier(.2, 1.6, .4, 1) both; }

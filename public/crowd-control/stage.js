@@ -27,25 +27,26 @@
 
   // Each venue: clothes colors, light colors and the backdrop drawing.
   const SCENES = {
-    ballroom: { name: 'Ballroom', clothes: ['#1d2b53', '#111', '#7a1f3d', '#d4af37', '#2e5e4e', '#efe6d8', '#6a3d8f', '#b8452f'], beams: ['#ffd27a', '#ff8fb1'], art: ballroom },
-    backyard: { name: 'Backyard', clothes: ['#e85d4a', '#3d8bd9', '#f2c14e', '#5bb381', '#ef8fb5', '#f4f1ea', '#7d5ba6', '#2b9aa0'], beams: ['#ffe08a', '#9fd3ff'], art: backyard },
-    rooftop: { name: 'Rooftop', clothes: ['#111', '#e9e4da', '#c2403a', '#3e62c9', '#d99a2b', '#8a4fbf', '#2a8a72', '#ff7aa2'], beams: ['#ff7ad9', '#7ad7ff'], art: rooftop },
-    club: { name: 'Club', clothes: ['#ff2e88', '#22d3ee', '#a3e635', '#f4f4f5', '#111', '#8b5cf6', '#f97316', '#eab308'], beams: ['#ff2ed1', '#2ee6ff'], art: club },
-    beach: { name: 'Beach', clothes: ['#ff6f61', '#ffd166', '#06d6a0', '#118ab2', '#f78fb3', '#fdfcdc', '#ff9f1c', '#7bdff2'], beams: ['#ffd166', '#ff6f91'], art: beach },
-    gym: { name: 'Gym', clothes: ['#c8102e', '#1f4fa3', '#f2c14e', '#111', '#e9e4da', '#5bb381', '#7d5ba6', '#ef8fb5'], beams: ['#7ab8ff', '#ff7a7a'], art: gym },
-    barn: { name: 'Barn', clothes: ['#8b2f2f', '#3f5f8a', '#d9b45a', '#e9e4da', '#5b7a3a', '#a0522d', '#2f2f2f', '#c97a9a'], beams: ['#ffcf7a', '#ffad5a'], art: barn },
-    warehouse: { name: 'Warehouse', clothes: ['#111', '#262626', '#e5e5e5', '#ef4444', '#22c55e', '#3b82f6', '#a855f7', '#facc15'], beams: ['#b4ff3a', '#ff3a6e'], art: warehouse },
-    boat: { name: 'Boat', clothes: ['#f4f1ea', '#1d3b6e', '#c8102e', '#7ab8d9', '#f2c14e', '#111', '#2e8b7a', '#e88aa0'], beams: ['#9fd3ff', '#ffe08a'], art: boat },
-    house: { name: 'House party', clothes: ['#e85d4a', '#3d8bd9', '#f2c14e', '#5bb381', '#111', '#e9e4da', '#a05bd9', '#ff9f43'], beams: ['#ff9f43', '#a0e7ff'], art: house },
-    space: { name: 'Space station', clothes: ['#d9dde4', '#c0c6d0', '#f4f4f5', '#ff7a1e', '#1d3b6e', '#9aa3b2', '#e9e4da', '#2ee6ff'], beams: ['#2ee6ff', '#a78bfa'], art: space },
-    haunted: { name: 'Haunted mansion', clothes: ['#ff7a1e', '#111', '#6a3d8f', '#3a7a3a', '#f4f4ff', '#8b0000', '#2b2b2b', '#c9a24a'], beams: ['#a3e635', '#a855f7'], art: haunted },
-    aquarium: { name: 'Aquarium', clothes: ['#1d2b53', '#f4efe6', '#0f766e', '#7bdff2', '#111', '#c9a24a', '#6a3d8f', '#ff6f91'], beams: ['#7fd4ff', '#5eead4'], art: aquarium },
-    ski: { name: 'Ski lodge', clothes: ['#c8102e', '#1d3b6e', '#f4efe6', '#2f5a3a', '#f2c14e', '#7a4a2a', '#5a6b8c', '#e88aa0'], beams: ['#ffcf7a', '#ff9f5a'], art: ski },
-    desert: { name: 'Desert festival', clothes: ['#ff6f91', '#ffd166', '#f4efe6', '#06d6a0', '#c46b3f', '#7d5ba6', '#2ee6ff', '#ff9f1c'], beams: ['#ffb347', '#ff6fd8'], art: desert },
-    rink: { name: 'Roller rink', clothes: ['#ff2e88', '#2ee6ff', '#ffd23f', '#a3e635', '#f4f4f5', '#a855f7', '#ff9f1c', '#111'], beams: ['#ff2e88', '#2ee6ff'], art: rink },
-    subway: { name: 'Subway platform', clothes: ['#111', '#3b3b3b', '#c8102e', '#f2c14e', '#e9e4da', '#1d3b6e', '#2f5a3a', '#ff7a1e'], beams: ['#fff0b8', '#ff4d14'], art: subway },
-    arcade: { name: 'Arcade', clothes: ['#ff2e88', '#2ee6ff', '#a855f7', '#ffd23f', '#111', '#f4f4f5', '#a3e635', '#ff9f1c'], beams: ['#a855f7', '#2ee6ff'], art: arcade },
-    volcano: { name: 'Volcano island', clothes: ['#ff6f61', '#ffd166', '#06d6a0', '#f4efe6', '#ff9f1c', '#118ab2', '#e85d4a', '#f78fb3'], beams: ['#ff7a1e', '#ffd166'], art: volcano },
+    ballroom: { name: 'Ballroom', clothes: ['#1d2b53', '#111', '#7a1f3d', '#d4af37', '#2e5e4e', '#efe6d8', '#6a3d8f', '#b8452f'], beams: ['#ffd27a', '#ff8fb1'], art: ballroom, hello: 'Excuse me, DJ! 🎤' },
+    backyard: { name: 'Backyard', clothes: ['#e85d4a', '#3d8bd9', '#f2c14e', '#5bb381', '#ef8fb5', '#f4f1ea', '#7d5ba6', '#2b9aa0'], beams: ['#ffe08a', '#9fd3ff'], art: backyard, hello: 'Hey DJ! 🎤' },
+    rooftop: { name: 'Rooftop', clothes: ['#111', '#e9e4da', '#c2403a', '#3e62c9', '#d99a2b', '#8a4fbf', '#2a8a72', '#ff7aa2'], beams: ['#ff7ad9', '#7ad7ff'], art: rooftop, hello: 'Hey DJ! 🎤' },
+    club: { name: 'Club', clothes: ['#ff2e88', '#22d3ee', '#a3e635', '#f4f4f5', '#111', '#8b5cf6', '#f97316', '#eab308'], beams: ['#ff2ed1', '#2ee6ff'], art: club, hello: 'DJ!! 🎤' },
+    beach: { name: 'Beach', clothes: ['#ff6f61', '#ffd166', '#06d6a0', '#118ab2', '#f78fb3', '#fdfcdc', '#ff9f1c', '#7bdff2'], beams: ['#ffd166', '#ff6f91'], art: beach, hello: 'Aloha DJ! 🎤' },
+    gym: { name: 'Gym', clothes: ['#c8102e', '#1f4fa3', '#f2c14e', '#111', '#e9e4da', '#5bb381', '#7d5ba6', '#ef8fb5'], beams: ['#7ab8ff', '#ff7a7a'], art: gym, hello: 'Hey DJ! 🎤' },
+    barn: { name: 'Barn', clothes: ['#8b2f2f', '#3f5f8a', '#d9b45a', '#e9e4da', '#5b7a3a', '#a0522d', '#2f2f2f', '#c97a9a'], beams: ['#ffcf7a', '#ffad5a'], art: barn, hello: 'Howdy DJ! 🤠' },
+    warehouse: { name: 'Warehouse', clothes: ['#111', '#262626', '#e5e5e5', '#ef4444', '#22c55e', '#3b82f6', '#a855f7', '#facc15'], beams: ['#b4ff3a', '#ff3a6e'], art: warehouse, hello: 'DJ!! 🎤' },
+    boat: { name: 'Boat', clothes: ['#f4f1ea', '#1d3b6e', '#c8102e', '#7ab8d9', '#f2c14e', '#111', '#2e8b7a', '#e88aa0'], beams: ['#9fd3ff', '#ffe08a'], art: boat, hello: 'Ahoy DJ! ⚓' },
+    block: { name: 'Block party', clothes: ['#e85d4a', '#2e7dd8', '#f2c14e', '#5bb381', '#111', '#f4f1ea', '#a05bd9', '#ff9f43'], beams: ['#ffe08a', '#ff7ad9'], art: block, hello: 'Yo DJ! 🎤' },
+    house: { name: 'House party', clothes: ['#e85d4a', '#3d8bd9', '#f2c14e', '#5bb381', '#111', '#e9e4da', '#a05bd9', '#ff9f43'], beams: ['#ff9f43', '#a0e7ff'], art: house, hello: 'Yo DJ! 🎤' },
+    space: { name: 'Space station', clothes: ['#d9dde4', '#c0c6d0', '#f4f4f5', '#ff7a1e', '#1d3b6e', '#9aa3b2', '#e9e4da', '#2ee6ff'], beams: ['#2ee6ff', '#a78bfa'], art: space, hello: 'Come in, DJ! 🚀' },
+    haunted: { name: 'Haunted mansion', clothes: ['#ff7a1e', '#111', '#6a3d8f', '#3a7a3a', '#f4f4ff', '#8b0000', '#2b2b2b', '#c9a24a'], beams: ['#a3e635', '#a855f7'], art: haunted, hello: 'Boo! 🎤' },
+    aquarium: { name: 'Aquarium', clothes: ['#1d2b53', '#f4efe6', '#0f766e', '#7bdff2', '#111', '#c9a24a', '#6a3d8f', '#ff6f91'], beams: ['#7fd4ff', '#5eead4'], art: aquarium, hello: 'Hey DJ! 🐠' },
+    ski: { name: 'Ski lodge', clothes: ['#c8102e', '#1d3b6e', '#f4efe6', '#2f5a3a', '#f2c14e', '#7a4a2a', '#5a6b8c', '#e88aa0'], beams: ['#ffcf7a', '#ff9f5a'], art: ski, hello: 'Hey DJ! ❄️' },
+    desert: { name: 'Desert festival', clothes: ['#ff6f91', '#ffd166', '#f4efe6', '#06d6a0', '#c46b3f', '#7d5ba6', '#2ee6ff', '#ff9f1c'], beams: ['#ffb347', '#ff6fd8'], art: desert, hello: 'Hey DJ! 🌵' },
+    rink: { name: 'Roller rink', clothes: ['#ff2e88', '#2ee6ff', '#ffd23f', '#a3e635', '#f4f4f5', '#a855f7', '#ff9f1c', '#111'], beams: ['#ff2e88', '#2ee6ff'], art: rink, hello: 'Hey DJ! 🛼' },
+    subway: { name: 'Subway platform', clothes: ['#111', '#3b3b3b', '#c8102e', '#f2c14e', '#e9e4da', '#1d3b6e', '#2f5a3a', '#ff7a1e'], beams: ['#fff0b8', '#ff4d14'], art: subway, hello: 'Yo DJ! 🚇' },
+    arcade: { name: 'Arcade', clothes: ['#ff2e88', '#2ee6ff', '#a855f7', '#ffd23f', '#111', '#f4f4f5', '#a3e635', '#ff9f1c'], beams: ['#a855f7', '#2ee6ff'], art: arcade, hello: 'Player 2, DJ! 🕹️' },
+    volcano: { name: 'Volcano island', clothes: ['#ff6f61', '#ffd166', '#06d6a0', '#f4efe6', '#ff9f1c', '#118ab2', '#e85d4a', '#f78fb3'], beams: ['#ff7a1e', '#ffd166'], art: volcano, hello: 'Aloha DJ! 🌋' },
   };
 
   // ---- Backdrops. Shared parts first. ----
@@ -80,10 +81,10 @@
   }
   const DEFS = `<defs><linearGradient id="depth" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#000" stop-opacity="0.45"/><stop offset="0.5" stop-color="#000" stop-opacity="0.1"/><stop offset="1" stop-color="#000" stop-opacity="0"/></linearGradient></defs>`;
 
-  function ballroom() {
+  function ballroom(r) {
     const win = (x) => `<path d="M${x} 30 V12 a8 8 0 0 1 16 0 V30 Z" fill="#17243f" stroke="#c9a24a" stroke-width="0.8"/><line x1="${x + 8}" y1="4" x2="${x + 8}" y2="30" stroke="#c9a24a" stroke-width="0.4"/>`;
-    const chand = (x) => `<line x1="${x}" y1="0" x2="${x}" y2="5" stroke="#c9a24a" stroke-width="0.4"/><path d="M${x - 6} 6 Q${x} 12 ${x + 6} 6 Z" fill="#c9a24a"/>${[-5, -2.5, 0, 2.5, 5].map((d) => `<circle class="bulb" cx="${x + d}" cy="6" r="0.9" fill="#fff3c4"/>`).join('')}`;
-    const table = (x) => `<ellipse cx="${x}" cy="49" rx="9" ry="3" fill="#f4efe6"/><rect x="${x - 9}" y="49" width="18" height="4" fill="#e6dfd2"/><rect x="${x - 0.4}" y="44.5" width="0.8" height="3" fill="#fff"/><circle class="bulb" cx="${x}" cy="44.2" r="0.6" fill="#ffd27a"/>`;
+    const chand = (x) => `<g class="chand"><line x1="${x}" y1="0" x2="${x}" y2="5" stroke="#c9a24a" stroke-width="0.4"/><path d="M${x - 6} 6 Q${x} 12 ${x + 6} 6 Z" fill="#c9a24a"/>${[-5, -2.5, 0, 2.5, 5].map((d) => `<circle class="bulb" cx="${x + d}" cy="6" r="0.9" fill="#fff3c4"/>`).join('')}${[-4, 0, 4].map((d) => `<path d="M${x + d} 8.5 l0.6 1.4 l-0.6 1.4 l-0.6 -1.4z" fill="#fff8dc" opacity="0.8"/>`).join('')}</g>`;
+    const table = (x) => `<ellipse cx="${x}" cy="49" rx="9" ry="3" fill="#f4efe6"/><rect x="${x - 9}" y="49" width="18" height="4" fill="#e6dfd2"/>`;
     let checks = '';
     for (let row = 0; row < 6; row += 1) {
       for (let col = 0; col < 8; col += 1) {
@@ -91,20 +92,28 @@
         const y0 = 46 + row * 8.5, y1 = y0 + 8.5;
         const at = (y) => { const l = 36 - (y - 46) * (36 - 18) / 51; return [l, 160 - l]; };
         const [l0, r0] = at(y0), [l1, r1] = at(y1);
-        const xa = (l, r, c) => l + (r - l) * c / 8;
+        const xa = (l, rr, c) => l + (rr - l) * c / 8;
         checks += `<polygon points="${xa(l0, r0, col)},${y0} ${xa(l0, r0, col + 1)},${y0} ${xa(l1, r1, col + 1)},${y1} ${xa(l1, r1, col)},${y1}" fill="#1a1a1a" opacity="0.75"/>`;
       }
     }
+    // A wedding cake on the left table (it falls over on a trainwreck) and a champagne tower on the right.
+    const cake = `<ellipse class="cake-splat" cx="20" cy="51" rx="7" ry="1.8" fill="#fffaf0"/><g class="cake"><rect x="7.5" y="42" width="9" height="4.6" rx="0.6" fill="#fffaf0"/><rect x="9" y="38.6" width="6" height="3.6" rx="0.5" fill="#fffaf0"/><rect x="10.2" y="36" width="3.6" height="2.8" rx="0.4" fill="#fffaf0"/><path d="M7.5 43.4 q1.1 1 2.2 0 t2.2 0 t2.2 0 t2.2 0 M9 39.8 q1 0.8 2 0 t2 0 t2 0" stroke="#f2b8c6" stroke-width="0.5" fill="none"/><path d="M11.4 35.8 q0.6 -1.4 1.2 0 M12.2 35.8 q0.6 -1.4 1.2 0" stroke="#c8102e" stroke-width="0.4" fill="none"/></g>`;
+    let tower = '';
+    [[4, 46.2], [3, 43.6], [2, 41], [1, 38.4]].forEach(([n, y]) => { for (let k = 0; k < n; k += 1) { const x = 148 - (n * 2.8) / 2 + k * 2.8; tower += `<path d="M${x} ${y} h2.4 l-0.8 1.6 h-0.8z" fill="#f1d27a" opacity="0.9"/><rect x="${x + 1.05}" y="${y + 1.6}" width="0.3" height="0.9" fill="#f1d27a"/>`; } });
+    let fizz = '';
+    for (let k = 0; k < 8; k += 1) fizz += `<circle class="sparkle" style="animation-delay:${(-r() * 2).toFixed(2)}s" cx="${(143 + r() * 10).toFixed(1)}" cy="${(37 + r() * 10).toFixed(1)}" r="0.35" fill="#fff"/>`;
     return `<rect width="160" height="42" fill="#3c1220"/><rect y="30" width="160" height="12" fill="#2a0b15"/><line x1="0" y1="30" x2="160" y2="30" stroke="#c9a24a" stroke-width="0.6"/>
       ${win(8)}${win(30)}${win(114)}${win(136)}${chand(52)}${chand(108)}
-      ${ground('#5e3a1d', '#8a5a2e', `<polygon points="36,46 124,46 142,97 18,97" fill="#efe9dc"/>${checks}`)}${table(12)}${table(148)}`;
+      ${ground('#5e3a1d', '#8a5a2e', `<polygon points="36,46 124,46 142,97 18,97" fill="#efe9dc"/>${checks}`)}${table(12)}${table(148)}${cake}${tower}${fizz}`;
   }
   function backyard(r) {
     const tree = (x, s) => `<g fill="#0a1426"><rect x="${x - 1.2}" y="${30 - 10 * s}" width="2.4" height="${12 * s}"/><circle cx="${x}" cy="${20 - 6 * s}" r="${11 * s}"/><circle cx="${x - 7 * s}" cy="${24 - 4 * s}" r="${8 * s}"/><circle cx="${x + 7 * s}" cy="${23 - 4 * s}" r="${8 * s}"/></g>`;
     let slats = '';
     for (let x = 1; x < 160; x += 4) slats += `<rect x="${x}" y="27" width="3.2" height="15" rx="0.5" fill="#7a5434"/>`;
+    let flies = '';
+    for (let i = 0; i < 16; i += 1) { const left = i % 2 === 0; flies += `<circle class="firefly" style="animation-delay:${(-r() * 6).toFixed(2)}s;animation-duration:${(4 + r() * 4).toFixed(1)}s" cx="${(left ? 2 + r() * 48 : 112 + r() * 46).toFixed(1)}" cy="${(8 + r() * 20).toFixed(1)}" r="0.55" fill="#e8ff7a"/>`; }
     return `<rect width="160" height="42" fill="url(#sky)"/><defs><linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0b1630"/><stop offset="1" stop-color="#2a3d6b"/></linearGradient></defs>
-      ${stars(r, 34, 22)}<circle cx="132" cy="9" r="4" fill="#f4ecd0"/>${tree(12, 1)}${tree(150, 1.1)}${tree(40, 0.6)}${tree(122, 0.7)}
+      ${stars(r, 34, 22)}<circle cx="132" cy="9" r="4" fill="#f4ecd0"/>${tree(12, 1)}${tree(150, 1.1)}${tree(40, 0.6)}${tree(122, 0.7)}${flies}
       <rect y="27" width="160" height="15" fill="#5a3d26"/>${slats}${stringLights(6, 6)}
       ${ground('#2c5527', '#9b6b3f', rays(14, '#7a5230'))}`;
   }
@@ -114,11 +123,15 @@
     while (x < 162) {
       const w = 8 + r() * 12, h = 10 + r() * 22;
       city += `<rect x="${x.toFixed(1)}" y="${(36 - h).toFixed(1)}" width="${w.toFixed(1)}" height="${h.toFixed(1)}" fill="#1b1530"/>`;
-      for (let wy = 36 - h + 2; wy < 34; wy += 3) for (let wx = x + 1.5; wx < x + w - 1.5; wx += 2.6) if (r() > 0.55) city += `<rect x="${wx.toFixed(1)}" y="${wy.toFixed(1)}" width="1.2" height="1.4" fill="#ffd77a" opacity="0.85"/>`;
+      for (let wy = 36 - h + 2; wy < 34; wy += 3) for (let wx = x + 1.5; wx < x + w - 1.5; wx += 2.6) {
+        const on = r();
+        if (on > 0.55) city += `<rect class="${on > 0.9 ? 'flick' : ''}" style="${on > 0.9 ? `animation-delay:${(-r() * 9).toFixed(1)}s` : ''}" x="${wx.toFixed(1)}" y="${wy.toFixed(1)}" width="1.2" height="1.4" fill="#ffd77a" opacity="0.85"/>`;
+      }
       x += w + 1;
     }
+    const plane = (k) => `<g class="plane p${k}"><path d="M0 0 h4 l1 -0.5 v1 z" fill="#2a2440"/><circle class="blink" cx="0" cy="0.2" r="0.45" fill="#fff"/><circle class="blink alt" cx="4.6" cy="0" r="0.4" fill="#ff3b3b"/></g>`;
     return `<defs><linearGradient id="dusk" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2b1b4f"/><stop offset="0.6" stop-color="#9b3f6c"/><stop offset="1" stop-color="#f0875a"/></linearGradient></defs>
-      <rect width="160" height="42" fill="url(#dusk)"/>${stars(r, 14, 12)}${city}
+      <rect width="160" height="42" fill="url(#dusk)"/>${stars(r, 14, 12)}${plane(1)}${plane(2)}${city}
       <rect y="34" width="160" height="8" fill="#ffffff" opacity="0.1"/><line x1="0" y1="34" x2="160" y2="34" stroke="#d8d4e8" stroke-width="0.6"/>
       ${[...Array(9)].map((_, i) => `<line x1="${i * 20}" y1="34" x2="${i * 20}" y2="42" stroke="#d8d4e8" stroke-width="0.4"/>`).join('')}
       ${stringLights(4, 7, '#fff0b8')}${ground('#24222b', '#33303b', rays(10, '#45414f'))}`;
@@ -142,16 +155,21 @@
       <line x1="80" y1="0" x2="80" y2="3" stroke="#555" stroke-width="0.3"/><circle class="disco" cx="80" cy="5" r="3" fill="#cfd3da"/>
       ${ground('#0d0a12', '#120d18', tiles)}`;
   }
-  function beach() {
+  function beach(r) {
     let waves = '';
     for (let y = 31; y < 41; y += 2.5) waves += `<path class="wave" d="M0 ${y} q5 -1.2 10 0 t10 0 t10 0 t10 0 t10 0 t10 0 t10 0 t10 0 t10 0 t10 0 t10 0 t10 0 t10 0 t10 0 t10 0 t10 0 t10 0" stroke="#bfe6ff" stroke-width="0.35" fill="none" opacity="0.6"/>`;
     const palm = (x, dir) => `<path d="M${x} 46 Q${x + dir * 4} 30 ${x + dir * 2} 12" stroke="#4a2f1b" stroke-width="2.2" fill="none"/>
       ${[-60, -20, 20, 60, 100].map((a) => `<path d="M${x + dir * 2} 12 q${(Math.cos((a * Math.PI) / 180) * 10 * dir).toFixed(1)} ${(-Math.sin((a * Math.PI) / 180) * 6 + 4).toFixed(1)} ${(Math.cos((a * Math.PI) / 180) * 16 * dir).toFixed(1)} ${(-Math.sin((a * Math.PI) / 180) * 4 + 9).toFixed(1)}" stroke="#1f5a34" stroke-width="2" fill="none" stroke-linecap="round"/>`).join('')}`;
     const torch = (x) => `<rect x="${x - 0.5}" y="44" width="1" height="9" fill="#6b4a2a"/><path class="flame" d="M${x} 40 q2 2.5 0 4.6 q-2 -2 0 -4.6" fill="#ffb02e"/>`;
+    const gull = (k) => `<path class="gull g${k}" d="M0 0 q1.5 -1.4 3 0 q1.5 -1.4 3 0" stroke="#fff" stroke-width="0.45" fill="none"/>`;
+    let sparks = '';
+    for (let k = 0; k < 6; k += 1) sparks += `<circle class="spark" style="animation-delay:${(-r() * 2).toFixed(2)}s" cx="${(140 + r() * 6).toFixed(1)}" cy="44" r="0.35" fill="#ffd23f"/>`;
+    const fire = `<path d="M136 52 l10 -3 M136 49 l10 3" stroke="#5a3a20" stroke-width="1.4" stroke-linecap="round"/><path class="flame" d="M141 50 q4 -4 1 -9 q-1 3 -3 3 q-2 3 2 6z" fill="#ff7a1e"/><path class="flame" style="animation-delay:-0.15s" d="M141 50 q2 -3 0 -6 q-1 2 -2 2 q-1 2 2 4z" fill="#ffd23f"/>${sparks}`;
     return `<defs><linearGradient id="sunset" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#5b3a8a"/><stop offset="0.55" stop-color="#ff7a59"/><stop offset="1" stop-color="#ffd27a"/></linearGradient></defs>
-      <rect width="160" height="30" fill="url(#sunset)"/><circle cx="80" cy="30" r="11" fill="#ffe39a"/><rect y="30" width="160" height="12" fill="#2b6c9a"/>${waves}
+      <rect width="160" height="30" fill="url(#sunset)"/><circle cx="80" cy="30" r="11" fill="#ffe39a"/>${gull(1)}${gull(2)}${gull(3)}<rect y="30" width="160" height="12" fill="#2b6c9a"/>${waves}
       <rect x="66" y="31" width="28" height="0.8" fill="#ffe39a" opacity="0.5"/><rect x="70" y="33.5" width="20" height="0.7" fill="#ffe39a" opacity="0.35"/>
-      ${ground('#e2c088', '#ecd2a0', '')}${palm(10, 1)}${palm(150, -1)}${torch(26)}${torch(134)}`;
+      <path class="surf" d="M0 41 q8 -1.4 16 0 t16 0 t16 0 t16 0 t16 0 t16 0 t16 0 t16 0 t16 0 t16 0" stroke="#fff" stroke-width="1.1" fill="none" opacity="0.85"/>
+      ${ground('#e2c088', '#ecd2a0', '')}${palm(10, 1)}${torch(26)}${fire}`;
   }
   function gym() {
     const bleach = (x, dir) => [0, 1, 2, 3, 4].map((i) => `<rect x="${dir > 0 ? x : x - 26 + i * 4}" y="${22 + i * 4}" width="${26 - i * 4}" height="4" fill="${i % 2 ? '#8e8e8e' : '#a8a8a8'}"/>`).join('');
@@ -159,7 +177,10 @@
     let streamers = '';
     ['#c8102e', '#1f4fa3', '#f2c14e'].forEach((c, k) => { streamers += `<path d="M0 ${2 + k * 1.5} ${[...Array(16)].map((_, i) => `Q${i * 10 + 5} ${7 + k * 1.5} ${i * 10 + 10} ${2 + k * 1.5}`).join(' ')}" stroke="${c}" stroke-width="0.7" fill="none"/>`; });
     const balloons = (x) => ['#c8102e', '#1f4fa3', '#f2c14e', '#f4f4f4'].map((c, i) => `<line x1="${x + (i - 1.5) * 3}" y1="${15 + (i % 2) * 2}" x2="${x}" y2="26" stroke="#ccc" stroke-width="0.2"/><ellipse class="balloon" style="animation-delay:${-i * 0.6}s" cx="${x + (i - 1.5) * 3}" cy="${13 + (i % 2) * 2}" rx="2" ry="2.5" fill="${c}"/>`).join('');
-    return `<rect width="160" height="42" fill="#d9d2c3"/><rect y="20" width="160" height="22" fill="#2c4a8a"/>${bleach(0, 1)}${bleach(160, -1)}${hoop(36)}${hoop(124)}${streamers}${balloons(54)}${balloons(106)}
+    // The scoreboard shows the player's score; the fire alarm goes off on a trainwreck.
+    const board = `<rect x="66" y="1" width="28" height="13" rx="0.8" fill="#111" stroke="#555" stroke-width="0.5"/><text x="80" y="5.2" text-anchor="middle" font-family="Arial, sans-serif" font-weight="700" font-size="2.8" fill="#ffd23f">HOME</text><text class="score-text" x="80" y="12" text-anchor="middle" font-family="Courier New, monospace" font-weight="700" font-size="6" fill="#ff3b2e">0</text>`;
+    const alarm = `<rect x="148" y="12" width="5" height="6" rx="0.6" fill="#c8102e"/><circle class="alarm" cx="150.5" cy="14.4" r="1.4" fill="#ff6b6b"/><rect x="149" y="16.4" width="3" height="0.8" fill="#fff"/>`;
+    return `<rect width="160" height="42" fill="#d9d2c3"/><rect y="20" width="160" height="22" fill="#2c4a8a"/>${bleach(0, 1)}${bleach(160, -1)}${hoop(36)}${hoop(124)}${streamers}${balloons(54)}${balloons(106)}${board}${alarm}
       ${ground('#b07a40', '#c98f4f', `${rays(18, '#b37b40', 0.25)}<ellipse cx="80" cy="76" rx="26" ry="9" fill="none" stroke="#fff" stroke-width="0.6"/><line x1="80" y1="42" x2="80" y2="100" stroke="#fff" stroke-width="0.5"/>`)}`;
   }
   function barn() {
@@ -167,8 +188,15 @@
     for (let x = 0; x < 160; x += 6) planks += `<rect x="${x}" width="5.6" height="42" fill="${x % 12 ? '#6e4426' : '#7a4c2b'}"/>`;
     const bale = (x) => `<rect x="${x}" y="38" width="18" height="9" rx="1" fill="#d9b45a"/><line x1="${x + 6}" y1="38" x2="${x + 6}" y2="47" stroke="#a8862f" stroke-width="0.6"/><line x1="${x + 12}" y1="38" x2="${x + 12}" y2="47" stroke="#a8862f" stroke-width="0.6"/>`;
     const lantern = (x) => `<line x1="${x}" y1="0" x2="${x}" y2="12" stroke="#222" stroke-width="0.3"/><rect class="bulb" x="${x - 1.5}" y="12" width="3" height="4" rx="0.6" fill="#ffcf7a"/>`;
+    // Two stall windows: a cow on the left and a horse on the right poke their heads out.
+    const stall = (x, id) => `<defs><clipPath id="${id}"><rect x="${x}" y="12" width="16" height="15"/></clipPath></defs><rect x="${x}" y="12" width="16" height="15" fill="#2a180c"/>`;
+    const cow = `<g clip-path="url(#stallL)"><g class="cow"><ellipse cx="32" cy="22" rx="4.6" ry="4" fill="#f4f1ea"/><ellipse cx="30.4" cy="20.6" rx="1.6" ry="1.2" fill="#222"/><ellipse cx="32" cy="25.4" rx="3.2" ry="2" fill="#f2a7b5"/><circle cx="31" cy="25.4" r="0.4" fill="#5a2a2a"/><circle cx="33" cy="25.4" r="0.4" fill="#5a2a2a"/><circle cx="30.4" cy="21.6" r="0.5" fill="#111"/><circle cx="33.6" cy="21.6" r="0.5" fill="#111"/><path d="M27.6 18.6 q-1.6 -1.6 -1 -3 M36.4 18.6 q1.6 -1.6 1 -3" stroke="#e6d9b8" stroke-width="0.9" fill="none" stroke-linecap="round"/></g></g>`;
+    const horse = `<g clip-path="url(#stallR)"><g class="horse"><path d="M124 30 q-1 -8 2 -12 q3 -3 6 -1 q2 2 1 6 q-1 4 -3 7z" fill="#7a4a22"/><path d="M125 18 q2 -2 6 -1 l-1 3 q-3 -1 -5 0z" fill="#2a180c"/><circle cx="129.6" cy="20.4" r="0.5" fill="#111"/><ellipse cx="127" cy="27" rx="2.2" ry="1.6" fill="#5e3818"/><path d="M127.4 16.6 l-0.6 -2 l1.6 1.4z M130.4 16.6 l0.8 -2 l0.6 2z" fill="#7a4a22"/></g></g>`;
     return `${planks}<path d="M0 0 L160 30 M160 0 L0 30" stroke="#3f2614" stroke-width="2.4"/><rect y="28" width="160" height="2.5" fill="#3f2614"/>
-      ${lantern(30)}${lantern(130)}${stringLights(8, 5, '#ffcf7a')}${ground('#6b4426', '#8a5a33', rays(16, '#6b4426', 0.4))}${bale(1)}${bale(141)}`;
+      <defs><clipPath id="stallL"><rect x="24" y="12" width="16" height="15"/></clipPath><clipPath id="stallR"><rect x="120" y="12" width="16" height="15"/></clipPath></defs>
+      <rect x="24" y="12" width="16" height="15" fill="#2a180c"/><rect x="120" y="12" width="16" height="15" fill="#2a180c"/>${cow}${horse}
+      <rect x="24" y="12" width="16" height="15" fill="none" stroke="#3f2614" stroke-width="1.2"/><rect x="120" y="12" width="16" height="15" fill="none" stroke="#3f2614" stroke-width="1.2"/>
+      ${lantern(54)}${lantern(106)}${stringLights(8, 5, '#ffcf7a')}${ground('#6b4426', '#8a5a33', rays(16, '#6b4426', 0.4))}${bale(1)}${bale(141)}`;
   }
   function warehouse() {
     let bricks = '';
@@ -176,19 +204,24 @@
     const windowGrid = (x) => `<rect x="${x}" y="6" width="34" height="20" fill="#3d4f63"/>${[1, 2, 3].map((i) => `<line x1="${x + i * 8.5}" y1="6" x2="${x + i * 8.5}" y2="26" stroke="#222" stroke-width="0.6"/>`).join('')}<line x1="${x}" y1="16" x2="${x + 34}" y2="16" stroke="#222" stroke-width="0.6"/>`;
     return `<rect width="160" height="42" fill="#3b1a14"/>${bricks}${windowGrid(8)}${windowGrid(118)}
       <rect y="1" width="160" height="2" fill="#2b2b2b"/><rect y="30" width="160" height="2" fill="#2b2b2b"/>${[0, 40, 80, 120, 158].map((x) => `<rect x="${x}" y="0" width="2" height="42" fill="#2b2b2b"/>`).join('')}
+      <rect x="57" y="5" width="46" height="13" rx="1.2" fill="#120a10" opacity="0.85"/><text class="neon rave" x="80" y="15.4" text-anchor="middle" font-family="Arial Black, Arial, sans-serif" font-weight="900" font-size="9.4" letter-spacing="1" fill="#b4ff3a" fill-opacity="0.25" stroke="#b4ff3a" stroke-width="0.7">RAVE</text>
       ${ground('#4a4a4a', '#5a5a5a', '<path d="M30 60 l10 6 l-4 8 M120 80 l-8 4 l3 7" stroke="#3e3e3e" stroke-width="0.4" fill="none"/>')}`;
   }
   function boat(r) {
     const bunting = (x0, x1) => {
       let s = `<path d="M${x0} 4 Q${(x0 + x1) / 2} 14 ${x1} 4" stroke="#ddd" stroke-width="0.3" fill="none"/>`;
       for (let i = 1; i < 8; i += 1) {
-        const t = i / 8, x = x0 + (x1 - x0) * t, y = 4 + 10 * 2 * t * (1 - t) * 1;
+        const t = i / 8, x = x0 + (x1 - x0) * t, y = 4 + 10 * 2 * t * (1 - t);
         s += `<path d="M${x - 1.4} ${y} h2.8 l-1.4 3 z" fill="${['#c8102e', '#f4f1ea', '#1d3b6e'][i % 3]}"/>`;
       }
       return s;
     };
-    return `<defs><linearGradient id="night" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0a1232"/><stop offset="1" stop-color="#22386a"/></linearGradient></defs>
+    const dolphin = (k, x) => `<g class="dolphin d${k}" style="--dx:${x}px"><path d="M0 0 q4 -3 9 -1 l1.4 -1.6 l0.2 2 q1 0.6 0 1 l0.6 1.4 l-1.6 -0.8 q-5 1.6 -9.6 -1z M4 -1.6 l1.2 -2 l1 1.6z" fill="#5a7a96"/><circle cx="1.6" cy="-0.4" r="0.3" fill="#111"/></g>`;
+    return `<defs><linearGradient id="night" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0a1232"/><stop offset="1" stop-color="#22386a"/></linearGradient><clipPath id="abovesea"><rect width="160" height="28.6"/></clipPath></defs>
       <rect width="160" height="30" fill="url(#night)"/>${stars(r, 30, 26)}<circle cx="128" cy="10" r="4.5" fill="#f4ecd0"/>
+      <polygon class="lh-beam" points="14,19.5 -30,12 -30,27" fill="#fff6c4" opacity="0.25"/>
+      <path d="M8 28.6 q6 -3 12 0z" fill="#2a2a33"/><rect x="12.4" y="20" width="3.2" height="7" fill="#f4f1ea"/><rect x="12.4" y="22.4" width="3.2" height="1.4" fill="#c8102e"/><rect x="12.4" y="25.2" width="3.2" height="1.4" fill="#c8102e"/><rect x="12" y="18.4" width="4" height="1.8" fill="#ffe39a"/><path d="M11.8 18.4 h4.4 l-2.2 -1.6z" fill="#222"/>
+      <g clip-path="url(#abovesea)">${dolphin(1, 52)}${dolphin(2, 96)}</g>
       <rect y="28" width="160" height="14" fill="#0f2a4a"/><rect x="124" y="29" width="8" height="0.7" fill="#f4ecd0" opacity="0.5"/><rect x="122" y="32" width="12" height="0.6" fill="#f4ecd0" opacity="0.35"/>
       <rect x="79.3" y="0" width="1.4" height="30" fill="#ddd"/>${bunting(0, 80)}${bunting(80, 160)}
       <rect y="35" width="160" height="1.2" fill="#f4f4f4"/>${[...Array(17)].map((_, i) => `<rect x="${i * 10}" y="35" width="0.9" height="7" fill="#f4f4f4"/>`).join('')}
@@ -197,20 +230,22 @@
   function house() {
     let dots = '';
     for (let y = 3; y < 30; y += 5) for (let x = (y % 2) * 2.5; x < 160; x += 5) dots += `<circle cx="${x}" cy="${y}" r="0.5" fill="#56738c"/>`;
-    const poster = (x, c) => `<rect x="${x}" y="8" width="11" height="15" fill="${c}"/><circle cx="${x + 5.5}" cy="14" r="3" fill="#111" opacity="0.5"/><rect x="${x + 2}" y="19" width="7" height="1.2" fill="#fff" opacity="0.7"/>`;
-    return `<rect width="160" height="42" fill="#3d5a73"/>${dots}<rect y="30" width="160" height="12" fill="#2f475c"/>
-      <rect x="12" y="7" width="22" height="18" fill="#0f1a2e" stroke="#e9e4da" stroke-width="1"/><line x1="23" y1="7" x2="23" y2="25" stroke="#e9e4da" stroke-width="0.6"/><circle cx="17" cy="12" r="1.5" fill="#f4ecd0"/>
-      ${poster(118, '#e85d4a')}${poster(136, '#f2c14e')}
-      <rect x="104" y="18" width="0.8" height="24" fill="#222"/><path d="M100 18 h9 l-2 -6 h-5 z" fill="#f2e2b3"/>
+    const poster = (x, c, k) => `<g class="shake k${k}"><rect x="${x}" y="8" width="11" height="15" fill="${c}"/><circle cx="${x + 5.5}" cy="14" r="3" fill="#111" opacity="0.5"/><rect x="${x + 2}" y="19" width="7" height="1.2" fill="#fff" opacity="0.7"/></g>`;
+    // The neighbor pops up in the window on a trainwreck.
+    const neighbor = `<g clip-path="url(#housewin)"><g class="neighbor"><circle cx="20" cy="18" r="3.4" fill="#e8b48e"/><path d="M16.4 16.6 q3.6 -4 7.2 0 q-0.4 -2.6 -3.6 -2.8 q-3.2 0.2 -3.6 2.8z" fill="#8c8c8c"/><path d="M17.8 17.6 h1.4 M20.8 17.6 h1.4" stroke="#111" stroke-width="0.4"/><ellipse cx="20" cy="20" rx="1" ry="0.8" fill="#5a2a2a"/><rect x="15.6" y="21.4" width="8.8" height="5" rx="1.6" fill="#c8b8e8"/><path d="M24 22 l3 -5" stroke="#e8b48e" stroke-width="1.2" stroke-linecap="round"/></g></g>`;
+    return `<defs><clipPath id="housewin"><rect x="12" y="7" width="22" height="18"/></clipPath></defs><rect width="160" height="42" fill="#3d5a73"/>${dots}<rect y="30" width="160" height="12" fill="#2f475c"/>
+      <rect x="12" y="7" width="22" height="18" fill="#0f1a2e"/><circle cx="17" cy="12" r="1.5" fill="#f4ecd0"/>${neighbor}<rect x="12" y="7" width="22" height="18" fill="none" stroke="#e9e4da" stroke-width="1"/><line x1="23" y1="7" x2="23" y2="25" stroke="#e9e4da" stroke-width="0.6" class="mullion"/>
+      ${poster(118, '#e85d4a', 1)}${poster(136, '#f2c14e', 2)}
+      <g class="shake k3"><rect x="104" y="18" width="0.8" height="24" fill="#222"/><path d="M100 18 h9 l-2 -6 h-5 z" fill="#f2e2b3"/></g>
       ${ground('#6b4a2e', '#7a5232', `${rays(12, '#6b4428', 0.3)}<polygon points="44,50 116,50 130,90 30,90" fill="#a8463a"/><polygon points="50,54 110,54 121,86 39,86" fill="none" stroke="#e9c46a" stroke-width="0.6"/>`)}
       <path d="M0 40 h22 v-5 a3 3 0 0 1 3 3 v12 h-25 z" fill="#5b3f73"/><path d="M160 40 h-22 v-5 a3 3 0 0 0 -3 3 v12 h25 z" fill="#5b3f73"/>`;
   }
-
   function space(r) {
     let drift = '';
     for (let i = 0; i < 40; i += 1) { const x = r() * 160, y = r() * 42, rad = (0.2 + r() * 0.5).toFixed(2); drift += `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${rad}" fill="#fff"/><circle cx="${(x + 160).toFixed(1)}" cy="${y.toFixed(1)}" r="${rad}" fill="#fff"/>`; }
     let panels = '';
     for (let x = 0; x < 160; x += 16) panels += `<rect x="${x + 0.4}" y="31" width="15.2" height="11" fill="#2b3140" stroke="#3e4658" stroke-width="0.4"/><circle cx="${x + 2}" cy="33" r="0.4" fill="#6b7488"/><circle cx="${x + 14}" cy="33" r="0.4" fill="#6b7488"/>`;
+    const astro = `<g class="astro"><circle cx="0" cy="0" r="2.2" fill="#f4f4f5"/><ellipse cx="0.4" cy="0" rx="1.4" ry="1" fill="#2a3a5a"/><rect x="-1.8" y="1.8" width="3.6" height="4" rx="1" fill="#f4f4f5"/><rect x="-2.6" y="2" width="1" height="3.2" rx="0.5" fill="#d9dde4"/><rect class="astro-arm" x="1.8" y="1" width="1" height="3.2" rx="0.5" fill="#f4f4f5"/><rect x="-1.6" y="5.6" width="1.2" height="2.4" fill="#f4f4f5"/><rect x="0.4" y="5.6" width="1.2" height="2.4" fill="#f4f4f5"/><path d="M-1.8 4 q-6 2 -10 -1" stroke="#d9dde4" stroke-width="0.3" fill="none"/></g>`;
     return `<defs><clipPath id="win"><rect x="8" y="3" width="144" height="27" rx="6"/></clipPath><radialGradient id="earth" cx="0.4" cy="0.35" r="0.7"><stop offset="0" stop-color="#4fa3ff"/><stop offset="0.7" stop-color="#1d5fb8"/><stop offset="1" stop-color="#0d2f66"/></radialGradient></defs>
       <rect width="160" height="42" fill="#1b2030"/>
       <g clip-path="url(#win)"><rect width="160" height="42" fill="#03040b"/><g class="drift">${drift}</g>
@@ -218,24 +253,31 @@
         <path d="M30 22 q6 -4 12 0 q4 3 10 1 q-2 6 -10 6 q-8 -1 -12 -7z M50 32 q6 -3 10 2 q-4 4 -10 -2z M28 32 q3 -2 6 1 q-2 3 -6 -1z" fill="#3f9a5a" opacity="0.9"/>
         <path d="M26 28 q10 -3 22 1" stroke="#fff" stroke-width="1.2" opacity="0.5" fill="none"/>
         <circle cx="128" cy="11" r="3.4" fill="#d9d6cc"/><circle cx="127" cy="10" r="0.7" fill="#b8b4a8"/>
-        <g class="sat"><rect x="-6" y="-0.8" width="4" height="1.6" fill="#7aa7d9"/><rect x="-1.5" y="-1.2" width="3" height="2.4" fill="#ccc"/><rect x="2" y="-0.8" width="4" height="1.6" fill="#7aa7d9"/></g></g>
+        <g class="sat"><rect x="-6" y="-0.8" width="4" height="1.6" fill="#7aa7d9"/><rect x="-1.5" y="-1.2" width="3" height="2.4" fill="#ccc"/><rect x="2" y="-0.8" width="4" height="1.6" fill="#7aa7d9"/></g>${astro}</g>
       <rect x="8" y="3" width="144" height="27" rx="6" fill="none" stroke="#8a93a6" stroke-width="1.4"/>
       ${panels}<rect y="30" width="160" height="1" fill="#2ee6ff" class="strip"/>
+      <circle class="alarm" cx="40" cy="36" r="1.3" fill="#ff3b3b"/><circle class="alarm" style="animation-delay:-0.3s" cx="120" cy="36" r="1.3" fill="#ff3b3b"/>
+      <rect x="140" y="34.2" width="16" height="4" rx="0.6" fill="#111"/><text x="148" y="37.3" text-anchor="middle" font-family="Arial, sans-serif" font-weight="700" font-size="2.6" fill="#ffd23f">AIRLOCK ›</text>
       ${ground('#2d3341', '#1d2230', `${rays(12, '#2ee6ff', 0.25)}${[50, 62, 76, 92].map((y) => `<line x1="${(22 - (y - 42) * 22 / 58).toFixed(1)}" y1="${y}" x2="${(138 + (y - 42) * 22 / 58).toFixed(1)}" y2="${y}" stroke="#2ee6ff" stroke-width="0.25" opacity="0.7"/>`).join('')}`)}`;
   }
   function haunted(r) {
     let dam = '';
     for (let y = 4; y < 30; y += 6) for (let x = (y % 12 ? 3 : 0); x < 160; x += 6) dam += `<path d="M${x} ${y} l1.2 -1.6 l1.2 1.6 l-1.2 1.6z" fill="#33243f"/>`;
-    const cand = (x) => `<rect x="${x - 0.4}" y="10" width="0.8" height="6" fill="#b08d3a"/><path d="M${x - 4} 12 q4 4 8 0" stroke="#b08d3a" stroke-width="0.6" fill="none"/>${[-4, 0, 4].map((d) => `<rect x="${x + d - 0.5}" y="${d ? 9 : 7.5}" width="1" height="3" fill="#f4efe0"/><path class="flame" d="M${x + d} ${d ? 6.5 : 5} q1 1.2 0 2.4 q-1 -1.2 0 -2.4" fill="#ffb02e"/>`).join('')}`;
+    const cand = (x) => `<rect x="${x - 0.4}" y="10" width="0.8" height="6" fill="#b08d3a"/><path d="M${x - 4} 12 q4 4 8 0" stroke="#b08d3a" stroke-width="0.6" fill="none"/>${[-4, 0, 4].map((d) => `<rect x="${x + d - 0.5}" y="${d ? 9 : 7.5}" width="1" height="3" fill="#f4efe0"/><path class="flame candle" d="M${x + d} ${d ? 6.5 : 5} q1 1.2 0 2.4 q-1 -1.2 0 -2.4" fill="#ffb02e"/><path class="wisp" d="M${x + d} ${d ? 6.5 : 5} q-1 -2 0.4 -3.6" stroke="#bbb" stroke-width="0.3" fill="none"/>`).join('')}`;
     const web = (x, dir) => `<g stroke="#bdb6c8" stroke-width="0.2" fill="none" opacity="0.7">${[0, 25, 50, 75, 90].map((a) => `<line x1="${x}" y1="0" x2="${(x + dir * Math.cos((a * Math.PI) / 180) * 14).toFixed(1)}" y2="${(Math.sin((a * Math.PI) / 180) * 14).toFixed(1)}"/>`).join('')}${[5, 9, 13].map((rr) => `<path d="M${x + dir * rr} 0 Q${x + dir * rr * 0.8} ${rr * 0.8} ${x} ${rr}"/>`).join('')}</g>`;
     const bat = (k) => `<path class="bat b${k}" d="M0 0 q1.5 -1.6 3 0 q1.5 -1.6 3 0 q-1.5 0.4 -3 1.4 q-1.5 -1 -3 -1.4z" fill="#0b0710"/>`;
     const lantern = (x) => `<circle cx="${x}" cy="47" r="3" fill="#ff8a1e"/><path d="M${x - 1.4} 46.4 l0.7 -0.9 l0.7 0.9z M${x + 0.1} 46.4 l0.7 -0.9 l0.7 0.9z M${x - 1.2} 48 q1.2 0.8 2.4 0" fill="#3a1600" stroke="#3a1600" stroke-width="0.3"/><rect x="${x - 0.4}" y="43.6" width="0.8" height="1" fill="#3a5a1a"/>`;
+    // A coffin in the corner: the lid creaks open and a vampire peeks out.
+    const coffin = `<path d="M146 14 l6 0 l3 5 l-2 23 l-8 0 l-2 -23z" fill="#120a0c"/><g class="vamp"><circle cx="148.2" cy="21" r="0.6" fill="#ff2e2e"/><circle cx="150.6" cy="21" r="0.6" fill="#ff2e2e"/><path d="M148.4 23.4 l0.4 1 l0.4 -1 M150 23.4 l0.4 1 l0.4 -1" fill="#fff"/></g><g class="lid"><path d="M146 14 l6 0 l3 5 l-2 23 l-8 0 l-2 -23z" fill="#3a2418" stroke="#5a3a24" stroke-width="0.4"/><path d="M149.5 20 v8 M147.5 23 h4" stroke="#b08d3a" stroke-width="0.6"/></g>`;
     return `<rect width="160" height="42" fill="#241a2e"/>${dam}<rect y="30" width="160" height="12" fill="#1a1220"/><line x1="0" y1="30" x2="160" y2="30" stroke="#5a4630" stroke-width="0.8"/>
-      <path d="M16 30 V10 a10 10 0 0 1 22 0 V30Z" fill="#1c2440" stroke="#5a4630" stroke-width="1"/><circle cx="31" cy="11" r="4" fill="#f4ecd0"/><path d="M18 26 q6 -6 4 -12 M22 18 l4 -3 M20 22 l-2 -3" stroke="#0b0710" stroke-width="0.7" fill="none"/>
+      <defs><clipPath id="hwin"><path d="M16 30 V10 a11 11 0 0 1 22 0 V30Z"/></clipPath></defs>
+      <path d="M16 30 V10 a10 10 0 0 1 22 0 V30Z" fill="#1c2440"/><g clip-path="url(#hwin)"><rect class="sky-flash" x="16" y="0" width="22" height="30" fill="#dfe6ff" opacity="0"/><circle cx="31" cy="11" r="4" fill="#f4ecd0"/><path class="bolt" d="M24 0 l-3 8 l3 0 l-4 9 l7 -11 l-3 0 l3 -6z" fill="#fff8c4" opacity="0"/></g>
+      <path d="M18 26 q6 -6 4 -12 M22 18 l4 -3 M20 22 l-2 -3" stroke="#0b0710" stroke-width="0.7" fill="none"/><path d="M16 30 V10 a10 10 0 0 1 22 0 V30Z" fill="none" stroke="#5a4630" stroke-width="1"/>
       <g class="bats">${bat(1)}${bat(2)}${bat(3)}</g>
       <rect x="116" y="5" width="22" height="22" fill="#2a1a10" stroke="#b08d3a" stroke-width="1.4"/><ellipse cx="127" cy="14" rx="5" ry="6" fill="#d8c9a8"/><rect x="121" y="19" width="12" height="7" fill="#3a2a40"/>
       <g class="eyes"><circle cx="125" cy="13" r="0.7" fill="#111"/><circle cx="129" cy="13" r="0.7" fill="#111"/></g>
-      ${cand(54)}${cand(106)}${web(0, 1)}${web(160, -1)}
+      <path class="m-flat" d="M125.6 17 h2.8" stroke="#5a2a2a" stroke-width="0.4"/><path class="m-smile" d="M125.2 16.6 q1.8 1.8 3.6 0" stroke="#5a2a2a" stroke-width="0.45" fill="none"/><ellipse class="m-scream" cx="127" cy="17.4" rx="1" ry="1.6" fill="#2a0a0a"/>
+      ${cand(54)}${cand(106)}${web(0, 1)}${coffin}
       <g class="ghost"><path d="M0 0 q0 -6 5 -6 q5 0 5 6 v6 l-1.6 -1.4 l-1.7 1.4 l-1.7 -1.4 l-1.7 1.4 l-1.7 -1.4 l-1.6 1.4z" fill="#f4f4ff" opacity="0.8"/><circle cx="3.4" cy="-1.5" r="0.7" fill="#222"/><circle cx="6.4" cy="-1.5" r="0.7" fill="#222"/><ellipse cx="5" cy="1.4" rx="1" ry="1.3" fill="#222"/></g>
       ${ground('#2a1e18', '#3a2a22', `${rays(14, '#2a1e18', 0.4)}<polygon points="40,50 120,50 134,92 26,92" fill="#3c1f4a" opacity="0.8"/>`)}${lantern(16)}${lantern(144)}`;
   }
@@ -245,13 +287,14 @@
     for (let i = 0; i < 12; i += 1) bubbles += `<circle class="bubble" style="animation-delay:${(-r() * 6).toFixed(2)}s;animation-duration:${(4 + r() * 4).toFixed(1)}s" cx="${(10 + r() * 140).toFixed(1)}" cy="36" r="${(0.4 + r() * 0.6).toFixed(2)}" fill="none" stroke="#bfefff" stroke-width="0.25"/>`;
     let kelp = '';
     for (let i = 0; i < 9; i += 1) { const x = 8 + i * 18 + r() * 6; kelp += `<path class="kelp" style="animation-delay:${(-r() * 3).toFixed(2)}s" d="M${x.toFixed(1)} 37 q-2 -5 0 -9 q2 -4 0 -8" stroke="#2f8f5b" stroke-width="1.1" fill="none"/>`; }
+    const crack = `<g class="crack" stroke="#f4fbff" stroke-width="0.35" fill="none">${[0, 50, 110, 160, 215, 270, 320].map((a) => { const rad = (a * Math.PI) / 180; return `<path d="M80 18 l${(Math.cos(rad) * 5).toFixed(1)} ${(Math.sin(rad) * 4).toFixed(1)} l${(Math.cos(rad + 0.3) * 6).toFixed(1)} ${(Math.sin(rad + 0.3) * 5).toFixed(1)} l${(Math.cos(rad - 0.2) * 5).toFixed(1)} ${(Math.sin(rad - 0.2) * 4).toFixed(1)}"/>`; }).join('')}<circle cx="80" cy="18" r="3" /><circle cx="80" cy="18" r="6.5" stroke-dasharray="2 2.6"/></g>`;
     return `<defs><linearGradient id="tank" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1a7bb5"/><stop offset="1" stop-color="#05385c"/></linearGradient><clipPath id="tankclip"><rect x="6" y="2" width="148" height="36" rx="2"/></clipPath></defs>
       <rect width="160" height="42" fill="#06192a"/>
       <g clip-path="url(#tankclip)"><rect x="6" y="2" width="148" height="36" fill="url(#tank)"/>
         ${[20, 60, 100, 140].map((x) => `<polygon class="ray" points="${x},2 ${x + 8},2 ${x + 20},38 ${x - 6},38" fill="#bfefff" opacity="0.08"/>`).join('')}
         <path d="M6 34 q20 -3 40 0 t40 0 t40 0 t40 0 V38 H6z" fill="#d9c08a"/>${kelp}${bubbles}
         ${fish(1, '#ffb02e', 10, 1)}${fish(2, '#ff6f91', 18, 0.8)}${fish(3, '#ffe14d', 26, 0.9)}${fish(4, '#7bdff2', 14, 0.7)}
-        <g class="shark"><path d="M0 0 q12 -5 26 -1 l5 -4 l-1 5 q3 1 0 2 l1 5 l-5 -4 q-14 4 -26 -1z M12 -3 l4 -5 l2 4z" fill="#7d8b99"/><circle cx="4" cy="-0.6" r="0.6" fill="#111"/><path d="M6 1.6 h4" stroke="#fff" stroke-width="0.3"/></g></g>
+        <g class="shark"><path d="M0 0 q12 -5 26 -1 l5 -4 l-1 5 q3 1 0 2 l1 5 l-5 -4 q-14 4 -26 -1z M12 -3 l4 -5 l2 4z" fill="#7d8b99"/><circle cx="4" cy="-0.6" r="0.6" fill="#111"/><path d="M6 1.6 h4" stroke="#fff" stroke-width="0.3"/></g>${crack}</g>
       <rect x="6" y="2" width="148" height="36" rx="2" fill="none" stroke="#0a1a26" stroke-width="2"/>
       ${ground('#0b1d2e', '#12304a', `<g class="caustic">${[...Array(7)].map((_, i) => `<path d="M0 ${50 + i * 8} q20 -2 40 0 t40 0 t40 0 t40 0" stroke="#7fd4ff" stroke-width="0.4" fill="none" opacity="0.35"/>`).join('')}</g>`)}`;
   }
@@ -261,7 +304,8 @@
     let flakes = '';
     for (let i = 0; i < 26; i += 1) flakes += `<circle class="flake" style="animation-delay:${(-r() * 5).toFixed(2)}s;animation-duration:${(3.5 + r() * 3).toFixed(1)}s" cx="${(8 + r() * 46).toFixed(1)}" cy="${(r() * 4).toFixed(1)}" r="${(0.3 + r() * 0.4).toFixed(2)}" fill="#fff"/>`;
     return `${logs}<defs><clipPath id="skiwin"><rect x="6" y="4" width="48" height="26"/></clipPath><linearGradient id="skisky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3b4f86"/><stop offset="1" stop-color="#9db4dd"/></linearGradient></defs>
-      <g clip-path="url(#skiwin)"><rect x="6" y="4" width="48" height="26" fill="url(#skisky)"/><path d="M4 30 L18 12 L26 20 L36 8 L50 24 L58 16 V30Z" fill="#e9eef7"/><path d="M14 17 L18 12 L22 16 L19 15z M32 13 L36 8 L40 12 L36 11z" fill="#fff"/><path d="M4 30 L12 24 L20 28 L30 22 L44 28 L58 24 V30Z" fill="#2f4f3a"/>${flakes}</g>
+      <g clip-path="url(#skiwin)"><rect x="6" y="4" width="48" height="26" fill="url(#skisky)"/><path d="M4 30 L18 12 L26 20 L36 8 L50 24 L58 16 V30Z" fill="#e9eef7"/><path d="M14 17 L18 12 L22 16 L19 15z M32 13 L36 8 L40 12 L36 11z" fill="#fff"/><path d="M4 30 L12 24 L20 28 L30 22 L44 28 L58 24 V30Z" fill="#2f4f3a"/>${flakes}
+        <g class="avalanche"><path d="M4 30 L4 14 Q14 8 22 14 Q30 6 40 12 Q50 8 58 14 V30Z" fill="#fbfdff"/><circle cx="14" cy="14" r="3" fill="#fff"/><circle cx="30" cy="10" r="3.4" fill="#fff"/><circle cx="46" cy="12" r="3" fill="#fff"/></g></g>
       <rect x="6" y="4" width="48" height="26" fill="none" stroke="#3f2614" stroke-width="1.4"/><line x1="30" y1="4" x2="30" y2="30" stroke="#3f2614" stroke-width="1"/><line x1="6" y1="17" x2="54" y2="17" stroke="#3f2614" stroke-width="1"/>
       <path d="M76 3 l8 14 M84 3 l-8 14" stroke="#c8102e" stroke-width="1.2" stroke-linecap="round"/>
       <rect x="110" y="12" width="40" height="30" fill="#7d7a74"/>${[...Array(5)].map((_, i) => `<rect x="${110 + (i % 2) * 4}" y="${12 + i * 6}" width="40" height="0.5" fill="#5e5b56"/>`).join('')}<rect x="106" y="10" width="48" height="3" fill="#4a2c18"/>
@@ -297,22 +341,23 @@
     for (let y = 0; y < 26; y += 3) tiles += `<line x1="0" y1="${y}" x2="160" y2="${y}" stroke="#cfcabe" stroke-width="0.2"/>`;
     for (let x = 0; x < 160; x += 5) tiles += `<line x1="${x}" y1="0" x2="${x}" y2="26" stroke="#cfcabe" stroke-width="0.2"/>`;
     const car = (x) => `<rect x="${x}" y="13" width="78" height="22" rx="3" fill="#c9ced6"/><rect x="${x}" y="27" width="78" height="2" fill="#7d1f8a"/>${[...Array(6)].map((_, i) => `<rect x="${x + 4 + i * 12.4}" y="16" width="9" height="8" rx="1" fill="#fff6c4"/>`).join('')}`;
+    const rat = (k) => `<g class="rat r${k}"><ellipse cx="0" cy="0" rx="1.6" ry="0.8" fill="#5a5550"/><circle cx="-1.6" cy="-0.2" r="0.6" fill="#5a5550"/><path d="M1.5 0 q2 0.4 3 -0.6" stroke="#8a7f78" stroke-width="0.25" fill="none"/></g>`;
     return `<rect width="160" height="42" fill="#e9e6dc"/>${tiles}<rect y="11" width="160" height="2" fill="#2f5d50"/>
       <rect x="28" y="3" width="44" height="7" fill="#111"/><text x="50" y="8.3" text-anchor="middle" font-family="Arial, sans-serif" font-weight="700" font-size="4.2" fill="#fff">DEEP CUT ST</text>
       <circle cx="112" cy="6.5" r="3.2" fill="#ff4d14"/><text x="112" y="8" text-anchor="middle" font-family="Arial, sans-serif" font-weight="700" font-size="4" fill="#fff">D</text><circle cx="120" cy="6.5" r="3.2" fill="#2e7dd8"/><text x="120" y="8" text-anchor="middle" font-family="Arial, sans-serif" font-weight="700" font-size="4" fill="#fff">C</text>
-      <rect y="26" width="160" height="16" fill="#1a1a1a"/><rect y="38" width="160" height="0.8" fill="#6b6b6b"/>
+      <rect y="26" width="160" height="16" fill="#1a1a1a"/><rect y="38" width="160" height="0.8" fill="#6b6b6b"/>${rat(1)}${rat(2)}
       <g class="train">${car(0)}${car(80)}${car(160)}${car(240)}</g>
       <rect x="18" y="0" width="4" height="42" fill="#2f5d50"/><rect x="138" y="0" width="4" height="42" fill="#2f5d50"/>
       ${ground('#8c8a84', '#9a978f', '<rect y="42" width="160" height="2.4" fill="#f2c14e"/><path d="M0 44.4 H160" stroke="#c9a02e" stroke-width="0.3" stroke-dasharray="0.8 0.8"/>')}`;
   }
   function arcade(r) {
-    const cab = (x, c, k) => `<rect x="${x}" y="12" width="14" height="30" fill="#141024"/><rect x="${x}" y="12" width="14" height="5" fill="${c}" class="marquee"/><rect class="screen s${k % 3}" x="${x + 2}" y="19" width="10" height="9" fill="#2ee6ff"/><rect x="${x + 1}" y="30" width="12" height="3" fill="#2a2440"/><circle cx="${x + 4}" cy="31.5" r="0.8" fill="#ff2e88"/><circle cx="${x + 8}" cy="31.5" r="0.8" fill="#ffd23f"/><circle cx="${x + 10.5}" cy="31.5" r="0.8" fill="#a3e635"/>`;
+    const cab = (x, c, k) => `<rect x="${x}" y="12" width="14" height="30" fill="#141024"/><rect x="${x}" y="12" width="14" height="5" fill="${c}" class="marquee"/><rect class="screen s${k % 3}" x="${x + 2}" y="19" width="10" height="9" fill="#2ee6ff"/><text class="go" x="${x + 7}" y="22.9" text-anchor="middle" font-family="Courier New, monospace" font-weight="700" font-size="2.4" fill="#fff">GAME</text><text class="go" x="${x + 7}" y="25.8" text-anchor="middle" font-family="Courier New, monospace" font-weight="700" font-size="2.4" fill="#fff">OVER</text><rect x="${x + 1}" y="30" width="12" height="3" fill="#2a2440"/><circle cx="${x + 4}" cy="31.5" r="0.8" fill="#ff2e88"/><circle cx="${x + 8}" cy="31.5" r="0.8" fill="#ffd23f"/><circle cx="${x + 10.5}" cy="31.5" r="0.8" fill="#a3e635"/>`;
     let confetti = '';
     const cols = ['#ff2e88', '#2ee6ff', '#ffd23f', '#a3e635', '#a855f7'];
     for (let i = 0; i < 40; i += 1) { const x = r() * 160, y = 44 + r() * 54; confetti += r() > 0.5 ? `<path d="M${x.toFixed(1)} ${y.toFixed(1)} l1.6 -2 l1.6 2z" fill="${pick(r, cols)}" opacity="0.8"/>` : `<path d="M${x.toFixed(1)} ${y.toFixed(1)} q1 -1.6 2 0 t2 0" stroke="${pick(r, cols)}" stroke-width="0.5" fill="none" opacity="0.8"/>`; }
-    const heart = '<path d="M78 7 h1 v-1 h2 v1 h1 v-1 h2 v1 h1 v2 h-1 v1 h-1 v1 h-1 v1 h-1 v1 h-1 v-1 h-1 v-1 h-1 v-1 h-1 v-1 h-1z" fill="#ff2e88" class="neon"/>';
+    const hiscore = `<rect x="60" y="1" width="40" height="12" rx="1" fill="#05030a" stroke="#a855f7" stroke-width="0.4"/><text class="neon" x="80" y="5.6" text-anchor="middle" font-family="Courier New, monospace" font-weight="700" font-size="3.2" fill="#ffd23f">HIGH SCORE</text><text class="score-text" x="80" y="11.4" text-anchor="middle" font-family="Courier New, monospace" font-weight="700" font-size="5" fill="#ff2e88">000000</text>`;
     return `<rect width="160" height="42" fill="#120a24"/>${[...Array(9)].map((_, i) => `<line x1="0" y1="${4 + i * 3}" x2="160" y2="${4 + i * 3}" stroke="#a855f7" stroke-width="0.15" opacity="0.5"/>`).join('')}
-      ${heart}${cab(2, '#ff2e88', 0)}${cab(18, '#2ee6ff', 1)}${cab(34, '#ffd23f', 2)}${cab(112, '#a3e635', 3)}${cab(128, '#ff9f1c', 4)}${cab(144, '#a855f7', 5)}
+      ${hiscore}${cab(2, '#ff2e88', 0)}${cab(18, '#2ee6ff', 1)}${cab(34, '#ffd23f', 2)}${cab(112, '#a3e635', 3)}${cab(128, '#ff9f1c', 4)}${cab(144, '#a855f7', 5)}
       ${ground('#0b0814', '#0e0a1a', confetti)}`;
   }
   function volcano(r) {
@@ -331,6 +376,28 @@
       ${ground('#9a7040', '#b98a4f', `${rays(16, '#8a6338', 0.5)}`)}`;
   }
 
+  function block(r) {
+    const stone = ['#7a3f2a', '#8a4a30', '#6b3524', '#93553a'];
+    let houses = '';
+    [0, 40, 80, 120].forEach((x, k) => {
+      houses += `<rect x="${x}" y="2" width="40" height="40" fill="${stone[k]}"/><rect x="${x}" y="2" width="40" height="2.4" fill="#3a1f14"/>`;
+      [8, 18].forEach((wy) => [x + 5, x + 17, x + 29].forEach((wx) => {
+        const lit = r() > 0.4;
+        houses += `<rect x="${wx}" y="${wy}" width="6" height="7" fill="${lit ? '#ffd77a' : '#1c2238'}" class="${lit && r() > 0.7 ? 'flick' : ''}" style="animation-delay:${(-r() * 8).toFixed(1)}s"/><rect x="${wx - 0.6}" y="${wy - 0.8}" width="7.2" height="0.9" fill="#e9e4da"/>`;
+      }));
+      houses += `<rect x="${x + 16}" y="28" width="8" height="10" fill="#2a1a12"/><rect x="${x + 16.4}" y="28.4" width="7.2" height="2.4" fill="#ffd77a" opacity="0.7"/>
+        ${[0, 1, 2, 3].map((s) => `<rect x="${x + 13 - s * 1.2}" y="${38 + s}" width="${14 + s * 2.4}" height="1" fill="#a8988a"/>`).join('')}
+        <path d="M${x + 12.6} 37 l-3 5 M${x + 27.4} 37 l3 5" stroke="#111" stroke-width="0.5"/>`;
+    });
+    const truck = `<rect x="2" y="22" width="34" height="17" rx="2" fill="#f4f1ea"/><rect x="2" y="22" width="34" height="4" rx="1.6" fill="#ff4d14"/><text x="19" y="25.2" text-anchor="middle" font-family="Arial Black, Arial, sans-serif" font-weight="900" font-size="3" fill="#fff">TACOS</text>
+      <rect x="7" y="28" width="20" height="6" fill="#2a2a33"/><rect x="7.6" y="28.6" width="18.8" height="4.8" fill="#ffd77a" opacity="0.85"/>${[0, 1, 2, 3, 4].map((i) => `<path d="M${6 + i * 4.4} 27.4 h4.4 v1.4 q-2.2 1.2 -4.4 0z" fill="${i % 2 ? '#fff' : '#2e7dd8'}"/>`).join('')}
+      <rect x="28" y="28" width="6" height="8" fill="#9fc3e0"/><circle cx="9" cy="39.4" r="2.4" fill="#222"/><circle cx="29" cy="39.4" r="2.4" fill="#222"/><circle cx="9" cy="39.4" r="0.9" fill="#888"/><circle cx="29" cy="39.4" r="0.9" fill="#888"/>`;
+    let chalk = '';
+    const cc = ['#ff8fb1', '#7ad7ff', '#ffe14d', '#a3e635', '#fff'];
+    chalk += `<g fill="none" stroke-width="0.5" opacity="0.8"><path d="M30 86 h8 v-6 h-8z M38 86 h8 v-6 h-8z M34 80 h8 v-6 h-8z" stroke="${cc[4]}"/><path d="M120 60 l2 4 l4 0.4 l-3 2.6 l1 4 l-4 -2 l-4 2 l1 -4 l-3 -2.6 l4 -0.4z" stroke="${cc[2]}"/><path d="M66 92 q4 -5 8 0 q4 -5 8 0 l-8 7z" stroke="${cc[0]}"/><circle cx="104" cy="88" r="4" stroke="${cc[1]}"/><path d="M104 82 v-2 M110 88 h2 M104 94 v2 M98 88 h-2" stroke="${cc[1]}"/><path d="M52 62 q6 -4 12 0 t12 0" stroke="${cc[3]}"/></g>`;
+    return `<rect width="160" height="42" fill="#1b2440"/>${houses}${truck}${stringLights(5, 6, '#ffe08a')}
+      <rect y="40" width="160" height="2.4" fill="#b8b2a8"/>${ground('#38383e', '#3f3f46', `${chalk}<path d="M0 98 H160" stroke="#f2c14e" stroke-width="0.6" stroke-dasharray="4 3" opacity="0.6"/>`)}`;
+  }
   // ---- Where people stand. ----
   const edgeAt = (y) => 13.75 * (100 - y) / 58;
   function danceSpots(r) {
@@ -374,6 +441,7 @@
       <div class="v-beams" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
       <div class="v-glow"></div>
       <div class="v-people" aria-hidden="true"><div class="booth"><span class="deck"></span><span class="laptop"></span><span class="deck"></span><span class="booth-front"><i class="booth-logo"></i><i class="booth-leds"></i></span></div></div>
+      <div class="v-over" aria-hidden="true"></div>
       <div class="v-fx" aria-hidden="true"></div>
     </div>`;
     const venue = root.firstElementChild;
@@ -381,16 +449,18 @@
     venue.style.setProperty('--b2', scene.beams[1]);
     const layer = venue.querySelector('.v-people');
     const fx = venue.querySelector('.v-fx');
+    const over = venue.querySelector('.v-over');
 
     function person({ clothes, skin, hair, extra = '' }) {
       const el = document.createElement('div');
-      el.className = `p ${extra}`;
+      el.className = `p ${extra} v${Math.floor(r() * 5)}`;
       el.style.setProperty('--c', clothes);
       el.style.setProperty('--sk', skin);
       el.style.setProperty('--hr', hair);
       el.style.setProperty('--pt', pick(r, PANTS));
       el.style.setProperty('--dl', `${(-r() * 1).toFixed(2)}s`);
-      el.innerHTML = '<span class="pb"><i class="hd"></i><i class="ar al"></i><i class="ar arr"></i><i class="bd"></i><i class="lg"></i></span><span class="bb"></span>';
+      el.style.setProperty('--hat', pick(r, scene.clothes));
+      el.innerHTML = '<span class="pb"><i class="hd"></i><i class="ar al"></i><i class="ar arr"></i><i class="bd"></i><i class="lg"></i><i class="acc"></i></span><span class="bb"></span>';
       layer.appendChild(el);
       return { el, x: 50, y: 110, token: 0 };
     }
@@ -466,6 +536,231 @@
       setInterval(pass, 17000);
     }
 
+
+    // ---- Room extras: props, side characters and what each room does on a floor filler or a trainwreck. ----
+    function prop(cls, x, y, html = '') {
+      const el = document.createElement('div');
+      el.className = `prop ${cls}`;
+      el.style.left = `${x}%`;
+      el.style.top = `${y}%`;
+      el.style.setProperty('--s', scaleAt(y));
+      el.style.zIndex = String(Math.round(y * 10));
+      el.innerHTML = html;
+      layer.appendChild(el);
+      return el;
+    }
+    function overlay(cls, html = '') {
+      const el = document.createElement('div');
+      el.className = cls;
+      el.innerHTML = html;
+      over.appendChild(el);
+      return el;
+    }
+    function callout(text, x, y, ms = 2200) {
+      const el = document.createElement('span');
+      el.className = 'callout';
+      el.textContent = text;
+      el.style.left = `${x}%`;
+      el.style.top = `${y}%`;
+      fx.appendChild(el);
+      later(() => el.remove(), ms);
+    }
+    function extra(cls, x, y, { clothes, state = 'idle' } = {}) {
+      const p = person({ clothes: clothes || pick(r, scene.clothes), skin: pick(r, SKIN), hair: pick(r, HAIR), extra: `side ${cls}` });
+      place(p, x, y);
+      setState(p, state);
+      return p;
+    }
+    function fireworks(n = 5) {
+      const cols = ['#ffd23f', '#ff4d6d', '#7ad7ff', '#a3e635', '#ff9f1c', '#fff'];
+      for (let k = 0; k < n; k += 1) {
+        later(() => {
+          const x = 12 + r() * 76, y = 6 + r() * 20, c = pick(r, cols);
+          for (let j = 0; j < 20; j += 1) {
+            const d = document.createElement('i');
+            d.className = 'spark-dot';
+            d.style.color = c;
+            d.style.background = c;
+            d.style.left = `${x}%`;
+            d.style.top = `${y}%`;
+            fx.appendChild(d);
+            const a = (j / 20) * Math.PI * 2, dist = 7 + r() * 3;
+            d.animate([{ transform: 'translate(0,0) scale(1)', opacity: 1 }, { transform: `translate(${Math.cos(a) * dist}cqw, ${Math.sin(a) * dist}cqw) scale(0.4)`, opacity: 0 }], { duration: 1300, easing: 'cubic-bezier(.1,.7,.3,1)', fill: 'forwards' }).onfinish = () => d.remove();
+          }
+          burst('✨', x, y);
+        }, k * 420);
+      }
+    }
+    function drones() {
+      const n = 34;
+      for (let k = 0; k < n; k += 1) {
+        const t = (k / n) * Math.PI * 2;
+        const hx = 50 + 16 * Math.pow(Math.sin(t), 3) * 0.9;
+        const hy = 15 - (13 * Math.cos(t) - 5 * Math.cos(2 * t) - 2 * Math.cos(3 * t) - Math.cos(4 * t)) * 0.75;
+        const sx = 10 + r() * 80, sy = 4 + r() * 26;
+        const d = document.createElement('i');
+        d.className = 'drone';
+        fx.appendChild(d);
+        d.animate([
+          { left: `${sx}%`, top: `${sy}%`, opacity: 0 },
+          { left: `${sx}%`, top: `${sy}%`, opacity: 1, offset: 0.12 },
+          { left: `${hx}%`, top: `${hy}%`, opacity: 1, offset: 0.45 },
+          { left: `${hx}%`, top: `${hy}%`, opacity: 1, offset: 0.85 },
+          { left: `${hx}%`, top: `${hy - 4}%`, opacity: 0 },
+        ], { duration: 5200, easing: 'ease-in-out', fill: 'forwards' }).onfinish = () => d.remove();
+      }
+    }
+    function beachBalls() {
+      for (let k = 0; k < 4; k += 1) {
+        const b = document.createElement('i');
+        b.className = 'beachball';
+        fx.appendChild(b);
+        const x0 = 15 + r() * 20, x1 = 65 + r() * 20;
+        const hops = [0, 1, 2, 3, 4].map((h) => ({ left: `${x0 + ((x1 - x0) * h) / 4}%`, top: `${h % 2 ? 44 + r() * 6 : 58 + r() * 8}%`, transform: `translate(-50%,-50%) rotate(${h * 160}deg)` }));
+        if (k % 2) hops.reverse();
+        b.animate(hops, { duration: 3200, delay: k * 300, easing: 'ease-in-out', fill: 'both' }).onfinish = () => b.remove();
+      }
+    }
+    function batSwarm() {
+      for (let k = 0; k < 16; k += 1) {
+        const b = document.createElement('span');
+        b.className = 'swarm';
+        b.textContent = '🦇';
+        fx.appendChild(b);
+        const y = 8 + r() * 40;
+        b.animate([{ left: '18%', top: '14%', transform: 'scale(0.4)' }, { left: `${40 + r() * 20}%`, top: `${y}%`, transform: 'scale(1.1)', offset: 0.5 }, { left: `${r() > 0.5 ? 110 : -10}%`, top: `${y - 10 + r() * 20}%`, transform: 'scale(0.8)' }], { duration: 1400 + r() * 600, delay: k * 50, easing: 'ease-in', fill: 'both' }).onfinish = () => b.remove();
+      }
+    }
+    // Skeletons climb out of the dance floor, dance, then sink back down.
+    function skeletons() {
+      [{ x: 30, y: 70 }, { x: 70, y: 70 }, { x: 50, y: 88 }].forEach((spot, k) => {
+        const sk = person({ clothes: '#f4f4f0', skin: '#f4f4f0', hair: '#f4f4f0', extra: 'skeleton rise' });
+        place(sk, spot.x, spot.y);
+        setState(sk, 'dance');
+        later(() => say(sk, pick(r, ['💀', 'rattle!', '🦴']), 1500), 500 + k * 200);
+        later(() => { sk.el.classList.add('sink'); }, 5200);
+        later(() => sk.el.remove(), 6200);
+      });
+    }
+    function surfer() {
+      const sf = person({ clothes: pick(r, scene.clothes), skin: pick(r, SKIN), hair: pick(r, HAIR), extra: 'surfer' });
+      place(sf, 18, 62);
+      sf.el.style.zIndex = '990';
+      say(sf, 'WOOOO!', 2600);
+      sf.el.animate([{ left: '18%', top: '62%' }, { left: '50%', top: '58%' }, { left: '84%', top: '62%' }], { duration: 3400, easing: 'ease-in-out', fill: 'forwards' }).onfinish = () => sf.el.remove();
+    }
+
+    const kits = {
+      block() {
+        prop('hydrant', 8, 66, '<i class="cap"></i><i class="spray"></i><i class="geyser"></i>');
+      },
+      backyard() {
+        prop('grill', 86, 52, '<i class="smoke1"></i><i class="smoke2"></i>');
+        const dad = extra('griller', 91.5, 52, { clothes: '#3d8bd9' });
+        prop('dog', 50, 97, '<span class="dogrun"><span class="dogb"><i class="leg l1"></i><i class="leg l2"></i></span></span>');
+        overlay('sprink l'); overlay('sprink r');
+        return { wreck() { say(dad, 'HEY!', 1800); } };
+      },
+      rooftop() { return { filler() { fireworks(6); } }; },
+      club() {
+        overlay('lasers', '<i></i><i></i><i></i><i></i><i></i><i></i>');
+        overlay('fog');
+        overlay('co2 l'); overlay('co2 r');
+        const bouncer = extra('bouncer crossed', 92, 50, { clothes: '#111' });
+        return { wreck() { later(() => say(bouncer, "YOU'RE DONE.", 2200), 600); } };
+      },
+      beach() { return { filler() { beachBalls(); } }; },
+      gym() {
+        const mascot = extra('mascot', 13, 90, { clothes: '#c8102e', state: 'dance' });
+        const teacher = extra('teacher crossed', 90, 52, { clothes: '#6b6b6b' });
+        return {
+          wreck() {
+            later(() => say(teacher, 'DETENTION!', 2600), 500);
+            move(mascot, -8, 88, { run: true, speed: 50, then: 'idle' });
+            later(() => move(mascot, 13, 90, { then: 'dance' }), 6200);
+          },
+        };
+      },
+      barn() {
+        prop('chick c1', 30, 94, '<span class="chickw"><i></i></span>');
+        prop('chick c2', 72, 92, '<span class="chickw"><i></i></span>');
+        prop('chick c3', 14, 76, '<span class="chickw"><i></i></span>');
+        return { wreck() { later(() => callout('MOO!', 20, 10), 300); later(() => callout('NEIGH!', 80, 10), 700); } };
+      },
+      warehouse() { overlay('fog'); overlay('strobe'); },
+      boat() {
+        return {
+          // On a trainwreck, people run to the railing and jump overboard.
+          flee(c, k) {
+            const x = Math.max(8, Math.min(92, c.x + (r() - 0.5) * 20)), y = 45.5;
+            const delay = 80 + k * 70;
+            move(c, x, y, { run: true, speed: 60, delay, then: 'idle' });
+            const t = delay + (Math.hypot(x - c.x, (y - c.y) * 0.625) / 60) * 1000;
+            later(() => {
+              const pb = c.el.querySelector('.pb');
+              pb.animate([{ transform: 'none', opacity: 1 }, { transform: 'translateY(-120%) rotate(-20deg)', opacity: 1, offset: 0.5 }, { transform: 'translateY(-40%) rotate(-40deg) scale(0.6)', opacity: 0 }], { duration: 700, easing: 'ease-out' }).onfinish = () => {
+                const out = exitFor(c.x); place(c, out.x, out.y);
+              };
+              later(() => burst('💦', x, 40), 450);
+            }, t + 100);
+            return exitFor(x);
+          },
+        };
+      },
+      house() {
+        return {
+          filler() { later(surfer, 400); },
+          wreck() { later(() => callout('KEEP IT DOWN!', 24, 6, 2800), 500); },
+        };
+      },
+      haunted() {
+        overlay('fog purple');
+        overlay('hghost g1'); overlay('hghost g2'); overlay('hghost g3');
+        overlay('lflash');
+        if (!calm()) {
+          const strike = () => {
+            venue.classList.add('lightning');
+            setTimeout(() => venue.classList.remove('lightning'), 700);
+            setTimeout(strike, 9000 + Math.random() * 6000);
+          };
+          setTimeout(strike, 3500);
+        }
+        return { filler() { skeletons(); }, wreck() { batSwarm(); } };
+      },
+      desert() { return { filler() { drones(); } }; },
+      rink() {
+        if (!calm()) {
+          setInterval(() => {
+            const dancers = crowd.filter((c) => c.where === 'floor');
+            if (!dancers.length || venue.classList.contains('panic')) return;
+            const c = pick(r, dancers);
+            c.el.classList.add('wipeout');
+            say(c, pick(r, ['oof!', 'whoa!', 'ow!']), 1300);
+            setTimeout(() => c.el.classList.remove('wipeout'), 1500);
+          }, 8000);
+        }
+      },
+      subway() {
+        return {
+          // On a trainwreck, a train pulls in, the whole crowd gets on, and it leaves without you.
+          flee(c, k) {
+            const x = 24 + (k % 12) * 4.6, y = 45.5, delay = 600 + k * 60;
+            move(c, x, y, { run: true, speed: 55, delay, then: 'idle' });
+            const t = delay + (Math.hypot(x - c.x, (y - c.y) * 0.625) / 55) * 1000;
+            later(() => { c.el.classList.add('boarded'); }, t + 150);
+            later(() => { const out = exitFor(c.x); c.el.classList.remove('boarded'); place(c, out.x, out.y); }, 4600);
+            return exitFor(x);
+          },
+          wreck() {
+            venue.classList.add('boarding');
+            later(() => { venue.classList.add('departing'); say(dj, 'WAIT!', 1600); }, 3600);
+            later(() => venue.classList.remove('boarding', 'departing'), 5600);
+          },
+        };
+      },
+    };
+    const kit = (kits[sceneId] && kits[sceneId]()) || {};
+
     function setEnergy(e, { instant = false } = {}) {
       energy = Math.max(0, Math.min(100, e));
       venue.style.setProperty('--e', (energy / 100).toFixed(2));
@@ -488,7 +783,7 @@
 
     function clearFx() {
       fx.innerHTML = '';
-      venue.classList.remove('panic', 'scratch', 'riot');
+      venue.classList.remove('panic', 'scratch', 'riot', 'filler', 'boarding', 'departing');
       layer.querySelectorAll('.p.attacker').forEach((el) => el.remove());
     }
     function flush() {
@@ -537,6 +832,7 @@
         riotAnims = [];
         venue.classList.toggle('wrecked', rioted);
         venue.classList.toggle('blackout', rioted);
+        venue.classList.toggle('scarred', picks.some((pk) => pk && pk.verdict && pk.verdict.tier === 'TRAINWRECK'));
         setEnergy(e, { instant: true });
         reqs.forEach((p) => p.el.remove());
         reqs.clear();
@@ -562,7 +858,7 @@
         p.el.classList.add('current');
         place(p, 50 + (i % 2 ? 12 : -12), 108);
         move(p, BOOTH_FRONT.x, BOOTH_FRONT.y, { speed: 26, then: 'idle' });
-        later(() => say(p, 'Hey DJ! 🎤', 2200), calm() ? 0 : 1900);
+        later(() => say(p, scene.hello || 'Hey DJ! 🎤', 2200), calm() ? 0 : 1900);
       },
 
       // The pick is in and the judge is thinking.
@@ -587,7 +883,12 @@
         const dancing = crowd.filter((c) => c.where === 'floor');
         if (GOOD[tier]) {
           dancing.slice(0, tier === 'FLOOR_FILLER' ? 6 : 3).forEach((c, k) => later(() => say(c, pick(r, CHEERS[tier]), 1500), 300 + k * 180));
-          if (tier === 'FLOOR_FILLER') confetti();
+          if (tier === 'FLOOR_FILLER') {
+            confetti();
+            venue.classList.add('filler');
+            later(() => venue.classList.remove('filler'), 4500);
+            if (kit.filler && !calm()) kit.filler();
+          }
         } else {
           crowd.filter((c) => c.where !== 'floor').slice(0, 3).forEach((c, k) => later(() => say(c, pick(r, BOOS[tier] || BOOS.CLEARED_THE_FLOOR), 1500), 200 + k * 200));
           if (tier === 'CLEARED_THE_FLOOR') stamp('🦗 crickets…', 'quiet');
@@ -602,8 +903,12 @@
         if (p) everyone.push(p);
         everyone.forEach((c, k) => {
           later(() => say(c, pick(r, SCREAMS), 1600), calm() ? 0 : k * 40);
-          const out = { x: exitFor(c.x).x, y: Math.max(48, Math.min(96, c.y + (r() - 0.5) * 10)) };
-          move(c, out.x, out.y, { run: true, speed: 55 + r() * 20, delay: 80 + r() * 300, then: 'idle' });
+          let out;
+          if (kit.flee && !calm()) out = kit.flee(c, k);
+          else {
+            out = { x: exitFor(c.x).x, y: Math.max(48, Math.min(96, c.y + (r() - 0.5) * 10)) };
+            move(c, out.x, out.y, { run: true, speed: 55 + r() * 20, delay: 80 + r() * 300, then: 'idle' });
+          }
           if (c.where) c.where = 'gone';
           if (c.isReq) { c.dest = out; c.destState = 'idle'; }
         });
@@ -612,7 +917,8 @@
         venue.style.setProperty('--e', (energy / 100).toFixed(2));
         venue.classList.remove('hype');
         venue.classList.add('dead');
-        if (calm()) { dj.el.classList.add('stained'); later(() => setEnergy(newEnergy), 0); return; }
+        if (kit.wreck && !calm()) kit.wreck();
+        if (calm()) { dj.el.classList.add('stained'); venue.classList.add('scarred'); later(() => setEnergy(newEnergy), 0); return; }
 
         // The angry mob.
         const mob = [{ x: 33, y: 55 }, { x: 67, y: 55 }, { x: 42, y: 62 }, { x: 58, y: 61 }];
@@ -634,7 +940,7 @@
           });
           dj.el.classList.add('stained');
         }, 4700);
-        later(() => { clearFx(); setEnergy(newEnergy); }, 5800);
+        later(() => { clearFx(); venue.classList.add('scarred'); setEnergy(newEnergy); }, 5800);
       },
 
       // Something truly offensive: the whole room storms the booth, smashes the gear, throws the DJ out,
@@ -694,6 +1000,14 @@
           [...reqs.values()].forEach((q) => { if (q.dest) move(q, q.dest.x, q.dest.y, { then: 'idle' }); });
           setEnergy(0);
         }, 6800);
+      },
+
+      // The score shows on the gym scoreboard and the arcade's high score.
+      score(n) {
+        venue.querySelectorAll('.score-text').forEach((t) => {
+          const arcade = sceneId === 'arcade';
+          t.textContent = arcade ? (n < 0 ? `-${String(Math.abs(n)).padStart(5, '0')}` : String(n).padStart(6, '0')) : (n < 0 ? `−${Math.abs(n)}` : String(n));
+        });
       },
 
       // The end of the night.
