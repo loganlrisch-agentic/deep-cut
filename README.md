@@ -2,21 +2,17 @@
 
 Five free daily music games at deepcutdaily.com: Deep Cut, Crowd Control, Riffle, Four on the Floor and Rewind.
 
-A daily music game. Five prompts, 25 seconds each, and the rarer your right answer, the more it scores.
-
-- **raia** writes each day's prompts and judges new answers.
-- **Zapier** runs the nightly Zap that makes tomorrow's game.
-- **Vercel** hosts the site and runs the `api/` functions, plus a once-a-day backup scheduler.
-- **Upstash Redis** stores each game and every verdict, so a repeated answer never costs a second raia call.
-
-The full step-by-step setup is in the Deep Cut roadmap doc. This file is the quick reference.
+- **raia** runs two agents: the writer makes every game's daily puzzle, and the judge scores Deep Cut answers and Crowd Control song picks.
+- **Vercel** hosts the site and runs the `api/` functions, plus a nightly job (about 9 PM Eastern) that makes tomorrow's puzzles. If it ever misses, the first visitor of the day triggers that game's puzzle.
+- **Upstash Redis** stores each puzzle, every verdict, the score spreads and the email list, so a repeated answer never costs a second raia call.
+- **MusicBrainz** double-checks Rewind's release years.
 
 ## Run it locally
 
 Needs Node.js 20 or newer. There are no packages to install.
 
 ```bash
-npm test      # 32 checks against a mock raia and an in-memory database
+npm test      # 83 checks against a mock raia, a mock MusicBrainz and an in-memory database
 npm run dev   # http://localhost:3000 with the mock raia and in-memory data
 npm run raia-check   # sends the real judge and generate messages to your agent, reports seconds and tokens
 ```
