@@ -382,6 +382,7 @@ a { color: inherit; }
 .track-note { grid-column: 2 / 4; margin: 0; font-size: 14px; color: var(--ink-soft); }
 .track-note .btn { min-height: 36px; margin-top: 6px; padding: 8px 12px; font-size: 14px; }
 .share-row { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; }
+.replay-note { margin: -4px 0 0; font-size: 14px; color: var(--ink-soft); }
 .copied { font-size: 15px; color: var(--ink-soft); }
 .share-text { width: 100%; max-width: 420px; min-height: 96px; padding: 10px; border: 2px solid var(--ink); border-radius: 10px; background: var(--card); color: var(--ink); font: 400 15px/1.4 var(--body); }
 .countdown { margin: 0; color: var(--ink-soft); }
@@ -825,18 +826,34 @@ a { color: inherit; }
           <section class="curve" id="curve" aria-live="polite" ${pending ? 'hidden' : ''}></section>
           <p class="ex-status" id="ex-status" hidden></p>
           <ol class="tracklist">${rows}</ol>
-          <div class="share-row"><button class="btn" type="button" id="copy">Copy results</button><span class="copied" id="copied" role="status"></span></div>
+          <div class="share-row"><button class="btn" type="button" id="copy">Copy results</button><button class="btn btn-quiet" type="button" id="play-again">${isPractice ? 'Play again' : 'Play again for practice'}</button><span class="copied" id="copied" role="status"></span></div>
+          ${isPractice ? '' : '<p class="replay-note">Today\'s score is locked in. Practice rounds use the same prompts and don\'t count toward your score or the curve.</p>'}
           <p class="countdown" id="countdown-line">Next game in <b id="countdown">--:--:--</b></p>
           ${stats && stats.played ? `<dl class="stats"><dt>Played</dt><dd>${stats.played}</dd><dt>Streak</dt><dd>${stats.streak}</dd><dt>Best</dt><dd>${stats.best}</dd></dl>` : ''}
         </section>
       </div>`;
     renderStatus();
     $('#copy').addEventListener('click', copyResults);
+    $('#play-again').addEventListener('click', playAgain);
     view.querySelectorAll('[data-retry]').forEach((btn) => btn.addEventListener('click', () => judge(Number(btn.dataset.retry))));
     startCountdown();
     recordStats();
     paintExtras();
     if (!extras || extras.date !== S.date || extras.failed) loadExtras();
+  }
+
+  // In practice mode, start over right here. From the real game, open a fresh practice round
+  // so today's real score stays locked in.
+  function playAgain() {
+    if (isPractice) {
+      if (game) local.del(stateKey(game.date));
+      S = null;
+      boot();
+      window.scrollTo({ top: 0 });
+      return;
+    }
+    if (game) local.del(`deepcut:v1:practice:${game.date}`);
+    location.href = '/?practice';
   }
 
   // ---------- After the game: score spread and example answers ----------
