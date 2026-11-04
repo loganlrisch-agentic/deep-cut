@@ -1,0 +1,1065 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Deep Cut</title>
+<meta name="description" content="A daily music game. Five prompts, and the rarer your right answer, the more it scores.">
+<meta property="og:title" content="Deep Cut">
+<meta property="og:description" content="A daily music game. The rarer your right answer, the more it scores.">
+<meta property="og:type" content="website">
+<meta name="theme-color" content="#c8c6c0">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ccircle cx='32' cy='32' r='30' fill='%23131313'/%3E%3Ccircle cx='32' cy='32' r='11' fill='%23ff4d14'/%3E%3Ccircle cx='32' cy='32' r='2.5' fill='%23c8c6c0'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anybody:wdth,wght@50..150,400..900&family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&display=swap">
+<style>
+/* Layout idea: a turntable seen from above. The record is the stage, and the prompt sits beside it like a sleeve title.
+   Silver deck in light mode, black deck in dark mode. The strobe dots on the platter are the timer. */
+:root {
+  --plinth: #c8c6c0;
+  --plinth-deep: #b2b0a9;
+  --rim: #8e8c86;
+  --mat: #252527;
+  --ink: #131313;
+  --ink-soft: #4a4945;
+  --card: #e8e7e3;
+  --line: rgba(19, 19, 19, 0.2);
+  --strobe: #ff4d14;
+  --strobe-off: rgba(19, 19, 19, 0.26);
+  --label: #ff4d14;
+  --label-ink: #1a0802;
+  --arm: #e6e5e0;
+  --display: "Anybody", "Arial Narrow", "Helvetica Neue", sans-serif;
+  --body: "Atkinson Hyperlegible", system-ui, -apple-system, "Segoe UI", sans-serif;
+
+  /* Vinyl pressings, one per rarity tier */
+  --pg-RADIO_HIT: radial-gradient(circle closest-side, #1b1b1b 0 36%, #0b0b0b 37% 96%, #202020 97% 100%);
+  --pg-OPEN_SECRET: radial-gradient(circle closest-side, rgba(242, 245, 248, 0.34) 0 70%, rgba(222, 230, 238, 0.6) 100%);
+  --pg-FAN_FAVORITE: radial-gradient(circle closest-side, #e4485c 0 52%, #a5152b 100%);
+  --pg-B_SIDE: radial-gradient(circle closest-side, #5384ec 0 52%, #1d4cbd 100%);
+  --pg-DEEP_CUT: conic-gradient(from 20deg, #14532f, #2f8f5b 11%, #0e3b22 21%, #5bb381 30%, #1b6a3d 43%, #0b2f1b 55%, #43a06c 66%, #145a33 78%, #2a7f50 90%, #14532f);
+  --pg-HOLY_GRAIL: radial-gradient(circle at 31% 27%, #fff6cc 0 2.4%, transparent 3.1%), radial-gradient(circle at 69% 63%, #2b1a00 0 3%, transparent 3.7%), radial-gradient(circle at 75% 31%, #ff6a2a 0 2.3%, transparent 3%), radial-gradient(circle at 23% 70%, #2b1a00 0 1.7%, transparent 2.3%), radial-gradient(circle at 56% 17%, #ffffff 0 1.3%, transparent 1.9%), radial-gradient(circle at 41% 83%, #ff6a2a 0 1.9%, transparent 2.5%), radial-gradient(circle at 84% 54%, #fff6cc 0 1.4%, transparent 2%), radial-gradient(circle closest-side, #e8b83f 0 42%, #c9921b 74%, #a6740e 100%);
+  --pg-NEEDLE_SCRATCH: linear-gradient(28deg, transparent 47.6%, rgba(255, 255, 255, 0.85) 48%, rgba(255, 255, 255, 0.25) 48.7%, transparent 49.3%), linear-gradient(-16deg, transparent 61%, rgba(255, 255, 255, 0.45) 61.3%, transparent 61.9%), radial-gradient(circle closest-side, #1b1b1b 0 36%, #0b0b0b 37% 96%, #202020 97% 100%);
+  color-scheme: light;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --plinth: #1e1e20;
+    --plinth-deep: #141416;
+    --rim: #4a4a4e;
+    --mat: #0c0c0d;
+    --ink: #efeee9;
+    --ink-soft: #aaa8a2;
+    --card: #2b2b2e;
+    --line: rgba(239, 238, 233, 0.18);
+    --strobe: #ff5a26;
+    --strobe-off: rgba(239, 238, 233, 0.15);
+    --label: #ff5a26;
+    --arm: #c9c8c3;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --plinth: #1e1e20;
+  --plinth-deep: #141416;
+  --rim: #4a4a4e;
+  --mat: #0c0c0d;
+  --ink: #efeee9;
+  --ink-soft: #aaa8a2;
+  --card: #2b2b2e;
+  --line: rgba(239, 238, 233, 0.18);
+  --strobe: #ff5a26;
+  --strobe-off: rgba(239, 238, 233, 0.15);
+  --label: #ff5a26;
+  --arm: #c9c8c3;
+  color-scheme: dark;
+}
+
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+html { min-height: 100%; background-color: var(--plinth-deep); -webkit-text-size-adjust: 100%; }
+body {
+  margin: 0;
+  min-height: 100vh;
+  color: var(--ink);
+  background-color: var(--plinth);
+  background-image:
+    repeating-linear-gradient(90deg, rgba(255, 255, 255, 0.045) 0 1px, rgba(0, 0, 0, 0.022) 1px 2px, transparent 2px 4px),
+    linear-gradient(172deg, var(--plinth) 0%, var(--plinth-deep) 100%);
+  font: 400 17px/1.5 var(--body);
+}
+a { color: inherit; }
+:focus-visible { outline: 3px solid var(--strobe); outline-offset: 3px; border-radius: 6px; }
+.sr-only { position: absolute !important; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
+.skip { position: absolute; left: 12px; top: -80px; z-index: 10; padding: 10px 14px; border-radius: 10px; background: var(--ink); color: var(--plinth); text-decoration: none; }
+.skip:focus { top: 12px; }
+
+.app {
+  max-width: 1080px;
+  margin: 0 auto;
+  padding: 14px clamp(16px, 4vw, 40px) 24px;
+  display: flex;
+  flex-direction: column;
+  gap: clamp(16px, 3vw, 28px);
+}
+.masthead {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px 20px;
+  padding-bottom: 12px;
+  border-bottom: 1.5px solid var(--line);
+}
+.wordmark {
+  margin: 0;
+  font-family: var(--display);
+  font-weight: 900;
+  font-variation-settings: "wdth" 150;
+  font-size: clamp(21px, 5.4vw, 40px);
+  line-height: 1;
+  letter-spacing: -0.005em;
+}
+.wordmark a { text-decoration: none; }
+@media (max-width: 479px) {
+  .status { gap: 10px; }
+  .pips { gap: 4px; }
+  .pip { width: 16px; height: 16px; }
+  .score-num { font-size: 22px; }
+}
+.status { display: flex; align-items: center; gap: 16px; }
+.pips { display: flex; gap: 6px; margin: 0; padding: 0; list-style: none; }
+.pip { position: relative; width: 20px; height: 20px; border-radius: 50%; border: 1.5px dashed var(--ink-soft); }
+.pip.is-current { border: 2px solid var(--ink); }
+.pip.is-waiting { border: 2px solid var(--ink-soft); animation: pulse 1.2s ease-in-out infinite; }
+.pip.has-disc { border: 0; background: var(--press); box-shadow: 0 1px 2px rgba(0, 0, 0, 0.3); }
+.pip.has-disc::after { content: ""; position: absolute; inset: 35%; border-radius: 50%; background: var(--label); }
+@keyframes pulse { 50% { opacity: 0.35; } }
+.score { margin: 0; display: flex; align-items: baseline; gap: 6px; }
+.score-num { font-family: var(--display); font-variation-settings: "wdth" 76; font-weight: 800; font-size: 26px; line-height: 1; font-variant-numeric: tabular-nums; }
+.score-unit { font-size: 13px; color: var(--ink-soft); }
+
+.preview-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px 14px;
+  padding: 10px 14px;
+  border: 1.5px dashed var(--ink-soft);
+  border-radius: 12px;
+  font-size: 15px;
+}
+.preview-bar p { flex: 1 1 280px; margin: 0; }
+.preview-bar .btn { min-height: 40px; padding: 10px 14px; font-size: 15px; }
+
+.layout { display: grid; gap: clamp(20px, 4vw, 40px); align-items: center; }
+@media (min-width: 880px) {
+  .layout { grid-template-columns: minmax(320px, 430px) minmax(0, 1fr); gap: 56px; }
+  .layout-tall { align-items: start; }
+  .layout-tall > .deck, .layout-tall > .crate { position: sticky; top: 24px; }
+}
+.panel { min-width: 0; display: flex; flex-direction: column; align-items: flex-start; gap: 16px; }
+
+/* Buttons and form */
+.btn {
+  appearance: none;
+  min-height: 50px;
+  padding: 15px 22px;
+  border: 0;
+  border-radius: 12px;
+  background: var(--ink);
+  color: var(--plinth);
+  font: 700 17px/1 var(--body);
+  cursor: pointer;
+  transition: transform 0.12s ease;
+}
+.btn:hover { transform: translateY(-1px); }
+.btn:active { transform: translateY(1px); }
+.btn[disabled] { opacity: 0.5; cursor: not-allowed; transform: none; }
+.btn-quiet { background: transparent; color: var(--ink); box-shadow: inset 0 0 0 2px var(--ink); }
+.btn-big { min-height: 58px; padding: 18px 28px; font-size: 19px; }
+.answer { display: flex; gap: 10px; width: 100%; max-width: 560px; }
+.answer input {
+  flex: 1;
+  min-width: 0;
+  padding: 13px 14px;
+  border: 2px solid var(--ink);
+  border-radius: 12px;
+  background: var(--card);
+  color: var(--ink);
+  font: 400 20px/1.2 var(--body);
+}
+.answer input::placeholder { color: var(--ink-soft); }
+
+/* The deck */
+.deck { position: relative; width: min(100%, 430px); aspect-ratio: 1; margin-inline: auto; }
+@media (max-width: 879px) { .deck { width: min(82vw, 360px); } }
+.platter {
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  background: radial-gradient(circle closest-side, var(--mat) 0 91%, var(--rim) 91.6% 100%);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.3), 0 14px 28px rgba(0, 0, 0, 0.28), 0 2px 4px rgba(0, 0, 0, 0.2);
+}
+.strobe { position: absolute; inset: 0; width: 100%; height: 100%; }
+.dot { fill: var(--strobe); transition: fill 0.25s; }
+.dot.is-off { fill: var(--strobe-off); }
+.record { position: absolute; inset: 6%; border-radius: 50%; }
+.record > .layer { position: absolute; inset: 0; border-radius: 50%; }
+.vinyl { background: var(--pg-RADIO_HIT); box-shadow: 0 3px 8px rgba(0, 0, 0, 0.45); transition: opacity 0.6s; }
+.press { background: var(--press, none); opacity: 0; transition: opacity 0.6s; }
+.record.is-pressed .press { opacity: 1; }
+.record[data-pressing="OPEN_SECRET"] .vinyl { opacity: 0.12; }
+.grooves {
+  background: repeating-radial-gradient(circle closest-side, rgba(255, 255, 255, 0.07) 0 0.5px, rgba(0, 0, 0, 0.14) 0.5px 1.1px, transparent 1.1px 2.7px);
+  -webkit-mask: radial-gradient(circle closest-side, transparent 0 40%, #000 41% 96%, transparent 97%);
+  mask: radial-gradient(circle closest-side, transparent 0 40%, #000 41% 96%, transparent 97%);
+}
+.sheen {
+  background: conic-gradient(from 200deg, transparent 0deg, rgba(255, 255, 255, 0.17) 16deg, transparent 38deg 180deg, rgba(255, 255, 255, 0.12) 196deg, transparent 218deg);
+  -webkit-mask: radial-gradient(circle closest-side, transparent 0 40%, #000 41% 97%, transparent 98%);
+  mask: radial-gradient(circle closest-side, transparent 0 40%, #000 41% 97%, transparent 98%);
+}
+.label {
+  position: absolute;
+  inset: 33%;
+  overflow: hidden;
+  border-radius: 50%;
+  background: var(--label);
+  box-shadow: inset 0 0 0 1.5px rgba(0, 0, 0, 0.18);
+  color: var(--label-ink);
+}
+.label-ring { position: absolute; inset: 0; width: 100%; height: 100%; transform-origin: 50% 50%; fill: currentColor; opacity: 0.82; font: 700 6.4px var(--body); letter-spacing: 0.9px; }
+.deck[data-spin="on"] .label-ring { animation: spin 1.8s linear infinite; }
+@keyframes spin { to { transform: rotate(360deg); } }
+.label-code {
+  position: absolute;
+  top: 20%;
+  left: 0;
+  right: 0;
+  text-align: center;
+  font-family: var(--display);
+  font-variation-settings: "wdth" 120;
+  font-weight: 900;
+  font-size: clamp(19px, 5.2vw, 31px);
+  line-height: 1;
+}
+.label-brand { top: 31%; font-variation-settings: "wdth" 125; font-size: clamp(8px, 2.1vw, 12px); letter-spacing: 0.01em; }
+.label-cat { position: absolute; bottom: 21%; left: 0; right: 0; text-align: center; font-size: clamp(8px, 2vw, 11px); font-weight: 700; letter-spacing: 0.04em; font-variant-numeric: tabular-nums; }
+.spindle { position: absolute; top: 50%; left: 50%; width: 9%; height: 9%; transform: translate(-50%, -50%); border-radius: 50%; background: radial-gradient(circle at 35% 35%, #ffffff, #b9b8b2 55%, #77766f); }
+.arm { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; pointer-events: none; }
+.arm-swing { transform-box: view-box; transform-origin: 91px 9px; transform: rotate(-14deg); }
+.arm-shadow { stroke: rgba(0, 0, 0, 0.35); stroke-width: 2.8; stroke-linecap: round; }
+.arm-tube { stroke: var(--arm); stroke-width: 1.6; stroke-linecap: round; }
+.arm-head { stroke: #1a1a1a; stroke-width: 3.6; }
+.arm-lift { stroke: var(--arm); stroke-width: 0.9; stroke-linecap: round; }
+.arm-base { fill: var(--rim); stroke: rgba(0, 0, 0, 0.3); stroke-width: 0.6; }
+.arm-cap { fill: var(--arm); }
+.arm-rest { fill: rgba(0, 0, 0, 0.35); }
+
+/* The verdict sticker, slapped on the record like a record-shop hype sticker */
+.sticker {
+  position: absolute;
+  top: 1%;
+  left: -2%;
+  width: 37%;
+  aspect-ratio: 1;
+  padding: 7%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+  border-radius: 50%;
+  background: var(--st-bg, #ffffff);
+  color: var(--st-ink, #111111);
+  text-align: center;
+  box-shadow: 0 6px 14px rgba(0, 0, 0, 0.28), inset 0 0 0 2px rgba(255, 255, 255, 0.35);
+  opacity: 0;
+  transform: rotate(-11deg) scale(0.4);
+  pointer-events: none;
+}
+.sticker.is-on { animation: slap 0.34s cubic-bezier(0.2, 1.4, 0.35, 1) forwards; }
+.sticker.is-dashed { box-shadow: 0 6px 14px rgba(0, 0, 0, 0.2), inset 0 0 0 2px #1d2733; }
+@keyframes slap {
+  0% { opacity: 0; transform: rotate(-24deg) scale(1.5); }
+  60% { opacity: 1; }
+  100% { opacity: 1; transform: rotate(-11deg) scale(1); }
+}
+.sticker-name { font-family: var(--display); font-variation-settings: "wdth" 108; font-weight: 850; font-size: clamp(12px, 3.3vw, 17px); line-height: 1; }
+.sticker-pts { font-family: var(--display); font-variation-settings: "wdth" 66; font-weight: 900; font-size: clamp(24px, 6.4vw, 36px); line-height: 0.95; font-variant-numeric: tabular-nums; }
+
+/* Start view */
+.catline { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 14px; margin: 0; font-size: 15px; color: var(--ink-soft); }
+.catno { color: var(--ink); font-weight: 700; letter-spacing: 0.02em; font-variant-numeric: tabular-nums; }
+.intro {
+  margin: 0;
+  max-width: 18ch;
+  font-family: var(--display);
+  font-weight: 800;
+  font-variation-settings: "wdth" 78;
+  font-size: clamp(32px, 5.2vw, 48px);
+  line-height: 1.03;
+  letter-spacing: -0.01em;
+  text-wrap: balance;
+}
+.rules { margin: 0; max-width: 50ch; }
+.legend-title { margin: 10px 0 0; font-size: 15px; font-weight: 700; }
+.legend { display: grid; gap: 10px; width: 100%; max-width: 520px; margin: 0; padding: 0; list-style: none; }
+.legend li { display: grid; grid-template-columns: 22px minmax(0, 1fr) auto; align-items: center; gap: 1px 12px; }
+.legend-name { font-weight: 700; }
+.legend-pts { justify-self: end; font-family: var(--display); font-variation-settings: "wdth" 70; font-weight: 800; font-size: 20px; line-height: 1; font-variant-numeric: tabular-nums; }
+.legend-blurb { grid-column: 2 / 4; font-size: 14px; line-height: 1.35; color: var(--ink-soft); }
+.disc { --size: 22px; position: relative; flex: none; width: var(--size); height: var(--size); border-radius: 50%; background: var(--press, var(--pg-RADIO_HIT)); box-shadow: 0 1px 2px rgba(0, 0, 0, 0.3); }
+.disc::after { content: ""; position: absolute; inset: 35%; border-radius: 50%; background: var(--label); }
+.mini-stats { margin: 0; font-size: 15px; color: var(--ink-soft); }
+
+/* Round view */
+.round-meta { display: flex; align-items: center; justify-content: space-between; gap: 12px; width: 100%; max-width: 560px; }
+.round-count { margin: 0; font-size: 15px; color: var(--ink-soft); }
+.clock {
+  margin: 0;
+  display: flex;
+  align-items: baseline;
+  gap: 4px;
+  padding: 5px 11px;
+  border-radius: 999px;
+  font-family: var(--display);
+  font-variation-settings: "wdth" 70;
+  font-weight: 800;
+  font-size: 30px;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+}
+.clock-unit { font-family: var(--body); font-weight: 400; font-size: 13px; opacity: 0.8; }
+.clock.is-urgent { background: var(--strobe); color: #140600; }
+.prompt {
+  margin: 0;
+  max-width: 17ch;
+  font-family: var(--display);
+  font-weight: 800;
+  font-variation-settings: "wdth" 76;
+  font-size: clamp(32px, 5.8vw, 54px);
+  line-height: 1.02;
+  letter-spacing: -0.012em;
+  text-wrap: balance;
+}
+.verdict { width: 100%; max-width: 560px; min-height: 96px; }
+.your-answer { margin: 0 0 6px; overflow-wrap: anywhere; }
+.your-answer b { font-weight: 700; }
+.judging { margin: 0; color: var(--ink-soft); }
+.judging::after { content: ""; animation: ellipsis 1.2s steps(4) infinite; }
+@keyframes ellipsis { 0% { content: ""; } 25% { content: "."; } 50% { content: ".."; } 75% { content: "..."; } }
+.verdict-title { display: flex; align-items: center; gap: 10px; margin: 0; font-family: var(--display); font-variation-settings: "wdth" 108; font-weight: 850; font-size: 27px; line-height: 1.1; }
+.verdict-pts { font-variation-settings: "wdth" 70; font-variant-numeric: tabular-nums; }
+.verdict-canon, .verdict-reason { margin: 4px 0 0; color: var(--ink-soft); overflow-wrap: anywhere; }
+.verdict-error { margin: 0 0 10px; }
+
+/* Results view */
+.crate { display: flex; justify-content: center; padding: 6px 0 2px; }
+.crate .disc { --size: clamp(60px, 21vw, 108px); margin-left: calc(var(--size) * -0.3); box-shadow: 0 6px 14px rgba(0, 0, 0, 0.3); }
+.crate .disc:first-child { margin-left: 0; }
+.crate .disc::after { display: none; }
+.disc-label { position: absolute; inset: 33%; display: grid; place-items: center; border-radius: 50%; background: var(--label); color: var(--label-ink); font-family: var(--display); font-variation-settings: "wdth" 110; font-weight: 900; font-size: calc(var(--size) * 0.15); }
+.results-title { margin: 0; font-family: var(--display); font-weight: 800; font-variation-settings: "wdth" 78; font-size: clamp(30px, 4.6vw, 42px); line-height: 1.05; }
+.total { display: flex; align-items: baseline; gap: 10px; margin: 0; }
+.total-num { font-family: var(--display); font-variation-settings: "wdth" 62; font-weight: 900; font-size: clamp(68px, 13vw, 108px); line-height: 0.88; letter-spacing: -0.02em; font-variant-numeric: tabular-nums; }
+.total-of { font-size: 17px; color: var(--ink-soft); }
+.rank { margin: -4px 0 0; font-family: var(--display); font-variation-settings: "wdth" 118; font-weight: 800; font-size: 22px; line-height: 1.1; }
+.tracklist { width: 100%; max-width: 620px; margin: 4px 0 0; padding: 0; list-style: none; border-top: 1.5px solid var(--line); }
+.track { display: grid; grid-template-columns: 30px minmax(0, 1fr) auto; align-items: start; gap: 2px 12px; padding: 12px 0; border-bottom: 1.5px solid var(--line); }
+.track-code { padding-top: 1px; font-weight: 700; font-variant-numeric: tabular-nums; }
+.track-prompt { margin: 0; font-size: 15px; line-height: 1.35; color: var(--ink-soft); }
+.track-answer { margin: 2px 0 0; font-weight: 700; overflow-wrap: anywhere; }
+.track-score { margin: 0; display: flex; align-items: center; gap: 8px; white-space: nowrap; font-size: 15px; }
+.track-score b { min-width: 2.4ch; text-align: right; font-family: var(--display); font-variation-settings: "wdth" 70; font-weight: 800; font-size: 22px; line-height: 1; font-variant-numeric: tabular-nums; }
+.track-note { grid-column: 2 / 4; margin: 0; font-size: 14px; color: var(--ink-soft); }
+.track-note .btn { min-height: 36px; margin-top: 6px; padding: 8px 12px; font-size: 14px; }
+.share-row { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; }
+.copied { font-size: 15px; color: var(--ink-soft); }
+.share-text { width: 100%; max-width: 420px; min-height: 96px; padding: 10px; border: 2px solid var(--ink); border-radius: 10px; background: var(--card); color: var(--ink); font: 400 15px/1.4 var(--body); }
+.countdown { margin: 0; color: var(--ink-soft); }
+.countdown b { color: var(--ink); font-variant-numeric: tabular-nums; }
+.stats { display: grid; grid-template-rows: auto auto; grid-auto-flow: column; justify-content: start; gap: 2px 30px; margin: 2px 0 0; }
+.stats dt { font-size: 13px; color: var(--ink-soft); }
+.stats dd { margin: 0; font-family: var(--display); font-variation-settings: "wdth" 70; font-weight: 800; font-size: 26px; line-height: 1; font-variant-numeric: tabular-nums; }
+
+.message-title { margin: 0; font-family: var(--display); font-weight: 800; font-variation-settings: "wdth" 80; font-size: clamp(28px, 4.4vw, 40px); line-height: 1.05; max-width: 20ch; text-wrap: balance; }
+.message-body { margin: 0; max-width: 50ch; }
+
+.foot { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 6px 18px; padding-top: 12px; border-top: 1.5px solid var(--line); font-size: 14px; color: var(--ink-soft); }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition: none !important; }
+  .sticker.is-on { opacity: 1; transform: rotate(-11deg) scale(1); }
+}
+</style>
+</head>
+<body>
+<a class="skip" href="#view">Skip to the game</a>
+<div class="app">
+  <header class="masthead">
+    <h1 class="wordmark"><a href="/" id="home-link">Deep Cut</a></h1>
+    <div class="status" id="status" hidden>
+      <ol class="pips" id="pips" aria-label="Your five answers"></ol>
+      <p class="score"><span class="score-num" id="score">0</span><span class="score-unit">points</span></p>
+    </div>
+  </header>
+  <div class="preview-bar" id="preview-bar" hidden></div>
+  <main id="view" tabindex="-1"></main>
+  <footer class="foot" id="foot">
+    <a href="about.html" id="about-link">How scoring works</a>
+    <span>New prompts every midnight, Eastern time</span>
+  </footer>
+</div>
+<p class="sr-only" id="live" aria-live="polite"></p>
+
+<script>
+(() => {
+  'use strict';
+
+  const CODES = ['A1', 'A2', 'A3', 'B1', 'B2'];
+  const RANKS = [[500, 'Holy grail hunter'], [400, 'Crate digger'], [300, 'Liner-note reader'], [200, 'Record store regular'], [100, 'Playlist regular'], [0, 'Radio listener']];
+  const STICKERS = {
+    HOLY_GRAIL: ['#f3c64a', '#2b1a00'],
+    DEEP_CUT: ['#1f7a4a', '#f4fff8'],
+    B_SIDE: ['#2c5fd6', '#ffffff'],
+    FAN_FAVORITE: ['#d8283f', '#ffffff'],
+    OPEN_SECRET: ['#f4f6f8', '#1d2733'],
+    RADIO_HIT: ['#111111', '#ffffff'],
+    NEEDLE_SCRATCH: ['#ffffff', '#c81e2c'],
+  };
+  const FALLBACK_TIERS = [
+    { id: 'HOLY_GRAIL', name: 'Holy Grail', points: 100, emoji: '🟡', blurb: 'Very obscure and still clearly right.' },
+    { id: 'DEEP_CUT', name: 'Crate Find', points: 85, emoji: '🟢', blurb: 'Obscure but checkable. Few casual fans know it.' },
+    { id: 'B_SIDE', name: 'B-Side', points: 60, emoji: '🔵', blurb: 'Known mostly to real fans of the genre.' },
+    { id: 'FAN_FAVORITE', name: 'Fan Favorite', points: 30, emoji: '🔴', blurb: 'Well known, but not a first thought.' },
+    { id: 'OPEN_SECRET', name: 'Open Secret', points: 15, emoji: '⚪', blurb: 'The "obscure" pick that everyone thinks only they know.' },
+    { id: 'RADIO_HIT', name: 'Radio Hit', points: 10, emoji: '⚫', blurb: 'One of the first answers most people say.' },
+    { id: 'NEEDLE_SCRATCH', name: 'Needle Scratch', points: 0, emoji: '❌', blurb: "Doesn't fit, isn't real, or time ran out." },
+  ];
+  const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  const $ = (sel, el = document) => el.querySelector(sel);
+  const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+
+  const local = {
+    get(k) { try { const v = localStorage.getItem(k); return v ? JSON.parse(v) : null; } catch { return null; } },
+    set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch { /* storage may be blocked */ } },
+    del(k) { try { localStorage.removeItem(k); } catch { /* ignore */ } },
+  };
+
+  // Talks to this site's own API. The preview build swaps in a different adapter.
+  const httpAdapter = {
+    mode: 'live',
+    async today() {
+      const res = await fetch('/api/today', { headers: { Accept: 'application/json' } });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) {
+        const err = new Error(data.message || `The server answered ${res.status}.`);
+        err.code = data.error || 'http';
+        err.status = res.status;
+        throw err;
+      }
+      return data;
+    },
+    async judge(payload) {
+      const res = await fetch('/api/judge', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload),
+      });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) {
+        const err = new Error(data.message || `The judge answered ${res.status}.`);
+        err.code = data.error || 'http';
+        err.status = res.status;
+        throw err;
+      }
+      return data;
+    },
+  };
+  const adapter = window.DEEPCUT_ADAPTER || httpAdapter;
+  const isPreview = adapter.mode === 'preview';
+
+  let game = null;
+  let S = null;
+  let tiers = {};
+  let tierList = FALLBACK_TIERS;
+  let clockOffset = 0;
+  let tickTimer = null;
+  let armTimer = null;
+  let countdownTimer = null;
+  let deadline = 0;
+  let lastSpoken = null;
+  let notReadyTries = 0;
+
+  const view = $('#view');
+  const live = $('#live');
+  const stateKey = (date) => `deepcut:v1:${isPreview ? 'preview:' : ''}${date}`;
+  const statsKey = `deepcut:v1:${isPreview ? 'preview:' : ''}stats`;
+  const save = () => { if (S) local.set(stateKey(S.date), S); };
+  const announce = (msg) => { live.textContent = ''; window.setTimeout(() => { live.textContent = msg; }, 40); };
+  const seconds = () => (game && game.secondsPerPrompt) || 25;
+  const maxScore = () => (game && game.maxScore) || 500;
+  const catNo = () => (game && game.number ? `CUT-${String(game.number).padStart(3, '0')}` : 'CUT-000');
+  const pressVar = (tier) => `--press: var(--pg-${tier})`;
+  const total = () => (S ? S.answers.reduce((sum, a) => sum + (a && a.verdict ? a.verdict.points : 0), 0) : 0);
+  const rankFor = (score) => RANKS.find(([min]) => score >= min)[1];
+
+  function dateLabel(dateStr) {
+    const [y, m, d] = dateStr.split('-').map(Number);
+    return new Date(Date.UTC(y, m - 1, d, 12)).toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric', timeZone: 'UTC' });
+  }
+  function previousDate(dateStr) {
+    const [y, m, d] = dateStr.split('-').map(Number);
+    return new Date(Date.UTC(y, m - 1, d - 1)).toISOString().slice(0, 10);
+  }
+
+  // ---------- Pieces ----------
+
+  function deckHTML(code) {
+    const dots = Array.from({ length: 25 }, (_, i) => {
+      const a = ((-90 + i * 14.4) * Math.PI) / 180;
+      return `<circle class="dot" cx="${(50 + 47.6 * Math.cos(a)).toFixed(2)}" cy="${(50 + 47.6 * Math.sin(a)).toFixed(2)}" r="1.15"/>`;
+    }).join('');
+    const side = /^[AB]\d/.test(code || '') ? code[0] : 'A';
+    const ring = `DEEP CUT   SIDE ${side}   33⅓ RPM   ${catNo()}   STEREO  `;
+    return `
+      <div class="deck" id="deck" data-spin="off">
+        <div class="platter"></div>
+        <svg class="strobe" viewBox="0 0 100 100" aria-hidden="true">${dots}</svg>
+        <div class="record" id="record" data-pressing="none">
+          <div class="layer vinyl"></div><div class="layer press"></div><div class="layer grooves"></div><div class="layer sheen"></div>
+          <div class="label">
+            <svg class="label-ring" viewBox="0 0 100 100" aria-hidden="true"><defs><path id="ring-path" d="M50,50 m-39,0 a39,39 0 1,1 78,0 a39,39 0 1,1 -78,0"/></defs><text><textPath href="#ring-path">${esc(ring)}</textPath></text></svg>
+            ${code ? `<span class="label-code" id="label-code">${esc(code)}</span>` : '<span class="label-code label-brand">Deep Cut</span>'}
+            <span class="label-cat">${esc(catNo())}</span>
+            <span class="spindle"></span>
+          </div>
+        </div>
+        <svg class="arm" viewBox="0 0 100 100" aria-hidden="true">
+          <circle class="arm-rest" cx="97.4" cy="79" r="1.6"/>
+          <g class="arm-swing" id="arm">
+            <line class="arm-shadow" x1="91.6" y1="9.6" x2="82.2" y2="68.4"/>
+            <line class="arm-tube" x1="91" y1="9" x2="81.6" y2="67.6"/>
+            <line class="arm-head" x1="81.6" y1="67.6" x2="80" y2="78.4"/>
+            <line class="arm-lift" x1="81.2" y1="70.4" x2="84.8" y2="71.4"/>
+          </g>
+          <circle class="arm-base" cx="91" cy="9" r="6.2"/>
+          <circle class="arm-cap" cx="91" cy="9" r="2.2"/>
+        </svg>
+        <div class="sticker" id="sticker" aria-hidden="true"><span class="sticker-name"></span><span class="sticker-pts"></span></div>
+      </div>`;
+  }
+
+  function setDots(lit) {
+    document.querySelectorAll('.strobe .dot').forEach((dot, i) => dot.classList.toggle('is-off', i >= lit));
+  }
+
+  function setSpin(on) {
+    const deck = $('#deck');
+    if (deck) deck.dataset.spin = on && !reduceMotion ? 'on' : 'off';
+  }
+
+  function armPlay(secs) {
+    const arm = $('#arm');
+    if (!arm) return;
+    window.clearTimeout(armTimer);
+    if (reduceMotion) { arm.style.transition = 'none'; arm.style.transform = 'rotate(0deg)'; return; }
+    arm.getBoundingClientRect();
+    arm.style.transition = 'transform 0.7s cubic-bezier(0.3, 0.7, 0.2, 1)';
+    arm.style.transform = 'rotate(0deg)';
+    // The needle tracks inward as the clock runs, like a song playing.
+    armTimer = window.setTimeout(() => {
+      arm.style.transition = `transform ${Math.max(0, secs - 0.7)}s linear`;
+      arm.style.transform = 'rotate(8deg)';
+    }, 700);
+  }
+
+  function armRest() {
+    const arm = $('#arm');
+    if (!arm) return;
+    window.clearTimeout(armTimer);
+    arm.style.transition = reduceMotion ? 'none' : 'transform 0.6s cubic-bezier(0.3, 0.7, 0.2, 1)';
+    arm.style.transform = 'rotate(-14deg)';
+  }
+
+  function pressRecord(verdict) {
+    const record = $('#record');
+    const sticker = $('#sticker');
+    if (!record || !sticker || !verdict) return;
+    record.dataset.pressing = verdict.tier;
+    record.style.cssText = pressVar(verdict.tier);
+    record.classList.add('is-pressed');
+    const [bg, ink] = STICKERS[verdict.tier] || STICKERS.RADIO_HIT;
+    sticker.style.setProperty('--st-bg', bg);
+    sticker.style.setProperty('--st-ink', ink);
+    sticker.classList.toggle('is-dashed', verdict.tier === 'OPEN_SECRET');
+    sticker.querySelector('.sticker-name').textContent = verdict.tierName;
+    sticker.querySelector('.sticker-pts').textContent = `+${verdict.points}`;
+    sticker.classList.remove('is-on');
+    sticker.getBoundingClientRect();
+    sticker.classList.add('is-on');
+  }
+
+  function renderStatus() {
+    const status = $('#status');
+    if (!S || !game) { status.hidden = true; return; }
+    status.hidden = false;
+    $('#pips').innerHTML = game.prompts.map((p, i) => {
+      const a = S.answers[i];
+      const label = `${p.code || CODES[i]}: `;
+      if (a && a.verdict) return `<li class="pip has-disc" style="${pressVar(a.verdict.tier)}"><span class="sr-only">${esc(label + a.verdict.tierName)}</span></li>`;
+      if (a && a.status === 'pending') return `<li class="pip is-waiting"><span class="sr-only">${esc(label)}being judged</span></li>`;
+      if (S.phase !== 'done' && i === S.index) return `<li class="pip is-current"><span class="sr-only">${esc(label)}now playing</span></li>`;
+      return `<li class="pip"><span class="sr-only">${esc(label)}not played yet</span></li>`;
+    }).join('');
+    $('#score').textContent = total();
+  }
+
+  // ---------- Views ----------
+
+  function renderMessage(title, body, { retry = true } = {}) {
+    stopClock();
+    view.innerHTML = `
+      <div class="layout">
+        ${deckHTML('')}
+        <section class="panel">
+          <h2 class="message-title">${esc(title)}</h2>
+          <p class="message-body">${esc(body)}</p>
+          ${retry ? '<button class="btn" type="button" id="retry-load">Try again</button>' : ''}
+        </section>
+      </div>`;
+    const btn = $('#retry-load');
+    if (btn) btn.addEventListener('click', () => boot());
+  }
+
+  function renderLoading() {
+    view.innerHTML = `
+      <div class="layout">
+        ${deckHTML('')}
+        <section class="panel"><p class="judging">Pulling today's cuts</p></section>
+      </div>`;
+    setSpin(true);
+  }
+
+  function renderStart() {
+    renderStatus();
+    $('#status').hidden = true;
+    const stats = local.get(statsKey);
+    const legend = tierList.map((t) => `
+      <li>
+        <span class="disc" style="${pressVar(t.id)}"></span>
+        <span class="legend-name">${esc(t.name)}</span>
+        <span class="legend-pts">${t.points}</span>
+        <span class="legend-blurb">${esc(t.blurb || '')}</span>
+      </li>`).join('');
+    view.innerHTML = `
+      <div class="layout layout-tall">
+        ${deckHTML('')}
+        <section class="panel">
+          <p class="catline"><span class="catno">${esc(catNo())}</span><span>${esc(dateLabel(game.date))}</span></p>
+          <h2 class="intro">Five music prompts. The rarer your right answer, the more it scores.</h2>
+          <p class="rules">You get ${seconds()} seconds for each prompt. Any real answer that fits counts, and the judge decides how rare it is.</p>
+          <button class="btn btn-big" type="button" id="start">Start today's game</button>
+          ${stats && stats.played ? `<p class="mini-stats">You've played ${stats.played} ${stats.played === 1 ? 'day' : 'days'}. Current streak: ${stats.streak}. Best score: ${stats.best}.</p>` : ''}
+          <h3 class="legend-title">How rare answers score</h3>
+          <ol class="legend">${legend}</ol>
+        </section>
+      </div>`;
+    $('#start').addEventListener('click', startGame);
+  }
+
+  function renderRound() {
+    const i = S.index;
+    const p = game.prompts[i];
+    const a = S.answers[i];
+    const last = i === game.prompts.length - 1;
+    view.innerHTML = `
+      <div class="layout">
+        ${deckHTML(p.code || CODES[i])}
+        <section class="panel" aria-labelledby="prompt-text">
+          <div class="round-meta">
+            <p class="round-count">Prompt ${i + 1} of ${game.prompts.length}</p>
+            <p class="clock" id="clock" aria-hidden="true"><span id="clock-num">${seconds()}</span><span class="clock-unit">sec</span></p>
+          </div>
+          <h2 class="prompt" id="prompt-text">${esc(p.text)}</h2>
+          <form class="answer" id="answer-form" autocomplete="off" ${a ? 'hidden' : ''}>
+            <label class="sr-only" for="answer">Your answer</label>
+            <input id="answer" name="answer" maxlength="60" placeholder="Type your answer" autocomplete="off" autocapitalize="words" autocorrect="off" spellcheck="false" enterkeyhint="send">
+            <button class="btn" type="submit" id="submit">Submit</button>
+          </form>
+          <div class="verdict" id="verdict"></div>
+          <div id="next-row" ${a ? '' : 'hidden'}><button class="btn" type="button" id="next">${last ? 'See results' : 'Next prompt'}</button></div>
+        </section>
+      </div>`;
+    renderStatus();
+    $('#answer-form').addEventListener('submit', (e) => { e.preventDefault(); submit(false); });
+    $('#next').addEventListener('click', next);
+    const input = $('#answer');
+    input.addEventListener('input', () => { if (S) { S.draft = input.value; save(); } });
+
+    if (a) {
+      // Coming back to an answer that was already sent.
+      setDots(0);
+      $('#clock').hidden = true;
+      paintVerdict(i);
+      $('#next').focus();
+      return;
+    }
+    const elapsed = (Date.now() - (S.startedAt || Date.now())) / 1000;
+    const left = Math.max(0, seconds() - elapsed);
+    if (left <= 0.4) {
+      input.value = S.draft || '';
+      submit(true);
+      return;
+    }
+    input.value = S.draft || '';
+    setSpin(true);
+    armPlay(left);
+    startClock(left);
+    input.focus({ preventScroll: true });
+    announce(`Prompt ${i + 1}: ${p.text}. ${Math.ceil(left)} seconds.`);
+  }
+
+  function paintVerdict(i) {
+    const box = $('#verdict');
+    const a = S.answers[i];
+    if (!box || !a) return;
+    const said = a.answer ? `<p class="your-answer">Your answer: <b>${esc(a.answer)}</b></p>` : '';
+    if (a.status === 'pending') {
+      box.innerHTML = `${said}<p class="judging">Judging your answer</p>`;
+      return;
+    }
+    if (a.status === 'error') {
+      box.innerHTML = `${said}<p class="verdict-error">${esc(a.error || 'The judge could not be reached.')}</p><button class="btn btn-quiet" type="button" id="retry-judge">Try judging again</button>`;
+      $('#retry-judge').addEventListener('click', () => judge(i));
+      return;
+    }
+    const v = a.verdict;
+    let canon = '';
+    if (v.valid && v.canonical && v.canonical.toLowerCase() !== a.answer.toLowerCase()) canon = `<p class="verdict-canon">Counted as ${esc(v.canonical)}</p>`;
+    if (!a.answer) canon = `<p class="verdict-canon">${a.timedOut ? 'Time ran out before an answer.' : 'No answer.'}</p>`;
+    box.innerHTML = `${said}
+      <p class="verdict-title"><span class="disc" style="${pressVar(v.tier)}"></span><span>${esc(v.tierName)}</span><span class="verdict-pts">+${v.points}</span></p>
+      ${canon}
+      ${v.reason && a.answer ? `<p class="verdict-reason">${esc(v.reason)}</p>` : ''}`;
+    pressRecord(v);
+  }
+
+  function renderResults() {
+    stopClock();
+    const score = total();
+    const pending = S.answers.some((a) => a && a.status === 'pending');
+    const discs = game.prompts.map((p, i) => {
+      const a = S.answers[i];
+      const tier = a && a.verdict ? a.verdict.tier : 'RADIO_HIT';
+      return `<span class="disc" style="${pressVar(tier)}${a && a.verdict ? '' : ';opacity:.35'}"><span class="disc-label">${esc(p.code || CODES[i])}</span></span>`;
+    }).join('');
+    const rows = game.prompts.map((p, i) => {
+      const a = S.answers[i] || { answer: '', status: 'done', verdict: null };
+      const v = a.verdict;
+      let right = '<p class="track-score"><span>Judging</span></p>';
+      let note = '';
+      if (v) {
+        right = `<p class="track-score"><span class="disc" style="${pressVar(v.tier)}"></span><span>${esc(v.tierName)}</span><b>${v.points}</b></p>`;
+        if (v.valid && v.seen && v.seen.total >= 20) {
+          const pct = Math.max(1, Math.round((100 * v.seen.count) / v.seen.total));
+          note = `<p class="track-note">${pct}% of players gave this answer</p>`;
+        }
+      } else if (a.status === 'error') {
+        right = '<p class="track-score"><span>Not judged</span></p>';
+        note = `<p class="track-note">${esc(a.error || 'The judge could not be reached.')}<br><button class="btn btn-quiet" type="button" data-retry="${i}">Try judging again</button></p>`;
+      }
+      const shown = a.answer ? esc(a.answer) : 'No answer';
+      const canon = v && v.valid && v.canonical && v.canonical.toLowerCase() !== (a.answer || '').toLowerCase() ? ` <span class="track-prompt">(${esc(v.canonical)})</span>` : '';
+      return `<li class="track"><span class="track-code">${esc(p.code || CODES[i])}</span><div><p class="track-prompt">${esc(p.text)}</p><p class="track-answer">${shown}${canon}</p></div>${right}${note}</li>`;
+    }).join('');
+    const stats = local.get(statsKey);
+    view.innerHTML = `
+      <div class="layout layout-tall">
+        <div class="crate" aria-hidden="true">${discs}</div>
+        <section class="panel">
+          <h2 class="results-title">Today's pressings</h2>
+          <p class="total"><span class="total-num">${score}</span><span class="total-of">of ${maxScore()}${pending ? ', still judging' : ''}</span></p>
+          <p class="rank">${esc(rankFor(score))}</p>
+          <ol class="tracklist">${rows}</ol>
+          <div class="share-row"><button class="btn" type="button" id="copy">Copy results</button><span class="copied" id="copied" role="status"></span></div>
+          <p class="countdown" id="countdown-line">Next game in <b id="countdown">--:--:--</b></p>
+          ${stats && stats.played ? `<dl class="stats"><dt>Played</dt><dd>${stats.played}</dd><dt>Streak</dt><dd>${stats.streak}</dd><dt>Best</dt><dd>${stats.best}</dd></dl>` : ''}
+        </section>
+      </div>`;
+    renderStatus();
+    $('#copy').addEventListener('click', copyResults);
+    view.querySelectorAll('[data-retry]').forEach((btn) => btn.addEventListener('click', () => judge(Number(btn.dataset.retry))));
+    startCountdown();
+    recordStats();
+  }
+
+  // ---------- Game flow ----------
+
+  function startGame() {
+    S = { date: game.date, index: 0, phase: 'round', startedAt: Date.now(), draft: '', answers: [] };
+    save();
+    renderRound();
+  }
+
+  function startClock(left) {
+    stopClock();
+    deadline = Date.now() + left * 1000;
+    lastSpoken = null;
+    tick();
+    tickTimer = window.setInterval(tick, 200);
+  }
+
+  function stopClock() {
+    if (tickTimer) window.clearInterval(tickTimer);
+    tickTimer = null;
+  }
+
+  function tick() {
+    const leftMs = deadline - Date.now();
+    const left = Math.max(0, Math.ceil(leftMs / 1000));
+    setDots(left);
+    const num = $('#clock-num');
+    if (num) num.textContent = left;
+    const clock = $('#clock');
+    if (clock) clock.classList.toggle('is-urgent', left <= 5);
+    if ((left === 10 || left === 5) && lastSpoken !== left) { lastSpoken = left; announce(`${left} seconds left`); }
+    if (leftMs <= 0) { stopClock(); submit(true); }
+  }
+
+  function submit(timedOut) {
+    if (!S || S.phase !== 'round') return;
+    stopClock();
+    const input = $('#answer');
+    const answer = ((input && input.value) || S.draft || '').trim().slice(0, 60);
+    const i = S.index;
+    S.answers[i] = { answer, status: 'pending', verdict: null, timedOut: Boolean(timedOut && !answer) };
+    S.phase = 'between';
+    S.draft = '';
+    save();
+    setSpin(false);
+    armRest();
+    $('#answer-form').hidden = true;
+    $('#clock').hidden = true;
+    $('#next-row').hidden = false;
+    paintVerdict(i);
+    renderStatus();
+    $('#next').focus({ preventScroll: true });
+    judge(i);
+  }
+
+  async function withRetry(fn) {
+    try {
+      return await fn();
+    } catch (err) {
+      if (err && err.status && err.status < 500) throw err;
+      await new Promise((r) => window.setTimeout(r, 1200));
+      return fn();
+    }
+  }
+
+  async function judge(i) {
+    const a = S && S.answers[i];
+    if (!a) return;
+    if (!a.answer) {
+      const t = tiers.NEEDLE_SCRATCH || FALLBACK_TIERS[6];
+      a.verdict = { valid: false, tier: 'NEEDLE_SCRATCH', tierName: t.name, points: 0, canonical: '', reason: '' };
+      a.status = 'done';
+      save();
+      return judged(i);
+    }
+    a.status = 'pending';
+    delete a.error;
+    save();
+    judged(i);
+    try {
+      a.verdict = await withRetry(() => adapter.judge({ date: S.date, index: i, answer: a.answer }));
+      a.status = 'done';
+    } catch (err) {
+      a.status = 'error';
+      a.error = (err && err.message) || 'The judge could not be reached.';
+    }
+    save();
+    judged(i);
+  }
+
+  function judged(i) {
+    renderStatus();
+    const a = S.answers[i];
+    if (S.phase === 'done') { renderResults(); return; }
+    if (S.index === i && S.phase === 'between') paintVerdict(i);
+    if (a && a.status === 'done' && a.verdict) announce(`${a.verdict.tierName}, ${a.verdict.points} points.`);
+  }
+
+  function next() {
+    if (!S || S.phase !== 'between') return;
+    if (S.index < game.prompts.length - 1) {
+      S.index += 1;
+      S.phase = 'round';
+      S.startedAt = Date.now();
+      S.draft = '';
+      save();
+      renderRound();
+    } else {
+      S.phase = 'done';
+      S.finishedAt = Date.now();
+      save();
+      renderResults();
+      $('#view').focus({ preventScroll: true });
+      window.scrollTo({ top: 0, behavior: reduceMotion ? 'auto' : 'smooth' });
+    }
+  }
+
+  function recordStats() {
+    if (!S || S.counted || S.phase !== 'done') return;
+    if (S.answers.some((a) => !a || a.status !== 'done')) return;
+    const st = local.get(statsKey) || { played: 0, streak: 0, best: 0, last: null };
+    const score = total();
+    st.played += 1;
+    st.streak = st.last === previousDate(S.date) ? st.streak + 1 : 1;
+    st.best = Math.max(st.best || 0, score);
+    st.last = S.date;
+    local.set(statsKey, st);
+    S.counted = true;
+    save();
+  }
+
+  function shareText() {
+    const marks = game.prompts.map((p, i) => {
+      const a = S.answers[i];
+      const t = a && a.verdict && (tiers[a.verdict.tier] || FALLBACK_TIERS.find((x) => x.id === a.verdict.tier));
+      return t ? t.emoji : '⬜';
+    }).join('');
+    const num = game.number ? `No. ${game.number}` : 'preview';
+    const lines = [`Deep Cut ${num}: ${total()}/${maxScore()}`, marks];
+    if (!isPreview && /^https?:/.test(location.origin)) lines.push(location.origin);
+    return lines.join('\n');
+  }
+
+  async function copyResults() {
+    const text = shareText();
+    const note = $('#copied');
+    try {
+      await navigator.clipboard.writeText(text);
+      note.textContent = 'Copied. Paste it anywhere.';
+    } catch {
+      note.textContent = 'Copying was blocked. Select the text below and copy it.';
+      if (!$('#share-text')) {
+        const area = document.createElement('textarea');
+        area.id = 'share-text';
+        area.className = 'share-text';
+        area.readOnly = true;
+        area.value = text;
+        $('.share-row').after(area);
+        area.select();
+      }
+    }
+  }
+
+  function startCountdown() {
+    if (countdownTimer) window.clearInterval(countdownTimer);
+    const target = Date.parse(game.nextResetAt || '');
+    const out = $('#countdown');
+    if (!out || Number.isNaN(target)) { const line = $('#countdown-line'); if (line) line.hidden = true; return; }
+    const paint = () => {
+      const ms = target - (Date.now() + clockOffset);
+      if (ms <= 0) {
+        window.clearInterval(countdownTimer);
+        $('#countdown-line').innerHTML = 'The next game is ready. <button class="btn btn-quiet" type="button" id="reload">Load it</button>';
+        $('#reload').addEventListener('click', () => boot());
+        return;
+      }
+      const h = Math.floor(ms / 3600000);
+      const m = Math.floor((ms % 3600000) / 60000);
+      const s = Math.floor((ms % 60000) / 1000);
+      out.textContent = `${h}:${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
+    };
+    paint();
+    countdownTimer = window.setInterval(paint, 1000);
+  }
+
+  // ---------- Start up ----------
+
+  function setupPreviewBar() {
+    if (!isPreview) return;
+    const bar = $('#preview-bar');
+    bar.hidden = false;
+    bar.innerHTML = `
+      <p id="preview-note">Preview mode. Claude is standing in for your raia agent here; on your site, raia writes the prompts and judges.</p>
+      <button class="btn btn-quiet" type="button" id="preview-new">New prompts</button>
+      <button class="btn btn-quiet" type="button" id="preview-replay">Replay today</button>`;
+    $('#home-link').removeAttribute('href');
+    $('#about-link').hidden = true;
+    $('#preview-replay').addEventListener('click', () => {
+      if (game) local.del(stateKey(game.date));
+      S = null;
+      boot();
+    });
+    $('#preview-new').addEventListener('click', async () => {
+      const btn = $('#preview-new');
+      btn.disabled = true;
+      btn.textContent = 'Writing prompts';
+      try {
+        await adapter.regenerate();
+        if (game) local.del(stateKey(game.date));
+        S = null;
+        await boot();
+      } catch (err) {
+        $('#preview-note').textContent = `Couldn't write new prompts: ${(err && err.message) || 'unknown error'}`;
+      } finally {
+        btn.disabled = false;
+        btn.textContent = 'New prompts';
+      }
+    });
+    if (typeof adapter.onNotice === 'function') adapter.onNotice((msg) => { $('#preview-note').textContent = msg; });
+  }
+
+  async function boot() {
+    stopClock();
+    renderLoading();
+    try {
+      game = await adapter.today();
+    } catch (err) {
+      if (err && err.code === 'not_ready') {
+        renderMessage("Today's game is being made.", 'This usually takes under a minute. The page will load it as soon as it is ready.', { retry: false });
+        setSpin(true);
+        notReadyTries += 1;
+        if (notReadyTries < 30) window.setTimeout(() => boot(), 8000);
+      } else {
+        renderMessage("Couldn't load today's game.", `${(err && err.message) || 'Check your connection'} Try again in a moment.`);
+      }
+      return;
+    }
+    tierList = Array.isArray(game.tiers) && game.tiers.length ? game.tiers : FALLBACK_TIERS;
+    tiers = Object.fromEntries(tierList.map((t) => [t.id, t]));
+    const serverNow = Date.parse(game.serverNow || '');
+    clockOffset = Number.isNaN(serverNow) ? 0 : serverNow - Date.now();
+
+    const saved = local.get(stateKey(game.date));
+    S = saved && saved.date === game.date && Array.isArray(saved.answers) ? saved : null;
+    if (!S) { renderStart(); return; }
+
+    if (S.phase === 'done') renderResults();
+    else renderRound();
+    // Finish any judging that was interrupted by a reload.
+    S.answers.forEach((a, i) => { if (a && a.status === 'pending') judge(i); });
+  }
+
+  function start(hot) {
+    if (hot && hot.S) local.set(stateKey(hot.S.date), hot.S);
+    setupPreviewBar();
+    boot();
+  }
+
+  const hot = window.claude && window.claude.hot;
+  if (hot && typeof hot.snapshot === 'function') hot.snapshot(() => ({ S }));
+  if (hot && typeof hot.ready === 'function') hot.ready(start);
+  else start((hot && hot.data) || {});
+})();
+</script>
+</body>
+</html>

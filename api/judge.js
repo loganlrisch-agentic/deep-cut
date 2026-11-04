@@ -1,0 +1,116 @@
+// POST /api/judge  { date, index, answer }
+// Checks the verdict cache first. Only a new answer is sent to raia.
+import { getConfig } from '../lib/config.js';
+import { AppError } from '../lib/errors.js';
+import { getStore } from '../lib/store.js';
+import { getGame, KEYS, VERDICT_TTL_SECONDS } from '../lib/games.js';
+import { addDays, todayIn } from '../lib/dates.js';
+import { askRaia } from '../lib/raia.js';
+import {
+  PROMPTS_PER_DAY,
+  buildJudgePrompt,
+  makeVerdict,
+  normalizeAnswer,
+  parseVerdict,
+  sanitizeAnswer,
+} from '../lib/game-rules.js';
+import { clientIp, fail, json, readJson } from '../lib/http.js';
+import { taskRules } from '../lib/task-rules.js';
+
+async function judgeWithRaia(promptText, answer) {
+  const prompt = buildJudgePrompt(promptText, answer, taskRules('judge'));
+  const first = await askRaia(prompt);
+  try {
+    return parseVerdict(first.text, answer);
+  } catch {
+    // One retry with a reminder when the reply wasn't clean JSON.
+    const second = await askRaia(`${prompt}\nReply with the JSON object only.`);
+    try {
+      return parseVerdict(second.text, answer);
+    } catch {
+      throw new AppError('judge_unreadable', 502, "The judge's reply couldn't be read. Try again.");
+    }
+  }
+}
+
+// Saves a value only if nothing is there yet; otherwise returns what is already saved.
+async function setOnce(store, key, verdict) {
+  const ok = await store.cmd('SET', key, JSON.stringify(verdict), 'NX', 'EX', VERDICT_TTL_SECONDS);
+  if (ok === 'OK') return verdict;
+  const existing = await store.cmd('GET', key);
+  return existing ? JSON.parse(existing) : verdict;
+}
+
+export async function POST(request) {
+  try {
+    const cfg = getConfig();
+    const store = getStore();
+    const body = await readJson(request, 4000);
+
+    const today = todayIn(cfg.timeZone);
+    const date = String(body.date || '');
+    if (date !== today && date !== addDays(today, -1)) {
+      throw new AppError('wrong_date', 400, "That game has closed. Reload the page for today's prompts.");
+    }
+    const index = Number(body.index);
+    if (!Number.isInteger(index) || index < 0 || index >= PROMPTS_PER_DAY) {
+      throw new AppError('bad_index', 400, `index must be a whole number from 0 to ${PROMPTS_PER_DAY - 1}.`);
+    }
+
+    const answer = sanitizeAnswer(body.answer);
+    const norm = normalizeAnswer(answer);
+    if (!norm) {
+      const reason = answer ? 'That answer has no letters or numbers.' : 'No answer before time ran out.';
+      return json({ ...makeVerdict('NEEDLE_SCRATCH', answer, reason), cached: true, seen: null });
+    }
+
+    const game = await getGame(store, date);
+    const promptText = game?.prompts?.[index]?.text;
+    if (!promptText) throw new AppError('not_ready', 404, "That day's prompts aren't available.");
+
+    let cached = true;
+    const saved = await store.cmd('GET', KEYS.verdict(date, index, norm));
+    let verdict = saved ? JSON.parse(saved) : null;
+
+    if (!verdict) {
+      cached = false;
+
+      // Cost protection: new answers per connection, and raia calls per day.
+      const windowId = Math.floor(Date.now() / 600000);
+      const [hits] = await store.pipeline([
+        ['INCR', KEYS.rate(clientIp(request), windowId)],
+        ['EXPIRE', KEYS.rate(clientIp(request), windowId), 660],
+      ]);
+      if (hits > cfg.judgePerIpLimit) {
+        throw new AppError('rate_limited', 429, 'Too many new answers from this connection. Wait a few minutes and try again.');
+      }
+      const [used] = await store.pipeline([
+        ['INCR', KEYS.cap(date)],
+        ['EXPIRE', KEYS.cap(date), 172800],
+      ]);
+      if (used > cfg.judgeDailyCap) {
+        throw new AppError('judge_busy', 503, 'The judge has reached its limit for today. Try again tomorrow.');
+      }
+
+      verdict = await judgeWithRaia(promptText, answer);
+
+      // Aliases ("Beatles" and "The Beatles") share one verdict through the canonical name.
+      const canonNorm = normalizeAnswer(verdict.canonical) || norm;
+      verdict = await setOnce(store, KEYS.canon(date, index, canonNorm), verdict);
+      verdict = await setOnce(store, KEYS.verdict(date, index, norm), verdict);
+    }
+
+    // How many players gave this answer, for the results screen.
+    const countKey = normalizeAnswer(verdict.canonical) || norm;
+    const [count, , total] = await store.pipeline([
+      ['INCR', KEYS.count(date, index, countKey)],
+      ['EXPIRE', KEYS.count(date, index, countKey), VERDICT_TTL_SECONDS],
+      ['INCR', KEYS.total(date, index)],
+      ['EXPIRE', KEYS.total(date, index), VERDICT_TTL_SECONDS],
+    ]);
+
+    return json({ ...verdict, cached, seen: { count, total } });
+  } catch (e) {
+    return fail(e);
+  }
+}

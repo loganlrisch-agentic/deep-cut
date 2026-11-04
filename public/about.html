@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>How Deep Cut works</title>
+<meta name="description" content="How Deep Cut scores answers, how the judge works, and what the site stores.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ccircle cx='32' cy='32' r='30' fill='%23131313'/%3E%3Ccircle cx='32' cy='32' r='11' fill='%23ff4d14'/%3E%3Ccircle cx='32' cy='32' r='2.5' fill='%23c8c6c0'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anybody:wdth,wght@50..150,400..900&family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&display=swap">
+<style>
+:root {
+  --plinth: #c8c6c0; --plinth-deep: #b2b0a9; --ink: #131313; --ink-soft: #4a4945; --line: rgba(19, 19, 19, 0.2); --strobe: #ff4d14;
+  --display: "Anybody", "Arial Narrow", sans-serif; --body: "Atkinson Hyperlegible", system-ui, -apple-system, "Segoe UI", sans-serif;
+  color-scheme: light;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) { --plinth: #1e1e20; --plinth-deep: #141416; --ink: #efeee9; --ink-soft: #aaa8a2; --line: rgba(239, 238, 233, 0.18); --strobe: #ff5a26; color-scheme: dark; }
+}
+:root[data-theme="dark"] { --plinth: #1e1e20; --plinth-deep: #141416; --ink: #efeee9; --ink-soft: #aaa8a2; --line: rgba(239, 238, 233, 0.18); --strobe: #ff5a26; color-scheme: dark; }
+* { box-sizing: border-box; }
+body { margin: 0; color: var(--ink); background: linear-gradient(172deg, var(--plinth), var(--plinth-deep)); background-color: var(--plinth); font: 400 17px/1.55 var(--body); }
+main { max-width: 680px; margin: 0 auto; padding: 20px clamp(16px, 5vw, 32px) 48px; }
+a { color: inherit; }
+:focus-visible { outline: 3px solid var(--strobe); outline-offset: 3px; border-radius: 6px; }
+.back { display: inline-block; margin-bottom: 20px; font-family: var(--display); font-weight: 900; font-variation-settings: "wdth" 150; font-size: 28px; text-decoration: none; }
+h1 { margin: 0 0 8px; font-family: var(--display); font-weight: 800; font-variation-settings: "wdth" 78; font-size: clamp(34px, 7vw, 48px); line-height: 1.03; text-wrap: balance; }
+h2 { margin: 32px 0 6px; font-family: var(--display); font-weight: 800; font-variation-settings: "wdth" 90; font-size: 24px; line-height: 1.15; }
+p, li { max-width: 62ch; }
+table { width: 100%; border-collapse: collapse; margin-top: 8px; }
+th, td { padding: 9px 8px 9px 0; border-bottom: 1.5px solid var(--line); text-align: left; vertical-align: top; }
+th { font-size: 14px; color: var(--ink-soft); font-weight: 700; }
+td.pts { font-family: var(--display); font-weight: 800; font-variation-settings: "wdth" 70; font-size: 20px; text-align: right; font-variant-numeric: tabular-nums; }
+</style>
+</head>
+<body>
+<main>
+  <a class="back" href="/">Deep Cut</a>
+  <h1>How Deep Cut works</h1>
+  <p>Every day at midnight Eastern time you get five music prompts, like "Name a band with a color in its name." You have 25 seconds for each one. Any real answer that fits counts, and rarer answers score more.</p>
+
+  <h2>Scoring</h2>
+  <table>
+    <thead><tr><th>Tier</th><th>What it means</th><th style="text-align:right">Points</th></tr></thead>
+    <tbody>
+      <tr><td>Holy Grail</td><td>Very obscure and still clearly right.</td><td class="pts">100</td></tr>
+      <tr><td>Crate Find</td><td>Obscure but checkable. Few casual fans know it.</td><td class="pts">85</td></tr>
+      <tr><td>B-Side</td><td>Known mostly to real fans of the genre.</td><td class="pts">60</td></tr>
+      <tr><td>Fan Favorite</td><td>Well known, but not a first thought.</td><td class="pts">30</td></tr>
+      <tr><td>Open Secret</td><td>The "obscure" pick that everyone thinks only they know.</td><td class="pts">15</td></tr>
+      <tr><td>Radio Hit</td><td>One of the first answers most people say.</td><td class="pts">10</td></tr>
+      <tr><td>Needle Scratch</td><td>Doesn't fit, isn't real, or time ran out.</td><td class="pts">0</td></tr>
+    </tbody>
+  </table>
+
+  <h2>Who judges</h2>
+  <p>An AI agent built on raia writes each day's prompts and judges every new answer. Once an answer is judged, everyone who gives the same answer that day gets the same verdict. The judge can be wrong, especially about very obscure music, so treat a surprising verdict as part of the game.</p>
+
+  <h2>What the site stores</h2>
+  <p>Your scores, streak and progress stay in your own browser. The site saves each day's answers and verdicts for 8 days so scoring stays consistent, without any name or account attached. To limit abuse, it counts new answers per internet connection for 10 minutes. Fonts load from Google Fonts.</p>
+</main>
+</body>
+</html>

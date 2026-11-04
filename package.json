@@ -1,0 +1,13 @@
+{
+  "name": "deep-cut",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Deep Cut: a daily music game where rarer answers score more, judged by a raia agent.",
+  "scripts": {
+    "dev": "node scripts/dev-server.js",
+    "mock-raia": "node scripts/mock-raia.js",
+    "test": "node scripts/test.js",
+    "raia-check": "node scripts/raia-check.js"
+  }
+}
