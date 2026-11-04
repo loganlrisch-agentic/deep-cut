@@ -11,17 +11,18 @@
 <meta property="og:description" content="Build a timeline of five songs, one at a time. Before, between or after?">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://deepcutdaily.com/rewind/">
-<meta property="og:image" content="https://deepcutdaily.com/og/rewind.jpg?v=2">
+<meta property="og:image" content="https://deepcutdaily.com/og/rewind.jpg?v=3">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="Rewind: build a timeline of five songs, one at a time">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:image" content="https://deepcutdaily.com/og/rewind.jpg?v=2">
+<meta name="twitter:image" content="https://deepcutdaily.com/og/rewind.jpg?v=3">
 <meta name="theme-color" content="#c8c6c0">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect x='4' y='4' width='56' height='56' rx='12' fill='%23131313'/%3E%3Cpath d='M30 20 14 32l16 12zM50 20 34 32l16 12z' fill='%23ff4d14'/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anybody:wdth,wght@50..150,400..900&family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&display=swap">
+<link rel="preload" href="/fonts/archivo.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&display=swap">
 <link rel="stylesheet" href="/shared.css">
 <style>
 .stack { display: grid; grid-template-columns: minmax(0, 1fr); gap: 14px; }
@@ -59,7 +60,10 @@
 .steps i.free { background: var(--ink); box-shadow: none; }
 .end { display: grid; gap: 14px; padding-top: 14px; border-top: 1.5px solid var(--line); }
 .end h3.title2 { margin: 0; font-family: var(--display); font-weight: 900; font-variation-settings: "wdth" 90; font-size: 28px; }
-.emoji-grid { margin: 0; font-size: 24px; letter-spacing: 3px; }
+.marks { display: flex; gap: 6px; margin: 0; padding: 0; list-style: none; }
+.marks li { width: 26px; height: 26px; border-radius: 6px; background: var(--miss); }
+.marks li.hit { background: var(--good); }
+.marks li.miss { background: #c8102e; }
 .copied { font-size: 15px; color: var(--ink-soft); }
 </style>
 </head>
@@ -195,7 +199,7 @@
     const msg = n === 4 ? 'Perfect timeline. Music history major.' : n === 3 ? 'So close. 3 of 4 placed right.' : `${n} of 4 placed right.`;
     return `<section class="end">
       <h3 class="title2">${esc(msg)}</h3>
-      <p class="emoji-grid" aria-label="Your placements">${S.results.map((r) => (r ? '🟩' : '🟥')).join('')}</p>
+      <ul class="marks" aria-label="Your placements: ${S.results.filter(Boolean).length} of ${S.results.length} right">${S.results.map((r) => `<li class="${r ? 'hit' : 'miss'}"></li>`).join('')}</ul>
       <div class="row"><button class="btn" type="button" id="copy">Copy results</button><button class="btn btn-quiet" type="button" id="again">${DC.isPractice ? 'Play again' : 'Play again for practice'}</button><span class="copied" id="copied" role="status"></span></div>
       <div class="spread" id="spread"><h3>How everyone did today</h3><p class="spread-note">Loading…</p></div>
       <div id="more-games"></div>

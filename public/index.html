@@ -11,18 +11,19 @@
 <meta property="og:description" content="Five music games, new every day. Play DJ in Crowd Control, plus trivia, spot-the-fake and more.">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://deepcutdaily.com/">
-<meta property="og:image" content="https://deepcutdaily.com/og/hub.jpg?v=2">
+<meta property="og:image" content="https://deepcutdaily.com/og/hub.jpg?v=3">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="Deep Cut Daily: five free music games, new every midnight">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:image" content="https://deepcutdaily.com/og/hub.jpg?v=2">
+<meta name="twitter:image" content="https://deepcutdaily.com/og/hub.jpg?v=3">
 <meta name="theme-color" content="#0d0c10">
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"WebSite","name":"Deep Cut Daily","alternateName":"Deep Cut","url":"https://deepcutdaily.com/","description":"Free daily music games: Crowd Control (a DJ request game), rare-answer trivia, a music timeline game, a spot-the-fake game and a guess-the-year game."}</script>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ccircle cx='32' cy='32' r='30' fill='%23131313'/%3E%3Ccircle cx='32' cy='32' r='11' fill='%23ff4d14'/%3E%3Ccircle cx='32' cy='32' r='2.5' fill='%23c8c6c0'/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anybody:wdth,wght@50..150,400..900&family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&display=swap">
+<link rel="preload" href="/fonts/archivo.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&display=swap">
 <link rel="stylesheet" href="/shared.css">
 <link rel="stylesheet" href="/crowd-control/stage.css">
 <style>
@@ -30,9 +31,7 @@
 body.hub {
   --plinth: #0d0c10; --plinth-deep: #08070a; --ink: #f4f2ec; --ink-soft: #b9b6ae; --card: #18171c; --line: rgba(255, 255, 255, 0.12); --mat: #050507;
   color-scheme: dark;
-  background-color: #0d0c10;
-  background-image: radial-gradient(70% 50% at 85% -5%, rgba(168, 85, 247, 0.22), transparent 70%), radial-gradient(60% 40% at 0% 10%, rgba(255, 77, 20, 0.16), transparent 70%);
-  background-attachment: fixed;
+  background: #111013;
 }
 html:has(body.hub) { background-color: #08070a; }
 .hub .shell { max-width: 1040px; }
@@ -45,28 +44,29 @@ html:has(body.hub) { background-color: #08070a; }
 
 .hero { display: grid; gap: 10px; padding: 8px 0 4px; }
 .hero .title { margin: 0; font-family: var(--display); font-weight: 900; font-variation-settings: "wdth" 70; font-size: clamp(40px, 9vw, 76px); line-height: 0.92; letter-spacing: -0.01em; }
-.hero .title span { background: linear-gradient(90deg, #ff4d14, #ff2e88 45%, #a855f7); -webkit-background-clip: text; background-clip: text; color: transparent; }
+.hero .title span { color: #ff4d14; }
 .hero .lede { margin: 0; max-width: 560px; color: var(--ink-soft); font-size: 18px; }
 
 /* Crowd Control: the main event, with tonight's room playing live. */
 .feature-wrap { margin-top: 20px; }
-.game.feature { display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr); gap: 0; padding: 0; border-radius: 24px; overflow: hidden; text-decoration: none; color: #f4f2ec; background: linear-gradient(140deg, #2a0f3a, #160c1c 60%); box-shadow: 0 0 0 1.5px rgba(255, 77, 20, 0.5), 0 20px 50px rgba(0, 0, 0, 0.55), 0 0 60px rgba(168, 85, 247, 0.18); transition: transform 0.15s ease, box-shadow 0.15s ease; }
-.game.feature:hover { transform: translateY(-3px); box-shadow: 0 0 0 2px #ff4d14, 0 26px 60px rgba(0, 0, 0, 0.6), 0 0 80px rgba(255, 77, 20, 0.25); }
+.game.feature { display: grid; grid-template-columns: minmax(0, 1.7fr) minmax(0, 1fr); gap: 0; padding: 0; border-radius: 24px; overflow: hidden; text-decoration: none; color: #f4f2ec; background: #1d1b21; box-shadow: inset 0 0 0 2px #ff4d14; transition: transform 0.15s ease; }
+.game.feature:hover { transform: translateY(-3px); }
 .feature-stage { position: relative; align-self: stretch; display: flex; align-items: center; background: #0b0a0e; }
 .feature-stage > div:first-child { width: 100%; }
 .feature-stage .venue { border-radius: 0; box-shadow: none; }
 .tonight { margin: 0; font-size: 14px; color: #cfcdc6; }
 .tonight b { color: #ff7a4a; }
-.feature-text { display: grid; align-content: center; gap: 10px; padding: 28px 30px; }
+.feature-text { display: grid; align-content: center; gap: 10px; padding: 22px 26px; }
+.kicker-row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 10px; }
 .kicker { margin: 0; font-size: 13px; font-weight: 700; letter-spacing: 0.14em; text-transform: uppercase; color: #ff7a4a; }
-.feature-text h2 { margin: 0; font-family: var(--display); font-weight: 900; font-variation-settings: "wdth" 72; font-size: clamp(40px, 6vw, 60px); line-height: 0.9; text-shadow: 0 0 30px rgba(255, 77, 20, 0.35); }
+.feature-text h2 { margin: 0; font-family: var(--display); font-weight: 900; font-variation-settings: "wdth" 62; font-size: clamp(40px, 5.2vw, 54px); line-height: 0.9; }
 .feature-text p { margin: 0; color: #cfcdc6; font-size: 16px; }
 .tags { display: flex; flex-wrap: wrap; gap: 8px; }
 .chip { display: inline-block; padding: 4px 10px; border-radius: 99px; font-size: 13px; font-weight: 700; background: rgba(255, 255, 255, 0.1); color: #f4f2ec; }
 .chip.fav { background: #ff4d14; color: #1a0802; }
-.feature-cta { justify-self: start; display: inline-flex; align-items: center; gap: 8px; margin-top: 6px; padding: 14px 24px; border-radius: 99px; background: linear-gradient(90deg, #ff4d14, #ff2e88); color: #1a0802; font: 900 20px/1 var(--display); font-variation-settings: "wdth" 110; animation: cta-pulse 2.4s ease-out infinite; }
-.feature-cta.done { background: #2f8f5b; color: #fff; animation: none; }
-@keyframes cta-pulse { 0% { box-shadow: 0 0 0 0 rgba(255, 77, 20, 0.55); } 70% { box-shadow: 0 0 0 16px rgba(255, 77, 20, 0); } 100% { box-shadow: 0 0 0 0 rgba(255, 77, 20, 0); } }
+.feature-cta { justify-self: start; display: inline-flex; align-items: center; gap: 8px; margin-top: 6px; padding: 14px 24px; border-radius: 99px; background: #ff4d14; color: #1a0802; font: 900 20px/1 var(--display); font-variation-settings: "wdth" 110; transition: background 0.15s; }
+.game.feature:hover .feature-cta { background: #ff6a3a; }
+.feature-cta.done { background: #2f8f5b; color: #fff; }
 
 /* Sections and the other games, each in its own color. */
 .section-head { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 14px; margin: 34px 0 14px; }
@@ -74,27 +74,27 @@ html:has(body.hub) { background-color: #08070a; }
 .section-head p { margin: 0; color: var(--ink-soft); font-size: 15px; }
 .games { display: grid; gap: 14px; margin: 0; padding: 0; list-style: none; }
 @media (min-width: 700px) { .games.trio { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
-.game.tile { position: relative; display: grid; grid-template-rows: auto 1fr auto; gap: 10px; min-height: 100%; padding: 20px; border-radius: 22px; overflow: hidden; text-decoration: none; color: var(--gi); background: var(--gc); box-shadow: 0 14px 34px rgba(0, 0, 0, 0.45); transition: transform 0.15s ease; }
-.game.tile:hover { transform: translateY(-4px) rotate(-0.4deg); }
-.game.tile::after { content: ""; position: absolute; inset: 0; pointer-events: none; background: repeating-linear-gradient(115deg, transparent 0 40px, rgba(255, 255, 255, 0.07) 40px 46px); }
+.game.tile { position: relative; display: grid; grid-template-rows: auto 1fr auto; gap: 10px; min-height: 100%; padding: 20px; border-radius: 22px; overflow: hidden; text-decoration: none; color: var(--gi); background: var(--gc); transition: transform 0.15s ease; }
+.game.tile:hover { transform: translateY(-4px); }
 .game.tile h3 { margin: 0; font-family: var(--display); font-weight: 900; font-variation-settings: "wdth" 78; font-size: 38px; line-height: 0.92; }
 .game.tile p { margin: 0; font-size: 15px; line-height: 1.35; opacity: 0.85; }
 .game.tile .tk { font-size: 12px; font-weight: 700; letter-spacing: 0.12em; text-transform: uppercase; opacity: 0.75; }
 .game.tile .play { justify-self: start; padding: 8px 14px; border-radius: 99px; background: rgba(0, 0, 0, 0.82); color: #fff; font-size: 14px; font-weight: 700; }
 .game.tile .play.done { background: #fff; color: #111; }
-.g-rewind { --gc: linear-gradient(150deg, #14d3bd, #0e8f84 70%, #0b6c74); --gi: #03201d; }
-.g-lipsync { --gc: linear-gradient(150deg, #ff2e88, #c2186b 70%, #7c1d6f); --gi: #fff; }
-.g-throwback { --gc: linear-gradient(150deg, #ffcf4a, #ffb020 50%, #ff6a3d); --gi: #2a1600; }
+.g-rewind { --gc: #19c2b0; --gi: #03201d; }
+.g-lipsync { --gc: #ff3d8f; --gi: #2a0014; }
+.g-throwback { --gc: #ffb51f; --gi: #2a1600; }
 .tile-art { height: 74px; display: flex; align-items: center; }
-.art-rw { font: 900 64px/1 var(--display); letter-spacing: -0.12em; color: #03201d; opacity: 0.85; }
-.art-mic { position: relative; width: 30px; height: 50px; margin-left: 14px; border-radius: 15px; background: #fff; }
-.art-mic::after { content: ""; position: absolute; left: -12px; right: -12px; top: 24px; height: 28px; border: 6px solid #fff; border-top: 0; border-radius: 0 0 28px 28px; }
+.art-rw { display: block; width: 92px; height: 56px; color: #03201d; }
+.art-mic { position: relative; width: 30px; height: 50px; margin-left: 14px; border-radius: 15px; background: #2a0014; }
+.art-mic::after { content: ""; position: absolute; left: -12px; right: -12px; top: 24px; height: 28px; border: 6px solid #2a0014; border-top: 0; border-radius: 0 0 28px 28px; }
 .art-year { font: 900 58px/1 var(--display); font-variation-settings: "wdth" 66; color: #2a1600; }
-.art-year small { display: block; width: 120px; height: 8px; margin-top: 6px; border-radius: 4px; background: linear-gradient(90deg, #ff6a3d 60%, rgba(42, 22, 0, 0.3) 60%); position: relative; }
-.art-year small::after { content: ""; position: absolute; left: 60%; top: -6px; width: 20px; height: 20px; margin-left: -10px; border-radius: 50%; background: #fff; }
+.art-year small { display: block; width: 120px; height: 8px; margin-top: 6px; border-radius: 4px; background: rgba(42, 22, 0, 0.25); position: relative; }
+.art-year small::before { content: ""; position: absolute; left: 0; top: 0; bottom: 0; width: 60%; border-radius: 4px; background: #2a1600; }
+.art-year small::after { content: ""; position: absolute; left: 60%; top: -6px; width: 20px; height: 20px; margin-left: -10px; border-radius: 50%; background: #2a1600; box-shadow: 0 0 0 3px #ffb51f; }
 
 /* The original game: black vinyl. */
-.game.classic-card { display: grid; grid-template-columns: 120px minmax(0, 1fr); gap: 20px; align-items: center; padding: 20px 24px; border-radius: 22px; text-decoration: none; color: #f4f2ec; background: linear-gradient(140deg, #1d1c22, #101013); box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.08), 0 14px 34px rgba(0, 0, 0, 0.45); transition: transform 0.15s ease; }
+.game.classic-card { display: grid; grid-template-columns: 120px minmax(0, 1fr); gap: 20px; align-items: center; padding: 20px 24px; border-radius: 22px; text-decoration: none; color: #f4f2ec; background: #1d1b21; transition: transform 0.15s ease; }
 .game.classic-card:hover { transform: translateY(-3px); }
 .classic-card .disc { width: 110px; height: 110px; border-radius: 50%; background: radial-gradient(circle, #d8d6d0 0 4%, #ff4d14 5% 30%, #0b0b0b 31%), repeating-radial-gradient(circle, #0c0c0c 0 2px, #1c1c1c 2px 3px); box-shadow: 0 0 0 4px #0a0a0a, 0 10px 24px rgba(0, 0, 0, 0.5); animation: spin 4s linear infinite; }
 .classic-card h3 { margin: 0; font-family: var(--display); font-weight: 900; font-variation-settings: "wdth" 80; font-size: 32px; line-height: 0.95; }
@@ -137,12 +137,11 @@ html:has(body.hub) { background-color: #08070a; }
       <a class="game feature" href="/crowd-control/" data-game="crowd">
         <div class="feature-stage"><div id="hub-stage"></div></div>
         <div class="feature-text">
-          <p class="kicker">The main event</p>
+          <div class="kicker-row"><p class="kicker">The main event</p><span class="chip fav">Fan favorite</span></div>
           <h2>Crowd Control</h2>
-          <p>You're the DJ. Five requests, 25 seconds each. Keep the dance floor full, and whatever you do, don't play a trainwreck.</p>
+          <p>You're the DJ. Five requests, 25 seconds each. Keep the floor full, and don't play a trainwreck.</p>
           <p class="tonight" id="tonight" hidden></p>
-          <div class="tags"><span class="chip fav">★ Fan favorite</span><span class="chip">New room every night</span></div>
-          <span class="feature-cta" data-tag>Play tonight's gig →</span>
+          <span class="feature-cta" data-tag>Play tonight's gig</span>
         </div>
       </a>
     </div>
@@ -150,7 +149,7 @@ html:has(body.hub) { background-color: #08070a; }
     <div class="section-head"><h2>Deep Cut originals</h2><p>Music games you won't find anywhere else.</p></div>
     <ul class="games trio">
       <li><a class="game tile g-rewind" href="/rewind/" data-game="rewind">
-        <div class="tile-art"><span class="art-rw" aria-hidden="true">◀◀</span></div>
+        <div class="tile-art"><svg class="art-rw" viewBox="0 0 92 56" aria-hidden="true"><path d="M46 2 L4 28 L46 54 Z M88 2 L46 28 L88 54 Z" fill="currentColor"/></svg></div>
         <div><span class="tk">Timeline</span><h3>Rewind</h3><p>Build a timeline of five songs, one at a time. Before, between or after?</p></div>
         <span class="play" data-tag>Play today's timeline</span>
       </a></li>
