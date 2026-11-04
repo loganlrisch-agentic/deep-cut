@@ -4,11 +4,11 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Deep Cut Daily: Free Daily Music Games</title>
-<meta name="description" content="Deep Cut Daily is a set of free daily music games: a rare-answer trivia game, a DJ request game, a music word game, a Connections-style puzzle and a release-order game. New games every midnight.">
+<meta name="description" content="Deep Cut Daily is a set of free daily music games: a rare-answer trivia game, a DJ request game, a spot-the-fake game, a Connections-style puzzle and a music timeline game. New games every midnight.">
 <link rel="canonical" href="https://deepcutdaily.com/">
 <meta property="og:site_name" content="Deep Cut Daily">
 <meta property="og:title" content="Deep Cut Daily: Free Daily Music Games">
-<meta property="og:description" content="Five music games, new every day. Trivia, a DJ request game, a music word game and more.">
+<meta property="og:description" content="Five music games, new every day. Trivia, a DJ request game, spot-the-fake and more.">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://deepcutdaily.com/">
 <meta property="og:image" content="https://deepcutdaily.com/og/hub.jpg">
@@ -18,7 +18,7 @@
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:image" content="https://deepcutdaily.com/og/hub.jpg">
 <meta name="theme-color" content="#c8c6c0">
-<script type="application/ld+json">{"@context":"https://schema.org","@type":"WebSite","name":"Deep Cut Daily","alternateName":"Deep Cut","url":"https://deepcutdaily.com/","description":"Free daily music games: rare-answer trivia, a DJ request game, a music word game, a Connections-style puzzle and a release-order game."}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"WebSite","name":"Deep Cut Daily","alternateName":"Deep Cut","url":"https://deepcutdaily.com/","description":"Free daily music games: rare-answer trivia, a DJ request game, a spot-the-fake game, a Connections-style puzzle and a music timeline game."}</script>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ccircle cx='32' cy='32' r='30' fill='%23131313'/%3E%3Ccircle cx='32' cy='32' r='11' fill='%23ff4d14'/%3E%3Ccircle cx='32' cy='32' r='2.5' fill='%23c8c6c0'/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -45,6 +45,8 @@
 .icon-four { display: grid; grid-template-columns: repeat(2, 20px); gap: 4px; }
 .icon-four i { width: 20px; height: 20px; border-radius: 4px; }
 .icon-rewind { color: var(--label); font: 900 30px/1 var(--display); letter-spacing: -0.1em; }
+.icon-mic { position: relative; width: 20px; height: 34px; margin-top: -8px; border-radius: 10px; background: var(--label); }
+.icon-mic::after { content: ""; position: absolute; left: -9px; right: -9px; top: 16px; height: 18px; border: 4px solid var(--label); border-top: 0; border-radius: 0 0 20px 20px; }
 .icon-eq { display: flex; align-items: flex-end; gap: 4px; height: 38px; }
 .icon-eq i { width: 8px; border-radius: 2px; background: var(--label); }
 </style>
@@ -72,9 +74,9 @@
         <span class="icon"><span class="icon-rewind">◀◀</span></span>
         <div><h2>Rewind</h2><p>Build a timeline of five songs, one at a time. Before, between or after?</p><span class="tag orig">Deep Cut original</span> <span class="tag" data-tag>Play today's timeline</span></div>
       </a></li>
-      <li><a class="game" href="/riffle/" data-game="riffle">
-        <span class="icon"><span class="icon-tiles"><i class="g"></i><i></i><i class="y"></i><i></i><i class="g"></i></span></span>
-        <div><h2>Riffle</h2><p>Guess the day's music word, 4 to 8 letters. One guess per letter.</p><span class="tag" data-tag>Play today's word</span></div>
+      <li><a class="game" href="/lip-sync/" data-game="lipsync">
+        <span class="icon"><span class="icon-mic" aria-hidden="true"></span></span>
+        <div><h2>Lip Sync</h2><p>Four names from a theme. Three are real, one is faking it. Spot the fake.</p><span class="tag orig">Deep Cut original</span> <span class="tag" data-tag>Play today's lineup</span></div>
       </a></li>
       <li><a class="game" href="/four-on-the-floor/" data-game="four">
         <span class="icon"><span class="icon-four"><i style="background:var(--g1)"></i><i style="background:var(--g2)"></i><i style="background:var(--g3)"></i><i style="background:var(--g4)"></i></span></span>
@@ -95,7 +97,7 @@
   // Which saved progress means "finished today" for each game.
   const finished = {
     'deep-cut': () => { const s = DC.local.get(`deepcut:v1:${today}`); return s && s.phase === 'done'; },
-    riffle: () => { const s = DC.local.get(`deepcut:v1:riffle:${today}`); return s && s.done; },
+    lipsync: () => { const s = DC.local.get(`deepcut:v1:lipsync:${today}`); return s && s.done; },
     four: () => { const s = DC.local.get(`deepcut:v1:four:${today}`); return s && s.done; },
     rewind: () => { const s = DC.local.get(`deepcut:v1:rewind:${today}`); return s && s.done; },
     crowd: () => { const s = DC.local.get(`deepcut:v1:crowd:${today}`); return s && s.phase === 'done'; },

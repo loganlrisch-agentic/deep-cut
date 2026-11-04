@@ -66,6 +66,21 @@
       ],
       "destination": "/deep-cut/?practice",
       "permanent": false
+    },
+    {
+      "source": "/riffle",
+      "destination": "/",
+      "permanent": false
+    },
+    {
+      "source": "/riffle/",
+      "destination": "/",
+      "permanent": false
+    },
+    {
+      "source": "/riffle/:path*",
+      "destination": "/",
+      "permanent": false
     }
   ]
 }

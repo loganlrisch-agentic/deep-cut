@@ -1,0 +1,279 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lip Sync: Spot the Fake Band, Song or Album | Deep Cut Daily</title>
+<meta name="description" content="Lip Sync is a free daily music game. Each round shows four names from a theme. Three are real and one is faking it. Can you spot the fakes?">
+<link rel="canonical" href="https://deepcutdaily.com/lip-sync/">
+<meta property="og:site_name" content="Deep Cut Daily">
+<meta property="og:title" content="Lip Sync: Spot the Fake">
+<meta property="og:description" content="Four names. Three are real. One is faking it. Five rounds a day.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://deepcutdaily.com/lip-sync/">
+<meta property="og:image" content="https://deepcutdaily.com/og/lip-sync.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Lip Sync: four names, three are real, one is faking it">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://deepcutdaily.com/og/lip-sync.jpg">
+<meta name="theme-color" content="#c8c6c0">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect x='4' y='4' width='56' height='56' rx='12' fill='%23131313'/%3E%3Crect x='26' y='12' width='12' height='26' rx='6' fill='%23ff4d14'/%3E%3Cpath d='M19 32a13 13 0 0 0 26 0' stroke='%23ff4d14' stroke-width='4' fill='none'/%3E%3Crect x='30' y='45' width='4' height='8' fill='%23ff4d14'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anybody:wdth,wght@50..150,400..900&family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&display=swap">
+<link rel="stylesheet" href="/shared.css">
+<style>
+.stack { display: grid; grid-template-columns: minmax(0, 1fr); gap: 14px; }
+.stack > * { min-width: 0; }
+.game-head { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 6px 14px; }
+.game-head h2 { margin: 0; font-family: var(--display); font-weight: 900; font-variation-settings: "wdth" 130; font-size: clamp(30px, 7vw, 40px); line-height: 1; }
+.sub { margin: 0; color: var(--ink-soft); }
+
+.progress { display: flex; align-items: center; gap: 8px; color: var(--ink-soft); font-size: 14px; }
+.progress i { width: 12px; height: 12px; border-radius: 50%; box-shadow: inset 0 0 0 2px var(--ink-soft); }
+.progress i.now { box-shadow: inset 0 0 0 3px var(--ink); }
+.progress i.ok { background: var(--good); box-shadow: none; }
+.progress i.no { background: #c8102e; box-shadow: none; }
+.level { margin-left: auto; padding: 4px 10px; border-radius: 99px; background: var(--ink); color: var(--plinth); font-size: 13px; font-weight: 700; }
+
+.theme-card { display: grid; gap: 4px; padding: 16px 18px; border-radius: 16px; background: var(--mat); color: #efeee9; }
+.theme-label { font-size: 13px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: #ff7a4a; }
+.theme-name { margin: 0; font-family: var(--display); font-weight: 900; font-variation-settings: "wdth" 95; font-size: clamp(24px, 6vw, 32px); line-height: 1.1; }
+.theme-ask { margin: 0; color: #c9c8c3; }
+
+.picks { display: grid; grid-template-columns: minmax(0, 1fr); gap: 10px; }
+@media (min-width: 560px) { .picks { grid-template-columns: 1fr 1fr; } }
+.pick { position: relative; display: grid; align-content: center; gap: 2px; min-height: 84px; padding: 14px 16px; border: 0; border-radius: 14px; background: var(--card); color: var(--ink); text-align: left; cursor: pointer; box-shadow: 0 1px 0 rgba(0, 0, 0, 0.12); transition: transform 0.1s ease, box-shadow 0.15s ease; }
+.pick:hover:not([disabled]) { transform: translateY(-1px); box-shadow: 0 6px 16px rgba(0, 0, 0, 0.12); }
+.pick[disabled] { cursor: default; }
+.pick-name { font-family: var(--display); font-weight: 900; font-variation-settings: "wdth" 95; font-size: 21px; line-height: 1.15; overflow-wrap: anywhere; }
+.pick-artist { font-size: 14px; color: var(--ink-soft); }
+.pick .stamp { position: absolute; top: 10px; right: 10px; padding: 3px 8px; border-radius: 6px; font: 900 12px/1 var(--display); letter-spacing: 0.08em; }
+.pick.is-fake { box-shadow: inset 0 0 0 3px #c8102e; }
+.pick.is-fake .stamp { background: #c8102e; color: #fff; }
+.pick.is-real .stamp { background: var(--good); color: #fff; }
+.pick.is-real:not(.chosen) { opacity: 0.6; }
+.pick.chosen.is-fake { animation: pop 0.3s ease both; }
+.pick.chosen.is-real { box-shadow: inset 0 0 0 3px var(--ink); animation: shake 0.4s; }
+@keyframes pop { 0% { transform: scale(0.96); } 100% { transform: scale(1); } }
+@keyframes shake { 20%, 60% { transform: translateX(-5px); } 40%, 80% { transform: translateX(5px); } }
+
+.verdict { display: grid; gap: 4px; padding: 14px 16px; border-radius: 14px; border: 2px solid var(--ink); }
+.verdict h3 { margin: 0; font-family: var(--display); font-weight: 900; font-variation-settings: "wdth" 100; font-size: 22px; }
+.verdict p { margin: 0; }
+.verdict .note { color: var(--ink-soft); font-style: italic; }
+
+.recap { display: grid; gap: 0; margin: 0; padding: 0; list-style: none; border-top: 1.5px solid var(--line); }
+.recap li { display: grid; grid-template-columns: 28px minmax(0, 1fr); gap: 2px 10px; padding: 12px 0; border-bottom: 1.5px solid var(--line); }
+.recap .mark { font-size: 20px; line-height: 1.2; }
+.recap .rt { margin: 0; font-size: 14px; color: var(--ink-soft); }
+.recap .rf { margin: 2px 0 0; font-weight: 700; }
+.recap .ry { grid-column: 2; margin: 0; font-size: 14px; color: var(--ink-soft); }
+.total { margin: 0; font-family: var(--display); font-weight: 900; font-variation-settings: "wdth" 62; font-size: clamp(64px, 14vw, 96px); line-height: 0.9; }
+.total small { font-family: var(--body); font-variation-settings: normal; font-weight: 400; font-size: 17px; color: var(--ink-soft); }
+.rating { margin: 0; font-family: var(--display); font-weight: 800; font-variation-settings: "wdth" 118; font-size: 24px; }
+.copied { font-size: 15px; color: var(--ink-soft); }
+</style>
+</head>
+<body>
+<div class="shell">
+  <header class="top">
+    <h1 class="brand"><a href="/">Deep Cut Daily</a></h1>
+    <a class="all-games" href="/"><span class="all-games-icon" aria-hidden="true"><i></i><i></i><i></i><i></i></span>All games</a>
+  </header>
+  <div id="practice" hidden></div>
+  <main id="view" tabindex="-1"><p class="muted">Loading today's lineup…</p></main>
+  <footer class="foot">
+    <a href="/">All games</a>
+    <span id="email-link"></span>
+  </footer>
+</div>
+<p class="sr-only" id="live" aria-live="polite"></p>
+<script src="/shared.js"></script>
+<script>
+(function () {
+  'use strict';
+  const $ = (s, el = document) => el.querySelector(s);
+  const esc = DC.esc;
+  const view = $('#view');
+  const live = $('#live');
+  const ns = DC.isPractice ? 'practice:' : '';
+  const key = (date) => `deepcut:v1:${ns}lipsync:${date}`;
+  const LEVELS = ['Warm-up', 'Easy', 'Tricky', 'Hard', 'Expert'];
+  const ASK = { artist: 'Which one is faking it?', song: 'Which song was never released?', album: 'Which album doesn\'t exist?' };
+  const NOUN = { artist: 'artist', song: 'song', album: 'album' };
+
+  let data = null; // { date, number, puzzle: { rounds: [{ theme, kind, real: [{ name, artist }], fake, note }] }, nextResetAt }
+  let S = null; // { date, order: [[0..3]], picks: [index into round items], index, done, sent }
+  let tries = 0;
+  let stopCountdown = () => {};
+
+  const save = () => DC.local.set(key(S.date), S);
+  const say = (msg) => { live.textContent = ''; setTimeout(() => { live.textContent = msg; }, 40); };
+  const rounds = () => data.puzzle.rounds;
+  // In each round, items 0 to 2 are real and item 3 is the fake; S.order shuffles how they're shown.
+  const items = (r) => [...r.real, r.fake];
+  const caught = (i) => S.picks[i] === 3;
+  const score = () => S.picks.filter((p, i) => p === 3 && i < rounds().length).length;
+
+  function seededShuffle(n, seedText) {
+    let h = 2166136261;
+    for (const c of seedText) h = Math.imul(h ^ c.charCodeAt(0), 16777619) >>> 0;
+    const a = Array.from({ length: n }, (_, i) => i);
+    for (let i = n - 1; i > 0; i--) {
+      h = Math.imul(h ^ (h >>> 15), 2246822507) >>> 0;
+      h = Math.imul(h ^ (h >>> 13), 3266489909) >>> 0;
+      const j = ((h ^ (h >>> 16)) >>> 0) % (i + 1);
+      [a[i], a[j]] = [a[j], a[i]];
+    }
+    return a;
+  }
+
+  function fresh() {
+    return { date: data.date, order: rounds().map((_, i) => seededShuffle(4, `lipsync:${data.date}:${i}`)), picks: [], index: 0, done: false, sent: false };
+  }
+
+  function progressHTML() {
+    const dots = rounds().map((_, i) => `<i class="${i < S.picks.length ? (caught(i) ? 'ok' : 'no') : i === S.index ? 'now' : ''}"></i>`).join('');
+    return `<div class="progress" aria-label="${score()} fakes caught so far">${dots}<span>Round ${Math.min(S.index + 1, rounds().length)} of ${rounds().length}</span>${S.done ? '' : `<span class="level">${LEVELS[S.index] || 'Expert'}</span>`}</div>`;
+  }
+
+  function render() {
+    stopCountdown();
+    if (S.done) return renderEnd();
+    const i = S.index;
+    const r = rounds()[i];
+    const its = items(r);
+    const picked = S.picks[i];
+    const answered = picked !== undefined;
+    const cards = S.order[i].map((k) => {
+      const it = its[k];
+      const fake = k === 3;
+      const cls = answered ? `${fake ? ' is-fake' : ' is-real'}${k === picked ? ' chosen' : ''}` : '';
+      return `<button class="pick${cls}" type="button" data-k="${k}" ${answered ? 'disabled' : ''} aria-label="${esc(it.name)}${it.artist ? ` by ${esc(it.artist)}` : ''}${answered ? (fake ? ', fake' : ', real') : ''}">
+        ${answered ? `<span class="stamp">${fake ? 'FAKE' : 'REAL'}</span>` : ''}
+        <span class="pick-name">${esc(it.name)}</span>${it.artist && r.kind !== 'artist' ? `<span class="pick-artist">${esc(it.artist)}</span>` : ''}
+      </button>`;
+    }).join('');
+    const last = i === rounds().length - 1;
+    view.innerHTML = `
+      <div class="stack">
+        <div class="game-head"><h2>Lip Sync</h2><span class="muted">No. ${data.number}</span></div>
+        ${i === 0 && !answered ? '<p class="sub">Each round has four names from a theme. Three are real. One was made up to sound real. Tap the one that\'s faking it.</p>' : ''}
+        ${progressHTML()}
+        <div class="theme-card"><span class="theme-label">The lineup</span><p class="theme-name">${esc(r.theme)}</p><p class="theme-ask">${esc(ASK[r.kind] || ASK.artist)}</p></div>
+        <div class="picks">${cards}</div>
+        ${answered ? `<div class="verdict" role="status">
+            <h3>${caught(i) ? 'Caught it!' : 'Fooled you.'}</h3>
+            <p>${caught(i) ? `${esc(r.fake.name)} is made up.` : `${esc(its[picked].name)} is real. The fake was ${esc(r.fake.name)}.`}</p>
+            ${r.note ? `<p class="note">${esc(r.note)}</p>` : ''}
+          </div>
+          <div class="row"><button class="btn" type="button" id="next">${last ? 'See your results' : 'Next round'}</button></div>` : ''}
+      </div>`;
+    view.querySelectorAll('.pick:not([disabled])').forEach((b) => b.addEventListener('click', () => pick(Number(b.dataset.k))));
+    const nx = $('#next');
+    if (nx) { nx.addEventListener('click', next); nx.focus({ preventScroll: true }); }
+  }
+
+  function pick(k) {
+    const i = S.index;
+    if (S.picks[i] !== undefined) return;
+    S.picks[i] = k;
+    save();
+    render();
+    const r = rounds()[i];
+    say(k === 3 ? `Caught it. ${r.fake.name} is the fake.` : `Fooled you. That one is real. The fake was ${r.fake.name}.`);
+  }
+
+  function next() {
+    if (S.index < rounds().length - 1) { S.index += 1; save(); render(); window.scrollTo({ top: 0 }); return; }
+    S.done = true;
+    save();
+    render();
+    window.scrollTo({ top: 0 });
+  }
+
+  function ratingFor(n) {
+    return ['Totally fooled', 'Easy mark', 'Getting suspicious', 'Sharp ears', 'Fake detector', 'Perfect pitch'][n];
+  }
+
+  function renderEnd() {
+    const n = score();
+    const recap = rounds().map((r, i) => {
+      const its = items(r);
+      const p = S.picks[i];
+      return `<li><span class="mark">${caught(i) ? '✅' : '❌'}</span>
+        <div><p class="rt">${esc(r.theme)}</p><p class="rf">Fake: ${r.kind === 'artist' ? esc(r.fake.name) : `“${esc(r.fake.name)}” by ${esc(r.fake.artist)}`}</p></div>
+        ${caught(i) ? '' : `<p class="ry">You picked ${esc(its[p] ? its[p].name : '—')}, which is real.</p>`}</li>`;
+    }).join('');
+    view.innerHTML = `
+      <div class="stack">
+        <div class="game-head"><h2>Lip Sync</h2><span class="muted">No. ${data.number}</span></div>
+        ${progressHTML()}
+        <p class="total">${n} <small>of ${rounds().length} fakes caught</small></p>
+        <p class="rating">${esc(ratingFor(n))}</p>
+        <ol class="recap">${recap}</ol>
+        <div class="row"><button class="btn" type="button" id="copy">Copy results</button><button class="btn btn-quiet" type="button" id="again">${DC.isPractice ? 'Play again' : 'Play again for practice'}</button><span class="copied" id="copied" role="status"></span></div>
+        <div class="spread" id="spread"><h3>How everyone did today</h3><p class="spread-note">Loading…</p></div>
+        <div id="more-games"></div>
+        <p class="countdown muted">Next lineup in <b id="countdown">--:--:--</b></p>
+      </div>`;
+    $('#copy').addEventListener('click', () => DC.share(shareText(), $('#copied'), $('#copy').parentElement));
+    $('#again').addEventListener('click', playAgain);
+    stopCountdown = DC.countdown($('#countdown'), data.nextResetAt, () => location.reload());
+    DC.moreGames($('#more-games'), 'lipsync');
+    loadSpread(n);
+  }
+
+  async function loadSpread(n) {
+    try {
+      const r = await DC.submitResult('lipsync', S.date, n);
+      S.sent = true; save();
+      DC.bars($('#spread'), {
+        buckets: [5, 4, 3, 2, 1, 0].map((k) => ({ key: k, label: `${k} of 5` })),
+        counts: r.scores.counts,
+        mine: DC.isPractice ? null : n,
+      });
+    } catch {
+      $('#spread').innerHTML = '<h3>How everyone did today</h3><p class="spread-note">Today\'s scores couldn\'t be loaded. Reload to try again.</p>';
+    }
+  }
+
+  function shareText() {
+    return [`Lip Sync No. ${data.number} · ${score()}/${rounds().length} fakes caught`, `🎤${rounds().map((_, i) => (caught(i) ? '🟩' : '🟥')).join('')}`, DC.isPractice ? '' : `${location.origin}/lip-sync/`].filter(Boolean).join('\n');
+  }
+
+  function playAgain() {
+    if (DC.isPractice) { DC.local.del(key(S.date)); S = fresh(); render(); window.scrollTo({ top: 0 }); return; }
+    DC.local.del(`deepcut:v1:practice:lipsync:${S.date}`);
+    location.href = '/lip-sync/?practice';
+  }
+
+  async function boot() {
+    try {
+      data = await DC.api('/api/puzzle?game=lipsync');
+    } catch (err) {
+      if (err.code === 'not_ready' && tries < 30) {
+        tries += 1;
+        view.innerHTML = '<p class="muted">Today\'s lineup is being made, and every name is being checked against a music database. This can take a minute, and the page will load it on its own.</p>';
+        setTimeout(boot, 8000);
+      } else {
+        view.innerHTML = `<p>Couldn't load today's lineup. ${esc(err.message || '')} Try again in a moment.</p>`;
+      }
+      return;
+    }
+    const saved = DC.local.get(key(data.date));
+    const valid = saved && saved.date === data.date && Array.isArray(saved.order) && saved.order.length === rounds().length;
+    S = valid ? saved : fresh();
+    render();
+    if (!S.done && !S.picks.length) DC.gate(() => {}, 'lipsync');
+  }
+
+  DC.practiceBar($('#practice'), () => { if (data) { DC.local.del(key(data.date)); S = fresh(); render(); } });
+  DC.footerSignup($('#email-link'), 'lipsync');
+  boot();
+})();
+</script>
+</body>
+</html>

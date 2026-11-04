@@ -92,21 +92,6 @@ function examples(prompt) {
   });
 }
 
-const RIFFLE_WORDS = {
-  4: ['DRUM', 'HORN', 'SOUL', 'FUNK', 'BEAT'],
-  5: ['BANJO', 'TEMPO', 'DISCO', 'CHORD', 'BLUES'],
-  6: ['GUITAR', 'REGGAE', 'CHORUS', 'MELODY', 'RECORD'],
-  7: ['MADONNA', 'TRUMPET', 'CLASSIC', 'HARMONY', 'ENCORES'],
-  8: ['KEYBOARD', 'BASSLINE', 'MANDOLIN', 'HEADLINE', 'CLARINET'],
-};
-function riffle(prompt) {
-  const used = ((prompt.match(/^Recent words \(do not use these\): (.*)$/m) || [])[1] || '').split(', ');
-  const date = (prompt.match(/Date: (\S+)/) || [])[1] || '';
-  const len = Number((prompt.match(/^Letters: (\d)$/m) || [])[1] || 5);
-  const pool = (RIFFLE_WORDS[len] || RIFFLE_WORDS[5]).filter((w) => !used.includes(w));
-  const word = pool[hash(date) % pool.length] || 'DRUMS';
-  return JSON.stringify({ word, hint: 'Mock hint: a music word', fact: `Mock fact about ${word}.` });
-}
 
 function crowd(prompt) {
   const date = (prompt.match(/Date: (\S+)/) || [])[1] || '';
@@ -157,9 +142,44 @@ function rewind(prompt) {
   ] });
 }
 
-// A tiny MusicBrainz stand-in: knows Billie Jean (really 1983) and nothing else.
+// Seven Lip Sync rounds. Round 2 lists a "real" band the mock database doesn't know, and round 3's
+// fake turns out to be real, so the site should skip both and keep rounds 1, 4, 5, 6 and 7.
+function lipsync(prompt) {
+  const date = (prompt.match(/Date: (\S+)/) || [])[1] || '';
+  const t = date.slice(5);
+  return JSON.stringify({ rounds: [
+    { theme: `1990s Britpop bands ${t}`, kind: 'artist', real: ['Blur', 'Pulp', 'Suede'], fake: 'The Pennyfields', note: 'Britpop loved a quaint English word.' },
+    { theme: `Grunge bands ${t}`, kind: 'artist', real: ['Nirvana', 'Soundgarden', 'Totally Made Up Band'], fake: 'Velvet Drain', note: 'x' },
+    { theme: `Krautrock bands ${t}`, kind: 'artist', real: ['Can', 'Neu!', 'Faust'], fake: 'Kraftwerk', note: 'x' },
+    { theme: `Songs by Prince ${t}`, kind: 'song', real: [{ name: 'Purple Rain', artist: 'Prince' }, { name: 'Kiss', artist: 'Prince' }, { name: 'Raspberry Beret', artist: 'Prince' }], fake: { name: 'Velvet Telephone', artist: 'Prince' }, note: 'A color plus an object is very Prince.' },
+    { theme: `Radiohead albums ${t}`, kind: 'album', real: [{ name: 'OK Computer', artist: 'Radiohead' }, { name: 'Kid A', artist: 'Radiohead' }, { name: 'Amnesiac', artist: 'Radiohead' }], fake: { name: 'Glass Weather', artist: 'Radiohead' }, note: 'Two cool nouns, very Radiohead.' },
+    { theme: `Motown artists ${t}`, kind: 'artist', real: ['The Supremes', 'The Temptations', 'Marvin Gaye'], fake: 'The Velvelettes Five', note: 'Motown groups loved a plural.' },
+    { theme: `Shoegaze bands ${t}`, kind: 'artist', real: ['Slowdive', 'Ride', 'Lush'], fake: 'Halo Drift', note: 'Dreamy two-word names fit right in.' },
+  ] });
+}
+
+const MB_ARTISTS = new Set(['blur', 'pulp', 'suede', 'nirvana', 'soundgarden', 'can', 'neu', 'faust', 'kraftwerk', 'supremes', 'temptations', 'marvin gaye', 'slowdive', 'ride', 'lush', 'prince', 'radiohead']);
+const MB_SONGS = new Set(['purple rain|prince', 'kiss|prince', 'raspberry beret|prince', 'billie jean|michael jackson']);
+const MB_ALBUMS = new Set(['ok computer|radiohead', 'kid a|radiohead', 'amnesiac|radiohead']);
+const quoted = (q, field) => ((q.match(new RegExp(`${field}:"([^"]*)"`)) || [])[1] || '');
+
+// A tiny MusicBrainz stand-in. Billie Jean is listed as 1983 to test Rewind's year correction.
 function musicbrainz(url) {
   const q = decodeURIComponent(url.searchParams.get('query') || '');
+  if (url.pathname.includes('/artist')) {
+    const name = quoted(q, 'artist');
+    return { artists: MB_ARTISTS.has(norm(name)) ? [{ name, aliases: [] }] : [] };
+  }
+  if (url.pathname.includes('/release-group')) {
+    const title = quoted(q, 'releasegroup');
+    const artist = quoted(q, 'artist');
+    return { 'release-groups': MB_ALBUMS.has(`${norm(title)}|${norm(artist)}`) ? [{ title, 'artist-credit': [{ name: artist }] }] : [] };
+  }
+  if (!/recording:"Billie Jean"/.test(q)) {
+    const title = quoted(q, 'recording');
+    const artist = quoted(q, 'artist');
+    return { recordings: MB_SONGS.has(`${norm(title)}|${norm(artist)}`) ? [{ title, 'first-release-date': '1984-06-25', 'artist-credit': [{ name: artist }] }] : [] };
+  }
   if (/recording:"Billie Jean"/.test(q)) {
     return { recordings: [
       { title: 'Billie Jean', 'first-release-date': '1983-01-02', 'artist-credit': [{ name: 'Michael Jackson' }] },
@@ -178,9 +198,9 @@ function reply(prompt) {
   else if (/^TASK: CROWD$/m.test(text)) response = crowd(text);
   else if (/^TASK: FOUR$/m.test(text)) response = four(text);
   else if (/^TASK: REWIND$/m.test(text)) response = rewind(text);
+  else if (/^TASK: LIPSYNC$/m.test(text)) response = lipsync(text);
   else if (/^TASK: REVIEW$/m.test(text)) response = /REJECT/.test(text) ? '{"ok":false,"problems":["mock problem"]}' : '{"ok":true}';
   else if (/^TASK: EXAMPLES$/m.test(text)) response = examples(text);
-  else if (/^TASK: RIFFLE$/m.test(text)) response = riffle(text);
   return { status: 'completed', totalTokens: 300 + text.length, response, error: null };
 }
 
@@ -196,7 +216,7 @@ export function startMockRaia(port = 4010) {
       res.end(JSON.stringify(obj));
     };
     try {
-      if (req.url.startsWith('/ws/2/recording')) return send(200, musicbrainz(new URL(req.url, 'http://mock')));
+      if (req.url.startsWith('/ws/2/')) return send(200, musicbrainz(new URL(req.url, 'http://mock')));
       if (!req.headers['agent-secret-key']) {
         return send(403, { status: 403, name: 'FORBIDDEN_ERROR', message: 'INVALID_CREDENTIALS', details: [] });
       }

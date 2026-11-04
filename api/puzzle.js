@@ -1,4 +1,4 @@
-// GET  /api/puzzle?game=riffle   today's puzzle for one game (made on the first visit if the nightly job missed it)
+// GET  /api/puzzle?game=lipsync  today's puzzle for one game (made on the first visit if the nightly job missed it)
 // POST /api/puzzle  { game, date, score, playerId, practice? }   records a finished game once, returns today's spread
 import { getConfig } from '../lib/config.js';
 import { AppError } from '../lib/errors.js';

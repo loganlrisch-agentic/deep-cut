@@ -56,7 +56,9 @@ async function serveStatic(res, url) {
   // Same redirects as vercel.json (only the query-based kind this site uses).
   for (const r of vercelConfig.redirects || []) {
     const q = (r.has || []).every((h) => h.type === 'query' && url.searchParams.has(h.key));
-    if (url.pathname === r.source && q) {
+    const src = r.source.replace(/\/:path\*$/, '');
+    const pathOk = url.pathname === r.source || (r.source.endsWith('/:path*') && url.pathname.startsWith(`${src}/`));
+    if (pathOk && q) {
       res.writeHead(307, withGlobalHeaders({ Location: r.destination }));
       return res.end();
     }

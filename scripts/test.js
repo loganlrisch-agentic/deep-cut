@@ -5,7 +5,6 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { startMockRaia } from './mock-raia.js';
 import { findYearPrompts, parseExamples, parseVerdict } from '../lib/game-rules.js';
-import { lengthFor } from '../lib/puzzles/riffle.js';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const CRON = 'test-cron-secret-0123456789';
@@ -106,7 +105,7 @@ async function main() {
     console.log('Two agents');
     const genKeys = mock.prompts.map((p, i) => (/^TASK: GENERATE$/m.test(p) ? mock.keys[i] : null)).filter(Boolean);
     check('the writer agent makes the games', genKeys.length > 0 && genKeys.every((k) => k === 'writer-key'), JSON.stringify(genKeys));
-    const puzzleCalls = mock.prompts.map((p, i) => (/^TASK: (RIFFLE|CROWD|FOUR|REVIEW|REWIND)$/m.test(p) ? i : -1)).filter((i) => i >= 0);
+    const puzzleCalls = mock.prompts.map((p, i) => (/^TASK: (LIPSYNC|CROWD|FOUR|REVIEW|REWIND)$/m.test(p) ? i : -1)).filter((i) => i >= 0);
     check('Four on the Floor gets a fact-check pass', mock.prompts.some((p) => /^TASK: REVIEW$/m.test(p) && p.includes('Rules for TASK: REVIEW')));
     check('the writer agent makes the puzzle games', puzzleCalls.length >= 1 && puzzleCalls.every((i) => mock.keys[i] === 'writer-key'));
     const exIdx = mock.prompts.map((p, i) => (/^TASK: EXAMPLES$/m.test(p) ? i : -1)).filter((i) => i >= 0);
@@ -227,22 +226,26 @@ async function main() {
       check(`examples read from ${name}`, rows && rows.length === 5 && rows.every((r) => r.length === 3) && rows[2][0].answer === 'Grail 2', JSON.stringify(rows));
     }
 
-    console.log('Riffle');
-    r = await call(base, 'GET', '/api/puzzle?game=riffle');
-    const want = lengthFor(today);
-    check('the nightly job made today\'s Riffle', r.status === 200 && r.data.puzzle && r.data.puzzle.word.length === want, JSON.stringify(r.data).slice(0, 160));
-    check('Riffle gives one guess per letter', r.data.puzzle.guesses === want && r.data.puzzle.length === want);
-    r = await call(base, 'POST', '/api/puzzle', { body: { game: 'riffle', date: today, score: 3, playerId: 'riffleplayer1' } });
-    check('a Riffle score is recorded', r.status === 200 && r.data.scores.counts['3'] === 1 && r.data.scores.total === 1, JSON.stringify(r.data));
-    r = await call(base, 'POST', '/api/puzzle', { body: { game: 'riffle', date: today, score: 3, playerId: 'riffleplayer1' } });
-    check('a Riffle player is counted once', r.data.scores.total === 1);
-    r = await call(base, 'POST', '/api/puzzle', { body: { game: 'riffle', date: today, score: 2, playerId: 'practiceplay', practice: true } });
-    check('Riffle practice is not counted', r.data.scores.total === 1);
-    r = await call(base, 'POST', '/api/puzzle', { body: { game: 'riffle', date: today, score: 12, playerId: 'cheaterplay1' } });
-    check('an impossible Riffle score is refused', r.status === 400);
+    console.log('Lip Sync');
+    r = await call(base, 'GET', '/api/puzzle?game=lipsync');
+    const rounds = r.data.puzzle && r.data.puzzle.rounds;
+    check('the nightly job made today\'s Lip Sync', r.status === 200 && rounds.length === 5, JSON.stringify(r.data).slice(0, 160));
+    check('a round with an unknown "real" name is dropped', !rounds.some((x) => x.theme.startsWith('Grunge')));
+    check('a round whose fake is really real is dropped', !rounds.some((x) => x.theme.startsWith('Krautrock')));
+    check('the passing rounds stay in order', rounds.map((x) => x.theme.split(' ')[0]).join() === '1990s,Songs,Radiohead,Motown,Shoegaze', rounds.map((x) => x.theme).join(' | '));
+    check('song and album rounds are checked too', rounds.filter((x) => x.kind !== 'artist').length === 2 && rounds.every((x) => x.checked));
+    r = await call(base, 'POST', '/api/puzzle', { body: { game: 'lipsync', date: today, score: 4, playerId: 'lipsyncplay1' } });
+    check('a Lip Sync score is recorded', r.status === 200 && r.data.scores.counts['4'] === 1);
+    r = await call(base, 'POST', '/api/puzzle', { body: { game: 'lipsync', date: today, score: 6, playerId: 'lipsyncplay2' } });
+    check('more than 5 fakes caught is refused', r.status === 400);
     r = await call(base, 'GET', '/api/puzzle?game=chess');
     check('an unknown game is refused', r.status === 404 && r.data.error === 'unknown_game');
-    check('Riffle lengths run 4 to 8', [...Array(14)].map((_, i) => lengthFor(`2026-11-${String(i + 1).padStart(2, '0')}`)).every((n) => n >= 4 && n <= 8));
+    r = await call(base, 'GET', '/api/puzzle?game=riffle');
+    check('Riffle is retired', r.status === 404);
+    {
+      const res = await fetch(`${base}/riffle/`, { redirect: 'manual' });
+      check('old Riffle links go to the hub', res.status >= 300 && res.status < 400 && res.headers.get('location') === '/');
+    }
 
     console.log('Four on the Floor');
     r = await call(base, 'GET', '/api/puzzle?game=four');
@@ -301,7 +304,7 @@ async function main() {
     check('security headers are set', String(r.headers.get('content-security-policy')).includes("default-src 'self'"));
     r = await call(base, 'GET', '/about.html');
     check('about page is served', r.status === 200);
-    for (const [page, img] of [['/', 'hub'], ['/deep-cut/', 'deep-cut'], ['/crowd-control/', 'crowd-control'], ['/rewind/', 'rewind'], ['/riffle/', 'riffle'], ['/four-on-the-floor/', 'four-on-the-floor'], ['/about.html', 'hub']]) {
+    for (const [page, img] of [['/', 'hub'], ['/deep-cut/', 'deep-cut'], ['/crowd-control/', 'crowd-control'], ['/rewind/', 'rewind'], ['/lip-sync/', 'lip-sync'], ['/four-on-the-floor/', 'four-on-the-floor'], ['/about.html', 'hub']]) {
       const html = String((await call(base, 'GET', page)).data);
       const ok = html.includes(`<meta property="og:image" content="https://deepcutdaily.com/og/${img}.jpg">`) && html.includes('summary_large_image');
       const res = await fetch(`${base}/og/${img}.jpg`);
