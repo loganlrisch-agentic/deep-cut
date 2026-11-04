@@ -308,6 +308,7 @@ async function main() {
     console.log('Static site');
     r = await call(base, 'GET', '/');
     check('home page is the game hub', r.status === 200 && String(r.data).includes('<title>Deep Cut Daily: Free Daily Music Games</title>'));
+    check('Crowd Control is the featured game on the hub', /class="game feature" href="\/crowd-control\/"/.test(String(r.data)));
     r = await call(base, 'GET', '/deep-cut/');
     check('Deep Cut has its own page', r.status === 200 && String(r.data).includes('id="view"') && String(r.data).includes('/shared.js'));
     check('security headers are set', String(r.headers.get('content-security-policy')).includes("default-src 'self'"));

@@ -4,11 +4,11 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Deep Cut Daily: Free Daily Music Games</title>
-<meta name="description" content="Deep Cut Daily is a set of free daily music games: a rare-answer trivia game, a DJ request game, a music timeline game, a spot-the-fake game and a guess-the-year game. New games every midnight.">
+<meta name="description" content="Deep Cut Daily is a set of free daily music games, led by Crowd Control, where you play DJ and take requests from the crowd. Plus a rare-answer trivia game, a music timeline game, a spot-the-fake game and a guess-the-year game. New games every midnight.">
 <link rel="canonical" href="https://deepcutdaily.com/">
 <meta property="og:site_name" content="Deep Cut Daily">
 <meta property="og:title" content="Deep Cut Daily: Free Daily Music Games">
-<meta property="og:description" content="Five music games, new every day. Trivia, a DJ request game, spot-the-fake and more.">
+<meta property="og:description" content="Five music games, new every day. Play DJ in Crowd Control, plus trivia, spot-the-fake and more.">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://deepcutdaily.com/">
 <meta property="og:image" content="https://deepcutdaily.com/og/hub.jpg">
@@ -18,7 +18,7 @@
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:image" content="https://deepcutdaily.com/og/hub.jpg">
 <meta name="theme-color" content="#c8c6c0">
-<script type="application/ld+json">{"@context":"https://schema.org","@type":"WebSite","name":"Deep Cut Daily","alternateName":"Deep Cut","url":"https://deepcutdaily.com/","description":"Free daily music games: rare-answer trivia, a DJ request game, a music timeline game, a spot-the-fake game and a guess-the-year game."}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"WebSite","name":"Deep Cut Daily","alternateName":"Deep Cut","url":"https://deepcutdaily.com/","description":"Free daily music games: Crowd Control (a DJ request game), rare-answer trivia, a music timeline game, a spot-the-fake game and a guess-the-year game."}</script>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ccircle cx='32' cy='32' r='30' fill='%23131313'/%3E%3Ccircle cx='32' cy='32' r='11' fill='%23ff4d14'/%3E%3Ccircle cx='32' cy='32' r='2.5' fill='%23c8c6c0'/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -53,6 +53,14 @@
 .icon-mic { position: relative; width: 20px; height: 34px; margin-top: -8px; border-radius: 10px; background: var(--label); }
 .icon-mic::after { content: ""; position: absolute; left: -9px; right: -9px; top: 16px; height: 18px; border: 4px solid var(--label); border-top: 0; border-radius: 0 0 20px 20px; }
 .icon-eq { display: flex; align-items: flex-end; gap: 4px; height: 38px; }
+.game.feature { grid-template-columns: 84px minmax(0, 1fr); gap: 18px; padding: 22px; border: 2px solid var(--ink); }
+.game.feature .icon { width: 84px; height: 84px; }
+.game.feature .icon-eq { height: 52px; gap: 5px; }
+.game.feature .icon-eq i { width: 11px; }
+.game.feature h2 { font-size: clamp(28px, 6vw, 36px); }
+.game.feature p { font-size: 16px; }
+@media (max-width: 520px) { .game.feature { grid-template-columns: minmax(0, 1fr); gap: 12px; padding: 18px; } .game.feature .icon { width: 64px; height: 64px; } .game.feature .icon-eq { height: 40px; } .game.feature .icon-eq i { width: 9px; } }
+.game.feature .kicker { margin: 0 0 4px; font-size: 13px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: var(--ink); }
 .icon-eq i { width: 8px; border-radius: 2px; background: var(--label); }
 </style>
 </head>
@@ -67,9 +75,9 @@
       <p class="lede">Play one or play them all. Everyone gets the same puzzles each day, so you can compare scores with friends.</p>
     </section>
     <ul class="games games-main" id="games" style="margin-top:18px">
-      <li><a class="game" href="/deep-cut/" data-game="deep-cut">
-        <span class="icon"><span class="icon-disc"></span></span>
-        <div><h2>Deep Cut</h2><p>Five music prompts, 25 seconds each. The rarer your right answer, the more it scores.</p><span class="tag" data-tag>Play today's game</span></div>
+      <li><a class="game feature" href="/crowd-control/" data-game="crowd">
+        <span class="icon"><span class="icon-eq"><i style="height:40%"></i><i style="height:70%"></i><i style="height:100%"></i><i style="height:60%"></i></span></span>
+        <div><p class="kicker">The main event</p><h2>Crowd Control</h2><p>You're the DJ tonight. Five people come up to the booth with requests, and you get 25 seconds to name a song for each. Keep the dance floor full.</p><span class="tag fav">★ Fan favorite</span> <span class="tag" data-tag>Play tonight's gig</span></div>
       </a></li>
     </ul>
     <section class="originals" aria-labelledby="originals-title">
@@ -78,9 +86,9 @@
         <p>Music games you won't find anywhere else.</p>
       </div>
       <ul class="games">
-      <li><a class="game" href="/crowd-control/" data-game="crowd">
-        <span class="icon"><span class="icon-eq"><i style="height:40%"></i><i style="height:70%"></i><i style="height:100%"></i><i style="height:60%"></i></span></span>
-        <div><h2>Crowd Control</h2><p>You're the DJ tonight. Five requests, 25 seconds each to name the right song.</p><span class="tag fav">★ Fan favorite</span> <span class="tag" data-tag>Play tonight's gig</span></div>
+      <li><a class="game" href="/deep-cut/" data-game="deep-cut">
+        <span class="icon"><span class="icon-disc"></span></span>
+        <div><h2>Deep Cut</h2><p>Five music prompts, 25 seconds each. The rarer your right answer, the more it scores.</p><span class="tag" data-tag>Play today's game</span></div>
       </a></li>
       <li><a class="game" href="/rewind/" data-game="rewind">
         <span class="icon"><span class="icon-rewind">◀◀</span></span>
