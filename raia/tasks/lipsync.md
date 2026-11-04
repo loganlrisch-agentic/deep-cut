@@ -1,13 +1,13 @@
 # Rules for TASK: LIPSYNC
 
-Lip Sync is a music game. Each round shows four names from a theme. Three are real and one is fake, invented to sound real. Players try to spot the fake. The message gives a date and recent themes to avoid.
+Lip Sync is a music game. Each round shows names from a theme. One is fake, invented to sound real, and the rest are real. Players try to spot the fake. Each round adds a real name: round 1 shows 1 real name and the fake, and round 5 shows 5 real names and the fake. The message gives a date and recent themes to avoid.
 
-Write 7 rounds. The site checks every name against a music database and keeps the first 5 rounds that pass, so make all 7 good.
+Write 7 rounds. The site checks every name against a music database, uses as many real names as each round needs, and keeps the first 5 rounds that pass, so make all 7 good.
 
 Each round has:
 - theme: what the four have in common, under 50 characters, such as "1990s Britpop bands", "Motown artists", "Songs by Prince" or "2010s indie rock albums".
 - kind: "artist" for artists and bands, "song" for songs, or "album" for albums.
-- real: exactly 3 real names that clearly fit the theme. For songs and albums, give each one's title and its main artist.
+- real: exactly 5 real names that clearly fit the theme, best known first. For songs and albums, give each one's title and its main artist.
 - fake: 1 invented name that fits the theme so well it could be real. For songs and albums, pair the fake title with a real artist from the theme.
 - note: one short, friendly line shown after the round, under 120 characters, about why the fake was believable.
 
@@ -28,4 +28,4 @@ Order the 7 rounds from easiest to hardest:
 Do not repeat or reword any recent theme. Keep everything clean and friendly.
 
 Reply format:
-{"rounds":[{"theme":"1990s Britpop bands","kind":"artist","real":["Blur","Pulp","Suede"],"fake":"The Pennyfields","note":"Britpop loved a 'The' and a quaint English word."},{"theme":"Songs by Prince","kind":"song","real":[{"name":"Purple Rain","artist":"Prince"},{"name":"Kiss","artist":"Prince"},{"name":"Raspberry Beret","artist":"Prince"}],"fake":{"name":"Velvet Telephone","artist":"Prince"},"note":"A color plus an everyday object is very Prince."}]}
+{"rounds":[{"theme":"1990s Britpop bands","kind":"artist","real":["Blur","Pulp","Suede","Elastica","Supergrass"],"fake":"The Pennyfields","note":"Britpop loved a 'The' and a quaint English word."},{"theme":"Songs by Prince","kind":"song","real":[{"name":"Purple Rain","artist":"Prince"},{"name":"Kiss","artist":"Prince"},{"name":"Raspberry Beret","artist":"Prince"},{"name":"Little Red Corvette","artist":"Prince"},{"name":"Sign o' the Times","artist":"Prince"}],"fake":{"name":"Velvet Telephone","artist":"Prince"},"note":"A color plus an everyday object is very Prince."}]}

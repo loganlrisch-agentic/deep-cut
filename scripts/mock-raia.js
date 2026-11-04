@@ -132,32 +132,35 @@ function rewind(prompt) {
   ] });
 }
 
-// Seven Lip Sync rounds. Round 2 lists a "real" band the mock database doesn't know, and round 3's
-// fake turns out to be real, so the site should skip both and keep rounds 1, 4, 5, 6 and 7.
+// Seven Lip Sync rounds with five real names each. In round 2, one "real" band isn't in the mock database,
+// so the site skips that name and uses the next one. Round 3's fake turns out to be real, so that round
+// is dropped. The kept rounds show 1, 2, 3, 4 and 5 real names.
 function lipsync(prompt) {
   const date = (prompt.match(/Date: (\S+)/) || [])[1] || '';
   const t = date.slice(5);
+  const songs = (artist, list) => list.map((name) => ({ name, artist }));
   return JSON.stringify({ rounds: [
-    { theme: `1990s Britpop bands ${t}`, kind: 'artist', real: ['Blur', 'Pulp', 'Suede'], fake: 'The Pennyfields', note: 'Britpop loved a quaint English word.' },
-    { theme: `Grunge bands ${t}`, kind: 'artist', real: ['Nirvana', 'Soundgarden', 'Totally Made Up Band'], fake: 'Velvet Drain', note: 'x' },
-    { theme: `Krautrock bands ${t}`, kind: 'artist', real: ['Can', 'Neu!', 'Faust'], fake: 'Kraftwerk', note: 'x' },
-    { theme: `Songs by Prince ${t}`, kind: 'song', real: [{ name: 'Purple Rain', artist: 'Prince' }, { name: 'Kiss', artist: 'Prince' }, { name: 'Raspberry Beret', artist: 'Prince' }], fake: { name: 'Velvet Telephone', artist: 'Prince' }, note: 'A color plus an object is very Prince.' },
-    { theme: `Radiohead albums ${t}`, kind: 'album', real: [{ name: 'OK Computer', artist: 'Radiohead' }, { name: 'Kid A', artist: 'Radiohead' }, { name: 'Amnesiac', artist: 'Radiohead' }], fake: { name: 'Glass Weather', artist: 'Radiohead' }, note: 'Two cool nouns, very Radiohead.' },
-    { theme: `Motown artists ${t}`, kind: 'artist', real: ['The Supremes', 'The Temptations', 'Marvin Gaye'], fake: 'The Velvelettes Five', note: 'Motown groups loved a plural.' },
-    { theme: `Shoegaze bands ${t}`, kind: 'artist', real: ['Slowdive', 'Ride', 'Lush'], fake: 'Halo Drift', note: 'Dreamy two-word names fit right in.' },
+    { theme: `1990s Britpop bands ${t}`, kind: 'artist', real: ['Blur', 'Pulp', 'Suede', 'Elastica', 'Supergrass'], fake: 'The Pennyfields', note: 'Britpop loved a quaint English word.' },
+    { theme: `Grunge bands ${t}`, kind: 'artist', real: ['Nirvana', 'Totally Made Up Band', 'Soundgarden', 'Alice in Chains', 'Mudhoney'], fake: 'Velvet Drain', note: 'Grunge names were short and gloomy.' },
+    { theme: `Krautrock bands ${t}`, kind: 'artist', real: ['Can', 'Neu!', 'Faust', 'Cluster', 'Harmonia'], fake: 'Kraftwerk', note: 'x' },
+    { theme: `Songs by Prince ${t}`, kind: 'song', real: songs('Prince', ['Purple Rain', 'Kiss', 'Raspberry Beret', 'Little Red Corvette', "Sign o' the Times"]), fake: { name: 'Velvet Telephone', artist: 'Prince' }, note: 'A color plus an object is very Prince.' },
+    { theme: `Radiohead albums ${t}`, kind: 'album', real: songs('Radiohead', ['OK Computer', 'Kid A', 'Amnesiac', 'The Bends', 'In Rainbows']), fake: { name: 'Glass Weather', artist: 'Radiohead' }, note: 'Two cool nouns, very Radiohead.' },
+    { theme: `Motown artists ${t}`, kind: 'artist', real: ['The Supremes', 'The Temptations', 'Marvin Gaye', 'Stevie Wonder', 'The Four Tops'], fake: 'The Velvelettes Five', note: 'Motown groups loved a plural.' },
+    { theme: `Shoegaze bands ${t}`, kind: 'artist', real: ['Slowdive', 'Ride', 'Lush', 'Swervedriver', 'Chapterhouse'], fake: 'Halo Drift', note: 'Dreamy two-word names fit right in.' },
   ] });
 }
 
-const MB_ARTISTS = new Set(['blur', 'pulp', 'suede', 'nirvana', 'soundgarden', 'can', 'neu', 'faust', 'kraftwerk', 'supremes', 'temptations', 'marvin gaye', 'slowdive', 'ride', 'lush', 'prince', 'radiohead']);
+const MB_ARTISTS = new Set(['blur', 'pulp', 'suede', 'elastica', 'supergrass', 'nirvana', 'soundgarden', 'alice in chains', 'mudhoney', 'can', 'neu', 'faust', 'cluster', 'harmonia', 'kraftwerk', 'supremes', 'temptations', 'marvin gaye', 'stevie wonder', 'four tops', 'slowdive', 'ride', 'lush', 'swervedriver', 'chapterhouse', 'prince', 'radiohead']);
 // title|artist -> first release date
 const MB_SONGS = new Map([
   ['purple rain|prince', '1984-06-25'], ['kiss|prince', '1986-02-05'], ['raspberry beret|prince', '1985-05-15'],
+  ['little red corvette|prince', '1983-02-09'], ['sign o the times|prince', '1987-02-18'],
   ['wonderwall|oasis', '1995-10-30'], ['dreams|fleetwood mac', '1977-02-04'], ['pink moon|nick drake', '1972-02-25'],
   ['little dark age|mgmt', '2017-10-17'], ['ceremony|new order', '1981-03-01'],
   ['hey ya|outkast', '2003-08-25'], ['dancing queen|abba', '1976-08-16'], ['creep|radiohead', '1992-09-21'],
   ['roxanne|police', '1978-04-07'], ['motion sickness|phoebe bridgers', '2017-01-11'],
 ]);
-const MB_ALBUMS = new Set(['ok computer|radiohead', 'kid a|radiohead', 'amnesiac|radiohead']);
+const MB_ALBUMS = new Set(['ok computer|radiohead', 'kid a|radiohead', 'amnesiac|radiohead', 'bends|radiohead', 'in rainbows|radiohead']);
 const quoted = (q, field) => ((q.match(new RegExp(`${field}:"([^"]*)"`)) || [])[1] || '');
 
 // A tiny MusicBrainz stand-in. Billie Jean is listed as 1983 to test Rewind's year correction.

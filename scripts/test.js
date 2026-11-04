@@ -229,9 +229,10 @@ async function main() {
     r = await call(base, 'GET', '/api/puzzle?game=lipsync');
     const rounds = r.data.puzzle && r.data.puzzle.rounds;
     check('the nightly job made today\'s Lip Sync', r.status === 200 && rounds.length === 5, JSON.stringify(r.data).slice(0, 160));
-    check('a round with an unknown "real" name is dropped', !rounds.some((x) => x.theme.startsWith('Grunge')));
+    check('rounds grow from 1 to 5 real names (2 to 6 choices)', rounds.map((x) => x.real.length).join() === '1,2,3,4,5', rounds.map((x) => x.real.length).join());
+    check('a real name the database can\'t find is skipped, not shown', rounds[1].real.map((x) => x.name).join() === 'Nirvana,Soundgarden', JSON.stringify(rounds[1].real));
     check('a round whose fake is really real is dropped', !rounds.some((x) => x.theme.startsWith('Krautrock')));
-    check('the passing rounds stay in order', rounds.map((x) => x.theme.split(' ')[0]).join() === '1990s,Songs,Radiohead,Motown,Shoegaze', rounds.map((x) => x.theme).join(' | '));
+    check('the passing rounds stay in order', rounds.map((x) => x.theme.split(' ')[0]).join() === '1990s,Grunge,Songs,Radiohead,Motown', rounds.map((x) => x.theme).join(' | '));
     check('song and album rounds are checked too', rounds.filter((x) => x.kind !== 'artist').length === 2 && rounds.every((x) => x.checked));
     r = await call(base, 'POST', '/api/puzzle', { body: { game: 'lipsync', date: today, score: 4, playerId: 'lipsyncplay1' } });
     check('a Lip Sync score is recorded', r.status === 200 && r.data.scores.counts['4'] === 1);

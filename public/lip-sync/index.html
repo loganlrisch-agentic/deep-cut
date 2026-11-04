@@ -4,17 +4,17 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Lip Sync: Spot the Fake Band, Song or Album | Deep Cut Daily</title>
-<meta name="description" content="Lip Sync is a free daily music game. Each round shows four names from a theme. Three are real and one is faking it. Can you spot the fakes?">
+<meta name="description" content="Lip Sync is a free daily music game. Each round shows names from a theme, and one of them is faking it. Every round adds another real name. Can you spot the fakes?">
 <link rel="canonical" href="https://deepcutdaily.com/lip-sync/">
 <meta property="og:site_name" content="Deep Cut Daily">
 <meta property="og:title" content="Lip Sync: Spot the Fake">
-<meta property="og:description" content="Four names. Three are real. One is faking it. Five rounds a day.">
+<meta property="og:description" content="One name is faking it. Each round adds another real one. Five rounds a day.">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://deepcutdaily.com/lip-sync/">
 <meta property="og:image" content="https://deepcutdaily.com/og/lip-sync.jpg">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
-<meta property="og:image:alt" content="Lip Sync: four names, three are real, one is faking it">
+<meta property="og:image:alt" content="Lip Sync: one name is faking it, can you spot it?">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:image" content="https://deepcutdaily.com/og/lip-sync.jpg">
 <meta name="theme-color" content="#c8c6c0">
@@ -44,6 +44,10 @@
 
 .picks { display: grid; grid-template-columns: minmax(0, 1fr); gap: 10px; }
 @media (min-width: 560px) { .picks { grid-template-columns: 1fr 1fr; } }
+/* Bigger rounds go two across on phones too, so all the names fit on screen. */
+.picks.many { grid-template-columns: 1fr 1fr; }
+.picks.many .pick { min-height: 76px; padding: 12px; }
+.picks.many .pick-name { font-size: 18px; }
 .pick { position: relative; display: grid; align-content: center; gap: 2px; min-height: 84px; padding: 14px 16px; border: 0; border-radius: 14px; background: var(--card); color: var(--ink); text-align: left; cursor: pointer; box-shadow: 0 1px 0 rgba(0, 0, 0, 0.12); transition: transform 0.1s ease, box-shadow 0.15s ease; }
 .pick:hover:not([disabled]) { transform: translateY(-1px); box-shadow: 0 6px 16px rgba(0, 0, 0, 0.12); }
 .pick[disabled] { cursor: default; }
@@ -112,10 +116,12 @@
   const save = () => DC.local.set(key(S.date), S);
   const say = (msg) => { live.textContent = ''; setTimeout(() => { live.textContent = msg; }, 40); };
   const rounds = () => data.puzzle.rounds;
-  // In each round, items 0 to 2 are real and item 3 is the fake; S.order shuffles how they're shown.
+  // In each round, the real names come first and the fake is last; S.order shuffles how they're shown.
+  // Round 1 has 1 real name and the fake, and each round after adds one more real name.
   const items = (r) => [...r.real, r.fake];
-  const caught = (i) => S.picks[i] === 3;
-  const score = () => S.picks.filter((p, i) => p === 3 && i < rounds().length).length;
+  const fakeIdx = (r) => r.real.length;
+  const caught = (i) => S.picks[i] === fakeIdx(rounds()[i]);
+  const score = () => rounds().filter((_, i) => caught(i)).length;
 
   function seededShuffle(n, seedText) {
     let h = 2166136261;
@@ -131,7 +137,7 @@
   }
 
   function fresh() {
-    return { date: data.date, order: rounds().map((_, i) => seededShuffle(4, `lipsync:${data.date}:${i}`)), picks: [], index: 0, done: false, sent: false };
+    return { date: data.date, order: rounds().map((r, i) => seededShuffle(items(r).length, `lipsync:${data.date}:${i}`)), picks: [], index: 0, done: false, sent: false };
   }
 
   function progressHTML() {
@@ -149,7 +155,7 @@
     const answered = picked !== undefined;
     const cards = S.order[i].map((k) => {
       const it = its[k];
-      const fake = k === 3;
+      const fake = k === fakeIdx(r);
       const cls = answered ? `${fake ? ' is-fake' : ' is-real'}${k === picked ? ' chosen' : ''}` : '';
       return `<button class="pick${cls}" type="button" data-k="${k}" ${answered ? 'disabled' : ''} aria-label="${esc(it.name)}${it.artist ? ` by ${esc(it.artist)}` : ''}${answered ? (fake ? ', fake' : ', real') : ''}">
         ${answered ? `<span class="stamp">${fake ? 'FAKE' : 'REAL'}</span>` : ''}
@@ -160,10 +166,10 @@
     view.innerHTML = `
       <div class="stack">
         <div class="game-head"><h2>Lip Sync</h2><span class="muted">No. ${data.number}</span></div>
-        ${i === 0 && !answered ? '<p class="sub">Each round has four names from a theme. Three are real. One was made up to sound real. Tap the one that\'s faking it.</p>' : ''}
+        ${i === 0 && !answered ? '<p class="sub">Each round has names from a theme. One was made up to sound real. Tap the one that\'s faking it. Round 1 has just two names, and every round after adds another real one.</p>' : ''}
         ${progressHTML()}
-        <div class="theme-card"><span class="theme-label">The lineup</span><p class="theme-name">${esc(r.theme)}</p><p class="theme-ask">${esc(ASK[r.kind] || ASK.artist)}</p></div>
-        <div class="picks">${cards}</div>
+        <div class="theme-card"><span class="theme-label">The lineup · ${its.length} names</span><p class="theme-name">${esc(r.theme)}</p><p class="theme-ask">${esc(ASK[r.kind] || ASK.artist)}</p></div>
+        <div class="picks${its.length >= 4 ? ' many' : ''}">${cards}</div>
         ${answered ? `<div class="verdict" role="status">
             <h3>${caught(i) ? 'Caught it!' : 'Fooled you.'}</h3>
             <p>${caught(i) ? `${esc(r.fake.name)} is made up.` : `${esc(its[picked].name)} is real. The fake was ${esc(r.fake.name)}.`}</p>
@@ -183,7 +189,7 @@
     save();
     render();
     const r = rounds()[i];
-    say(k === 3 ? `Caught it. ${r.fake.name} is the fake.` : `Fooled you. That one is real. The fake was ${r.fake.name}.`);
+    say(k === fakeIdx(r) ? `Caught it. ${r.fake.name} is the fake.` : `Fooled you. That one is real. The fake was ${r.fake.name}.`);
   }
 
   function next() {
@@ -264,7 +270,9 @@
       return;
     }
     const saved = DC.local.get(key(data.date));
-    const valid = saved && saved.date === data.date && Array.isArray(saved.order) && saved.order.length === rounds().length;
+    // Saved progress only counts if each round still has the same number of names.
+    const valid = saved && saved.date === data.date && Array.isArray(saved.order) && saved.order.length === rounds().length
+      && saved.order.every((o, i) => Array.isArray(o) && o.length === items(rounds()[i]).length);
     S = valid ? saved : fresh();
     render();
     if (!S.done && !S.picks.length) DC.gate(() => {}, 'lipsync');

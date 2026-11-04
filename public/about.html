@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>About Deep Cut Daily: scoring and privacy</title>
-<meta name="description" content="How the Deep Cut Daily music games work, how Deep Cut scores answers, and what the site stores.">
+<title>About Deep Cut Daily: How the Games Work and Privacy</title>
+<meta name="description" content="How the five Deep Cut Daily music games work, how scoring and fact-checking work, and what the site stores, including how your email is used.">
 <link rel="canonical" href="https://deepcutdaily.com/about.html">
 <meta property="og:site_name" content="Deep Cut Daily">
 <meta property="og:title" content="About Deep Cut Daily">
@@ -16,64 +16,99 @@
 <meta property="og:image:alt" content="Deep Cut Daily: five free music games, new every midnight">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:image" content="https://deepcutdaily.com/og/hub.jpg">
+<meta name="theme-color" content="#c8c6c0">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ccircle cx='32' cy='32' r='30' fill='%23131313'/%3E%3Ccircle cx='32' cy='32' r='11' fill='%23ff4d14'/%3E%3Ccircle cx='32' cy='32' r='2.5' fill='%23c8c6c0'/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anybody:wdth,wght@50..150,400..900&family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&display=swap">
+<link rel="stylesheet" href="/shared.css">
 <style>
-:root {
-  --plinth: #c8c6c0; --plinth-deep: #b2b0a9; --ink: #131313; --ink-soft: #4a4945; --line: rgba(19, 19, 19, 0.2); --strobe: #ff4d14;
-  --display: "Anybody", "Arial Narrow", sans-serif; --body: "Atkinson Hyperlegible", system-ui, -apple-system, "Segoe UI", sans-serif;
-  color-scheme: light;
-}
-@media (prefers-color-scheme: dark) {
-  :root:not([data-theme="light"]) { --plinth: #1e1e20; --plinth-deep: #141416; --ink: #efeee9; --ink-soft: #aaa8a2; --line: rgba(239, 238, 233, 0.18); --strobe: #ff5a26; color-scheme: dark; }
-}
-:root[data-theme="dark"] { --plinth: #1e1e20; --plinth-deep: #141416; --ink: #efeee9; --ink-soft: #aaa8a2; --line: rgba(239, 238, 233, 0.18); --strobe: #ff5a26; color-scheme: dark; }
-* { box-sizing: border-box; }
-body { margin: 0; color: var(--ink); background: linear-gradient(172deg, var(--plinth), var(--plinth-deep)); background-color: var(--plinth); font: 400 17px/1.55 var(--body); }
-main { max-width: 680px; margin: 0 auto; padding: 20px clamp(16px, 5vw, 32px) 48px; }
-a { color: inherit; }
-:focus-visible { outline: 3px solid var(--strobe); outline-offset: 3px; border-radius: 6px; }
-.back { display: inline-block; margin-bottom: 20px; font-family: var(--display); font-weight: 900; font-variation-settings: "wdth" 150; font-size: 28px; text-decoration: none; }
-h1 { margin: 0 0 8px; font-family: var(--display); font-weight: 800; font-variation-settings: "wdth" 78; font-size: clamp(34px, 7vw, 48px); line-height: 1.03; text-wrap: balance; }
-h2 { margin: 32px 0 6px; font-family: var(--display); font-weight: 800; font-variation-settings: "wdth" 90; font-size: 24px; line-height: 1.15; }
-p, li { max-width: 62ch; }
-table { width: 100%; border-collapse: collapse; margin-top: 8px; }
+.doc { display: grid; gap: 6px; }
+.doc h2.title { margin-bottom: 6px; }
+.doc h3 { margin: 26px 0 4px; font-family: var(--display); font-weight: 900; font-variation-settings: "wdth" 100; font-size: 24px; line-height: 1.15; }
+.doc h4 { margin: 14px 0 2px; font-family: var(--display); font-weight: 800; font-variation-settings: "wdth" 100; font-size: 19px; }
+.doc p, .doc li { max-width: 64ch; margin: 0; }
+.doc p + p { margin-top: 10px; }
+.doc ul { margin: 6px 0 0; padding-left: 1.2em; }
+.doc li + li { margin-top: 6px; }
+.toc { display: flex; flex-wrap: wrap; gap: 8px; margin: 10px 0 4px; padding: 0; list-style: none; }
+.toc a { display: inline-block; padding: 7px 12px; border-radius: 99px; background: var(--card); font-size: 15px; font-weight: 700; text-decoration: none; }
+.game-list { display: grid; gap: 10px; margin: 8px 0 0; padding: 0; list-style: none; }
+.game-list li { display: grid; gap: 2px; padding: 12px 14px; border-radius: 12px; background: var(--card); }
+.game-list a { font-family: var(--display); font-weight: 900; font-variation-settings: "wdth" 110; font-size: 19px; text-decoration: none; }
+table { width: 100%; max-width: 640px; border-collapse: collapse; margin-top: 8px; }
 th, td { padding: 9px 8px 9px 0; border-bottom: 1.5px solid var(--line); text-align: left; vertical-align: top; }
 th { font-size: 14px; color: var(--ink-soft); font-weight: 700; }
 td.pts { font-family: var(--display); font-weight: 800; font-variation-settings: "wdth" 70; font-size: 20px; text-align: right; font-variant-numeric: tabular-nums; }
+.back-home { margin-top: 28px; }
 </style>
 </head>
 <body>
-<main>
-  <a class="back" href="/">Deep Cut Daily</a>
-  <h1>About Deep Cut Daily</h1>
-  <p>Deep Cut Daily is a set of free music games. Every game gets a new puzzle at midnight Eastern time, and everyone plays the same one that day.</p>
+<div class="shell">
+  <header class="top">
+    <h1 class="brand"><a href="/">Deep Cut Daily</a></h1>
+    <a class="all-games" href="/"><span class="all-games-icon" aria-hidden="true"><i></i><i></i><i></i><i></i></span>All games</a>
+  </header>
+  <main class="doc">
+    <h2 class="title">About Deep Cut Daily</h2>
+    <p class="lede">Deep Cut Daily is a set of five free music games. Every game gets a new puzzle at midnight Eastern time, and everyone plays the same one that day, so you can compare scores with friends.</p>
+    <ul class="toc" aria-label="On this page">
+      <li><a href="#games">The games</a></li>
+      <li><a href="#scoring">Deep Cut scoring</a></li>
+      <li><a href="#puzzles">Who makes the puzzles</a></li>
+      <li><a href="#privacy">Privacy</a></li>
+    </ul>
 
-  <h2>Deep Cut</h2>
-  <p>You get five music prompts, like "Name a band with a color in its name." You have 25 seconds for each one. Any real answer that fits counts, and rarer answers score more.</p>
+    <h3 id="games">The games</h3>
+    <ul class="game-list">
+      <li><a href="/deep-cut/">Deep Cut</a><p>Five music prompts, 25 seconds each. Any real answer that fits counts, and the rarer it is, the more it scores.</p></li>
+      <li><a href="/crowd-control/">Crowd Control</a><p>You're the DJ for the night. Five people come up to the booth with requests, and you get 25 seconds to name a song for each. Fit the request and the room to keep the dance floor full.</p></li>
+      <li><a href="/rewind/">Rewind</a><p>Build a timeline of five songs, one at a time. Each new song goes before, between or after the ones already placed, and every placed song shows its year.</p></li>
+      <li><a href="/lip-sync/">Lip Sync</a><p>Each round shows names from a theme, and one was made up to sound real. Spot the fake. Round 1 has two names, and every round adds another real one, up to six.</p></li>
+      <li><a href="/throwback/">Throwback</a><p>Guess the year each song came out with a slider. Each song is less famous than the last. 100 points for the exact year, and 5 fewer for every year off.</p></li>
+    </ul>
+    <p style="margin-top:10px">Every game has a practice mode: add <b>?practice</b> to its address, or use <b>Play again for practice</b> after you finish. Practice rounds never count toward your score or the daily charts.</p>
 
-  <table>
-    <thead><tr><th>Tier</th><th>What it means</th><th style="text-align:right">Points</th></tr></thead>
-    <tbody>
-      <tr><td>Holy Grail</td><td>Very rare. Fewer than 1 in 200 players would say it.</td><td class="pts">100</td></tr>
-      <tr><td>Crate Find</td><td>Rare. Around 1 in 100 players.</td><td class="pts">85</td></tr>
-      <tr><td>B-Side</td><td>Uncommon. A few players in 100.</td><td class="pts">60</td></tr>
-      <tr><td>Fan Favorite</td><td>Known, but not a first thought. Around 1 in 15 players.</td><td class="pts">30</td></tr>
-      <tr><td>Open Secret</td><td>A common pick. Around 1 in 7 players.</td><td class="pts">15</td></tr>
-      <tr><td>Radio Hit</td><td>One of the first answers people say, or a close-enough try.</td><td class="pts">10</td></tr>
-      <tr><td>Needle Scratch</td><td>Doesn't fit, isn't real, or time ran out.</td><td class="pts">0</td></tr>
-    </tbody>
-  </table>
-  <p>To place an answer, the judge imagines 100 casual music fans getting the same prompt and estimates how many would give your answer. The fewer people who'd think of it, the more it scores. A real answer that almost fits, or one the judge can't confirm, still gets 10 points.</p>
+    <h3 id="scoring">Deep Cut scoring</h3>
+    <p>To place an answer, the judge imagines 100 casual music fans getting the same prompt and estimates how many would give your answer. The fewer people who'd think of it, the more it scores. A real answer that almost fits, or one the judge can't confirm, still gets 10 points.</p>
+    <table>
+      <thead><tr><th>Tier</th><th>What it means</th><th style="text-align:right">Points</th></tr></thead>
+      <tbody>
+        <tr><td>Holy Grail</td><td>Very rare. Fewer than 1 in 200 players would say it.</td><td class="pts">100</td></tr>
+        <tr><td>Crate Find</td><td>Rare. Around 1 in 100 players.</td><td class="pts">85</td></tr>
+        <tr><td>B-Side</td><td>Uncommon. A few players in 100.</td><td class="pts">60</td></tr>
+        <tr><td>Fan Favorite</td><td>Known, but not a first thought. Around 1 in 15 players.</td><td class="pts">30</td></tr>
+        <tr><td>Open Secret</td><td>A common pick. Around 1 in 7 players.</td><td class="pts">15</td></tr>
+        <tr><td>Radio Hit</td><td>One of the first answers people say, or a close-enough try.</td><td class="pts">10</td></tr>
+        <tr><td>Needle Scratch</td><td>Doesn't fit, isn't real, or time ran out.</td><td class="pts">0</td></tr>
+      </tbody>
+    </table>
 
-  <h2>Who makes the puzzles</h2>
-  <p>AI agents built on raia write each day's puzzles and judge Deep Cut answers. The site checks each puzzle before it goes live, but a fact can still slip through. Once an answer is judged, everyone who gives the same answer that day gets the same verdict. The judge can be wrong, especially about very obscure music, so treat a surprising verdict as part of the game.</p>
+    <h3 id="puzzles">Who makes the puzzles</h3>
+    <p>Two AI agents built on raia run the games. A writer agent makes each day's puzzles: Deep Cut's prompts and example answers, Crowd Control's requests, and the songs and names for Rewind, Lip Sync and Throwback. A judge agent scores Deep Cut answers and Crowd Control song picks. Once an answer is judged, everyone who gives the same answer that day gets the same verdict.</p>
+    <p>Before a puzzle goes live, the site checks it. Release years in Rewind and Throwback, and every name in Lip Sync, are looked up in <a href="https://musicbrainz.org/">MusicBrainz</a>, a free and open music database. Wrong years get corrected, and names that can't be confirmed are left out. Even so, a fact can slip through, and the judge can be wrong about very obscure music, so treat a surprising answer as part of the game.</p>
 
-  <h2 id="privacy">What the site stores</h2>
-  <p><b>Your email, if you sign up.</b> Signing up is optional, and you can skip it and play every game. The sign-up form says that by signing up, you agree to receive emails from Deep Cut Daily and raia (the AI agent platform these games are built on). Your email is shared with raia for that purpose only, and it's never sold. Every email includes an unsubscribe link, or reply to any email to be removed.</p>
-  <p>Your scores, streak and progress stay in your own browser. The site saves each day's answers and verdicts for 8 days so scoring stays consistent, without any name or account attached. When you finish a game, your score is added to that day's anonymous score spread, linked only to a random ID your browser makes. To limit abuse, it counts new answers and sign-ups per internet connection for a short time. Fonts load from Google Fonts.</p>
-</main>
+    <h3 id="privacy">Privacy: what the site stores</h3>
+    <h4>Your email, if you sign up</h4>
+    <p>Signing up is optional. You can skip it and still play every game. The sign-up form says that by signing up, you agree to receive emails from Deep Cut Daily and raia, the AI agent platform these games are built on. Your email is shared with raia for that purpose only, and it's never sold. Every email includes an unsubscribe link, or you can reply to any email to be removed.</p>
+    <h4>Your games</h4>
+    <p>Your progress, scores and streaks stay in your own browser. The site never asks for your name and has no accounts.</p>
+    <ul>
+      <li>When you finish a game, your score is added to that day's anonymous "How everyone did" chart. It's linked only to a random ID your browser makes, so the same game isn't counted twice.</li>
+      <li>Deep Cut answers and Crowd Control song picks are saved with their verdicts for 8 days, so the same answer gets the same score all day and the site can show how many players gave it. They're not linked to you.</li>
+      <li>To prevent abuse, the site briefly counts new answers, scores and sign-ups per internet connection.</li>
+    </ul>
+    <h4>Other services</h4>
+    <p>Fonts load from Google Fonts. Puzzle facts are checked with MusicBrainz, which never sees anything about you. The site is hosted on Vercel.</p>
+
+    <p class="back-home"><a class="btn" href="/">← Back to all games</a></p>
+  </main>
+  <footer class="foot">
+    <a href="/">All games</a>
+    <span id="email-link"></span>
+  </footer>
+</div>
+<script src="/shared.js"></script>
+<script>DC.footerSignup(document.getElementById('email-link'), 'about');</script>
 </body>
 </html>

@@ -200,7 +200,7 @@
     { id: 'deep-cut', name: 'Deep Cut', url: '/deep-cut/', blurb: 'Five prompts. The rarer your right answer, the more it scores.', done: (d) => { const s = local.get(`deepcut:v1:${d}`); return Boolean(s && s.phase === 'done'); } },
     { id: 'crowd', name: 'Crowd Control', url: '/crowd-control/', blurb: "You're the DJ. Five requests, keep the floor full.", done: (d) => { const s = local.get(`deepcut:v1:crowd:${d}`); return Boolean(s && s.phase === 'done'); } },
     { id: 'rewind', name: 'Rewind', url: '/rewind/', blurb: 'Build a timeline of five songs, one at a time.', done: (d) => { const s = local.get(`deepcut:v1:rewind:${d}`); return Boolean(s && s.done); } },
-    { id: 'lipsync', name: 'Lip Sync', url: '/lip-sync/', blurb: 'Four names, one is faking it. Spot the fake.', done: (d) => { const s = local.get(`deepcut:v1:lipsync:${d}`); return Boolean(s && s.done); } },
+    { id: 'lipsync', name: 'Lip Sync', url: '/lip-sync/', blurb: 'One name is faking it. Each round adds another real one.', done: (d) => { const s = local.get(`deepcut:v1:lipsync:${d}`); return Boolean(s && s.done); } },
     { id: 'throwback', name: 'Throwback', url: '/throwback/', blurb: 'Guess the year each song came out, hit to deep cut.', done: (d) => { const s = local.get(`deepcut:v1:throwback:${d}`); return Boolean(s && s.done); } },
   ];
 
