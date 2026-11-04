@@ -54,17 +54,17 @@
     wrap.className = 'dc-modal';
     wrap.innerHTML = `
       <form class="dc-card" role="dialog" aria-modal="true" aria-labelledby="dc-title" novalidate>
-        <h2 id="dc-title">Get the daily games</h2>
-        <p>New music games drop every midnight. Leave your email and we'll tell you when they're up.</p>
+        <h2 id="dc-title">Stay in the loop</h2>
+        <p>Leave your email to hear from us.</p>
         <label class="field" for="dc-email">Email</label>
         <input id="dc-email" type="email" autocomplete="email" inputmode="email" placeholder="you@example.com" maxlength="254" required>
-        <label class="dc-consent"><input id="dc-consent" type="checkbox"> <span>Email me about new games. I can unsubscribe anytime.</span></label>
+        <label class="dc-consent"><input id="dc-consent" type="checkbox"> <span>I agree to receive emails from Deep Cut Daily and raia. I can unsubscribe anytime.</span></label>
         <p class="dc-error" id="dc-error" role="alert"></p>
         <div class="row">
           <button class="btn" type="submit" id="dc-submit">Sign up${asked === 'before-play' ? ' and play' : ''}</button>
           <button class="dc-skip" type="button" id="dc-skip">${asked === 'before-play' ? 'Skip for now' : 'Close'}</button>
         </div>
-        <p class="dc-fine">We only use your email for Deep Cut Daily updates. <a href="/about.html#privacy">Privacy</a></p>
+        <p class="dc-fine">We never sell your email. <a href="/about.html#privacy">Privacy</a></p>
       </form>`;
     document.body.appendChild(wrap);
     const form = wrap.querySelector('form');
@@ -89,7 +89,7 @@
       e.preventDefault();
       const value = email.value.trim();
       if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(value)) { error.textContent = 'Enter a full email address, like you@example.com.'; email.focus(); return; }
-      if (!wrap.querySelector('#dc-consent').checked) { error.textContent = 'Tick the box to say we can email you.'; return; }
+      if (!wrap.querySelector('#dc-consent').checked) { error.textContent = 'Tick the box to agree to emails.'; return; }
       const btn = wrap.querySelector('#dc-submit');
       btn.disabled = true;
       btn.textContent = 'Signing you up…';

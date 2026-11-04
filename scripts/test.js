@@ -260,8 +260,10 @@ async function main() {
       try { await rw.verify(tie); } catch (e) { msg = e.message; }
       check('two songs from the same year are sent back', /same year/.test(msg), msg);
     }
-    r = await call(base, 'POST', '/api/puzzle', { body: { game: 'rewind', date: today, score: 2, playerId: 'rewindplay01' } });
-    check('a Rewind score is recorded', r.status === 200 && r.data.scores.counts['2'] === 1);
+    r = await call(base, 'POST', '/api/puzzle', { body: { game: 'rewind', date: today, score: 0, playerId: 'rewindplay01' } });
+    check('a Rewind score of 0 placements is allowed', r.status === 200 && r.data.scores.counts['0'] === 1);
+    r = await call(base, 'POST', '/api/puzzle', { body: { game: 'rewind', date: today, score: 5, playerId: 'rewindplay02' } });
+    check('more than 4 placements is refused', r.status === 400);
 
     console.log('Email sign-up');
     r = await call(base, 'POST', '/api/subscribe', { body: { email: 'not-an-email', consent: true } });

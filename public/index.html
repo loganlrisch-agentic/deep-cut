@@ -30,6 +30,7 @@
 .game p { margin: 4px 0 0; font-size: 15px; color: var(--ink-soft); }
 .game .tag { display: inline-block; margin-top: 8px; padding: 3px 9px; border-radius: 99px; background: var(--ink); color: var(--plinth); font-size: 13px; font-weight: 700; }
 .game .tag.done { background: var(--good); color: #fff; }
+.game .tag.orig { background: var(--label); color: var(--label-ink); }
 .game.soon { opacity: 0.6; pointer-events: none; box-shadow: none; }
 .icon { width: 64px; height: 64px; border-radius: 14px; display: grid; place-items: center; background: var(--mat); }
 .icon-disc { width: 52px; height: 52px; border-radius: 50%; background: radial-gradient(circle, var(--label) 0 26%, #0b0b0b 27% 94%, #2a2a2a 95%); }
@@ -60,7 +61,11 @@
       </a></li>
       <li><a class="game" href="/crowd-control/" data-game="crowd">
         <span class="icon"><span class="icon-eq"><i style="height:40%"></i><i style="height:70%"></i><i style="height:100%"></i><i style="height:60%"></i></span></span>
-        <div><h2>Crowd Control</h2><p>You're the DJ tonight. Five requests, 25 seconds each to name the right song.</p><span class="tag" data-tag>Play tonight's gig</span></div>
+        <div><h2>Crowd Control</h2><p>You're the DJ tonight. Five requests, 25 seconds each to name the right song.</p><span class="tag orig">Deep Cut original</span> <span class="tag" data-tag>Play tonight's gig</span></div>
+      </a></li>
+      <li><a class="game" href="/rewind/" data-game="rewind">
+        <span class="icon"><span class="icon-rewind">◀◀</span></span>
+        <div><h2>Rewind</h2><p>Build a timeline of five songs, one at a time. Before, between or after?</p><span class="tag orig">Deep Cut original</span> <span class="tag" data-tag>Play today's timeline</span></div>
       </a></li>
       <li><a class="game" href="/riffle/" data-game="riffle">
         <span class="icon"><span class="icon-tiles"><i class="g"></i><i></i><i class="y"></i><i></i><i class="g"></i></span></span>
@@ -69,10 +74,6 @@
       <li><a class="game" href="/four-on-the-floor/" data-game="four">
         <span class="icon"><span class="icon-four"><i style="background:var(--g1)"></i><i style="background:var(--g2)"></i><i style="background:var(--g3)"></i><i style="background:var(--g4)"></i></span></span>
         <div><h2>Four on the Floor</h2><p>Sort 16 artists, songs and albums into four hidden groups.</p><span class="tag" data-tag>Play today's puzzle</span></div>
-      </a></li>
-      <li><a class="game" href="/rewind/" data-game="rewind">
-        <span class="icon"><span class="icon-rewind">◀◀</span></span>
-        <div><h2>Rewind</h2><p>Put five songs in the order they came out. Three tries.</p><span class="tag" data-tag>Play today's set</span></div>
       </a></li>
     </ul>
   </main>
