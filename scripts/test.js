@@ -161,6 +161,24 @@ async function main() {
     r = await call(base, 'POST', '/api/judge', { body: { date: today, index: 0, answer: 'Stereolab' } });
     check('cached answers still work after the limit', r.status === 200 && r.data.cached === true);
 
+    console.log('Results: score spread and examples');
+    mock.prompts.length = 0;
+    r = await call(base, 'POST', '/api/results', { body: { date: today, score: 335, playerId: 'playerone01' } });
+    check('results returns examples for all 5 prompts', r.status === 200 && r.data.examplesStatus === 'ready' && r.data.examples.length === 5 && r.data.examples[0].length === 3, JSON.stringify(r.data).slice(0, 200));
+    check('examples send only the examples rules', mock.prompts.length === 1 && mock.prompts[0].includes('Rules for TASK: EXAMPLES') && !mock.prompts[0].includes('Rules for TASK: JUDGE'));
+    check('the first score is recorded', r.data.scores.total === 1 && r.data.scores.counts['335'] === 1, JSON.stringify(r.data.scores));
+    r = await call(base, 'POST', '/api/results', { body: { date: today, score: 335, playerId: 'playerone01' } });
+    check('the same player is only counted once', r.data.scores.total === 1);
+    check('examples are reused, not asked for again', mock.prompts.length === 1);
+    r = await call(base, 'POST', '/api/results', { body: { date: today, score: 200, playerId: 'playertwo02' } });
+    check('a second player is counted', r.data.scores.total === 2 && r.data.scores.counts['200'] === 1);
+    r = await call(base, 'POST', '/api/results', { body: { date: today, score: 480, playerId: 'practice03', practice: true } });
+    check('practice scores are not counted', r.status === 200 && r.data.scores.total === 2);
+    r = await call(base, 'POST', '/api/results', { body: { date: today, score: 337, playerId: 'cheater0004' } });
+    check('an impossible score is refused', r.status === 400 && r.data.error === 'bad_score');
+    r = await call(base, 'POST', '/api/results', { body: { date: '2020-01-01', score: 100, playerId: 'playerone01' } });
+    check('results for an old date are refused', r.status === 400);
+
     console.log('Static site');
     r = await call(base, 'GET', '/');
     check('home page is served', r.status === 200 && String(r.data).includes('<title>Deep Cut</title>'));

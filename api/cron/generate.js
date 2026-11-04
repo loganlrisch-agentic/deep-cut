@@ -3,7 +3,7 @@
 import { getConfig } from '../../lib/config.js';
 import { AppError } from '../../lib/errors.js';
 import { getStore } from '../../lib/store.js';
-import { generateWithRaia, KEYS, missingTargetDate, saveGame } from '../../lib/games.js';
+import { generateWithRaia, KEYS, makeExamples, missingTargetDate, saveGame } from '../../lib/games.js';
 import { fail, json, safeEqual } from '../../lib/http.js';
 
 export async function GET(request) {
@@ -28,7 +28,9 @@ export async function GET(request) {
     try {
       const parsed = await generateWithRaia(store, date);
       const game = await saveGame(store, date, parsed, 'cron');
-      return json({ ok: true, generated: date, prompts: game.prompts.map((p) => p.text) });
+      // Make the end-of-game examples now too. If this fails, the first player to finish triggers it instead.
+      const examples = await makeExamples(store, date, game).then(() => true, () => false);
+      return json({ ok: true, generated: date, prompts: game.prompts.map((p) => p.text), examples });
     } catch (e) {
       if (e instanceof AppError && e.code === 'game_exists') {
         return json({ ok: true, generated: null, message: `Zapier finished ${date} first.` });

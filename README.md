@@ -29,6 +29,7 @@ To use your real agent locally, copy `.env.example` to `.env.local` and fill in 
 | `public/about.html` | Scoring and privacy page |
 | `api/today.js` | `GET` today's prompts and the scoring tiers |
 | `api/judge.js` | `POST {date, index, answer}`: saved verdict first, raia second |
+| `api/results.js` | `POST {date, score, playerId, practice?}` after a finished game: records the score once, returns today's score spread and raia's example answers |
 | `api/zapier/next.js` | `GET` for Zapier step 2: the date that needs a game and the prompt for raia |
 | `api/zapier/ingest.js` | `POST {date, game}` for Zapier step 4: checks and saves raia's game |
 | `api/cron/generate.js` | `GET` for the Vercel Cron backup |
@@ -37,6 +38,7 @@ To use your real agent locally, copy `.env.example` to `.env.local` and fill in 
 | `raia/core-instructions.md` | Paste into the raia agent's Instructions (short, always loaded) |
 | `raia/tasks/judge.md` | Judge rules, sent only with judge calls |
 | `raia/tasks/generate.md` | Game-writing rules, sent only with generate calls |
+| `raia/tasks/examples.md` | Rules for the end-of-game example answers, sent only with examples calls |
 | `raia/test-messages.md` | How to test the agent in Copilot and with `npm run raia-check` |
 | `scripts/` | Local dev server, mock raia, tests |
 | `vercel.json` | Output folder, function time limits, nightly cron, security headers |

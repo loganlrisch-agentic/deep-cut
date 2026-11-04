@@ -380,6 +380,22 @@ a { color: inherit; }
 .copied { font-size: 15px; color: var(--ink-soft); }
 .share-text { width: 100%; max-width: 420px; min-height: 96px; padding: 10px; border: 2px solid var(--ink); border-radius: 10px; background: var(--card); color: var(--ink); font: 400 15px/1.4 var(--body); }
 .countdown { margin: 0; color: var(--ink-soft); }
+.curve { width: 100%; max-width: 620px; margin: 2px 0 4px; }
+.curve-title { margin: 0 0 4px; font-family: var(--display); font-variation-settings: "wdth" 90; font-weight: 800; font-size: 20px; line-height: 1.15; }
+.curve-svg { display: block; width: 100%; height: auto; overflow: visible; }
+.curve-area { fill: var(--strobe); opacity: 0.2; }
+.curve-line { fill: none; stroke: var(--ink); stroke-width: 2; stroke-linejoin: round; }
+.curve-axis { stroke: var(--line); stroke-width: 1.5; }
+.curve-you { stroke: var(--strobe); stroke-width: 2.5; }
+.curve-you-label { fill: var(--ink); font: 700 12px var(--body); }
+.curve-tick { fill: var(--ink-soft); font: 400 11px var(--body); }
+.curve-note { margin: 4px 0 0; color: var(--ink-soft); font-size: 15px; }
+.ex-status { margin: 0; font-size: 14px; color: var(--ink-soft); }
+.track-examples { grid-column: 2 / 4; display: flex; flex-wrap: wrap; align-items: center; gap: 4px 14px; margin: 4px 0 0; font-size: 14px; color: var(--ink-soft); }
+.track-examples[hidden] { display: none; }
+.ex { display: inline-flex; align-items: center; gap: 6px; color: var(--ink); font-weight: 700; }
+.ex .disc { --size: 14px; }
+.ex-tier { font-weight: 400; color: var(--ink-soft); font-size: 13px; }
 .countdown b { color: var(--ink); font-variant-numeric: tabular-nums; }
 .stats { display: grid; grid-template-rows: auto auto; grid-auto-flow: column; justify-content: start; gap: 2px 30px; margin: 2px 0 0; }
 .stats dt { font-size: 13px; color: var(--ink-soft); }
@@ -479,6 +495,16 @@ a { color: inherit; }
       }
       return data;
     },
+    async results(payload) {
+      const res = await fetch('/api/results', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload),
+      });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) throw new Error(data.message || `The server answered ${res.status}.`);
+      return data;
+    },
   };
   const adapter = window.DEEPCUT_ADAPTER || httpAdapter;
   const isPreview = adapter.mode === 'preview';
@@ -497,6 +523,9 @@ a { color: inherit; }
   let deadline = 0;
   let lastSpoken = null;
   let notReadyTries = 0;
+  let extras = null; // today's score spread and raia's example answers, fetched after a finished game
+  let extrasBusy = false;
+  let extrasTries = 0;
 
   const view = $('#view');
   const live = $('#live');
@@ -778,7 +807,7 @@ a { color: inherit; }
       }
       const shown = a.answer ? esc(a.answer) : 'No answer';
       const canon = v && v.valid && v.canonical && v.canonical.toLowerCase() !== (a.answer || '').toLowerCase() ? ` <span class="track-prompt">(${esc(v.canonical)})</span>` : '';
-      return `<li class="track"><span class="track-code">${esc(p.code || CODES[i])}</span><div><p class="track-prompt">${esc(p.text)}</p><p class="track-answer">${shown}${canon}</p></div>${right}${note}</li>`;
+      return `<li class="track"><span class="track-code">${esc(p.code || CODES[i])}</span><div><p class="track-prompt">${esc(p.text)}</p><p class="track-answer">${shown}${canon}</p></div>${right}${note}<p class="track-examples" id="ex-${i}" hidden></p></li>`;
     }).join('');
     const stats = local.get(statsKey);
     view.innerHTML = `
@@ -788,6 +817,8 @@ a { color: inherit; }
           <h2 class="results-title">Today's pressings</h2>
           <p class="total"><span class="total-num">${score}</span><span class="total-of">of ${maxScore()}${pending ? ', still judging' : ''}</span></p>
           <p class="rank">${esc(rankFor(score))}</p>
+          <section class="curve" id="curve" aria-live="polite" ${pending ? 'hidden' : ''}></section>
+          <p class="ex-status" id="ex-status" hidden></p>
           <ol class="tracklist">${rows}</ol>
           <div class="share-row"><button class="btn" type="button" id="copy">Copy results</button><span class="copied" id="copied" role="status"></span></div>
           <p class="countdown" id="countdown-line">Next game in <b id="countdown">--:--:--</b></p>
@@ -799,6 +830,109 @@ a { color: inherit; }
     view.querySelectorAll('[data-retry]').forEach((btn) => btn.addEventListener('click', () => judge(Number(btn.dataset.retry))));
     startCountdown();
     recordStats();
+    paintExtras();
+    if (!extras || extras.date !== S.date || extras.failed) loadExtras();
+  }
+
+  // ---------- After the game: score spread and example answers ----------
+
+  function playerId() {
+    let id = local.get('deepcut:v1:player');
+    if (typeof id !== 'string' || !/^[a-z0-9]{8,40}$/i.test(id)) {
+      id = Array.from(crypto.getRandomValues(new Uint8Array(12)), (b) => b.toString(36).padStart(2, '0')).join('').slice(0, 20);
+      local.set('deepcut:v1:player', id);
+    }
+    return id;
+  }
+
+  async function loadExtras() {
+    if (!S || S.phase !== 'done' || S.answers.some((a) => !a || a.status !== 'done')) return;
+    if (typeof adapter.results !== 'function' || extrasBusy) return;
+    extrasBusy = true;
+    const date = S.date;
+    try {
+      const data = await adapter.results({ date, score: total(), playerId: playerId(), ...(isPractice ? { practice: true } : {}) });
+      extras = { ...data, date };
+    } catch {
+      if (!extras || extras.date !== date) extras = { date, failed: true };
+    } finally {
+      extrasBusy = false;
+    }
+    paintExtras();
+    // raia may still be writing the examples for another player who finished first.
+    if (extras.examplesStatus === 'pending' && extrasTries < 15) {
+      extrasTries += 1;
+      window.setTimeout(loadExtras, 6000);
+    }
+  }
+
+  function paintExtras() {
+    if (!S || S.phase !== 'done' || !game) return;
+    const ex = extras && extras.date === S.date ? extras : null;
+    const judgedAll = !S.answers.some((a) => !a || a.status !== 'done');
+    const status = $('#ex-status');
+    const curve = $('#curve');
+    if (!judgedAll || typeof adapter.results !== 'function') return;
+    if (curve) { curve.hidden = false; curve.innerHTML = curveHTML(ex, total()); }
+    const rows = ex && Array.isArray(ex.examples) ? ex.examples : null;
+    game.prompts.forEach((p, i) => {
+      const box = $(`#ex-${i}`);
+      const row = rows && Array.isArray(rows[i]) ? rows[i] : [];
+      if (!box) return;
+      box.hidden = !row.length;
+      box.innerHTML = row.length
+        ? `<span>Rarer picks:</span>${row.map((e) => {
+          const t = tiers[e.tier] || FALLBACK_TIERS.find((x) => x.id === e.tier) || { name: '' };
+          return `<span class="ex"><span class="disc" style="${pressVar(e.tier)}"></span>${esc(e.answer)} <span class="ex-tier">${esc(t.name)}</span></span>`;
+        }).join('')}`
+        : '';
+    });
+    if (status) {
+      const waiting = !ex || ex.examplesStatus === 'pending';
+      status.hidden = !waiting;
+      status.textContent = waiting ? 'Finding rarer answers you could have given…' : '';
+    }
+  }
+
+  // A smoothed curve of today's scores, with a marker for yours.
+  function curveHTML(ex, mine) {
+    const head = '<h3 class="curve-title">How everyone did today</h3>';
+    if (!ex) return `${head}<p class="curve-note">Loading today's scores…</p>`;
+    if (ex.failed || !ex.scores) return `${head}<p class="curve-note">Today's scores couldn't be loaded. Reload to try again.</p>`;
+    const pts = Object.entries(ex.scores.counts || {}).map(([s, n]) => [Number(s), Number(n)]).filter(([s, n]) => Number.isFinite(s) && n > 0);
+    const players = pts.reduce((sum, [, n]) => sum + n, 0);
+    if (players < 3) {
+      return `${head}<p class="curve-note">You're one of the first ${isPractice ? 'to look' : 'to finish'} today. The curve appears once 3 people have played, so check back later.</p>`;
+    }
+    const max = maxScore();
+    const W = 320, H = 124, floor = H - 18, top = 24;
+    // Smooth more when few people have played, so a handful of scores still reads as one curve.
+    const bw = max * (players < 10 ? 0.09 : players < 40 ? 0.07 : 0.055);
+    const xs = Array.from({ length: 81 }, (_, k) => (k / 80) * max);
+    const ys = xs.map((x) => pts.reduce((sum, [s, n]) => sum + n * Math.exp(-0.5 * ((x - s) / bw) ** 2), 0));
+    const peak = Math.max(...ys) || 1;
+    const X = (x) => (x / max) * W;
+    const Y = (y) => floor - (y / peak) * (floor - top);
+    const line = xs.map((x, k) => `${k ? 'L' : 'M'}${X(x).toFixed(1)},${Y(ys[k]).toFixed(1)}`).join('');
+    const mx = X(Math.min(Math.max(mine, 0), max));
+    const anchor = mx < 44 ? 'start' : mx > W - 44 ? 'end' : 'middle';
+    const below = pts.reduce((sum, [s, n]) => sum + (s < mine ? n : 0), 0);
+    const pct = Math.round((100 * below) / players);
+    const note = isPractice
+      ? `Practice score, so it isn't counted. It would beat ${pct}% of today's ${players} players.`
+      : `You scored higher than ${pct}% of today's ${players} players.`;
+    return `${head}
+      <svg class="curve-svg" viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(note)}">
+        <path class="curve-area" d="${line}L${W},${floor}L0,${floor}Z"/>
+        <path class="curve-line" d="${line}"/>
+        <line class="curve-axis" x1="0" x2="${W}" y1="${floor}" y2="${floor}"/>
+        <line class="curve-you" x1="${mx.toFixed(1)}" x2="${mx.toFixed(1)}" y1="${top - 4}" y2="${floor}"/>
+        <text class="curve-you-label" x="${mx.toFixed(1)}" y="${top - 9}" text-anchor="${anchor}">You · ${mine}</text>
+        <text class="curve-tick" x="0" y="${H - 3}">0</text>
+        <text class="curve-tick" x="${W / 2}" y="${H - 3}" text-anchor="middle">${max / 2}</text>
+        <text class="curve-tick" x="${W}" y="${H - 3}" text-anchor="end">${max}</text>
+      </svg>
+      <p class="curve-note">${esc(note)}</p>`;
   }
 
   // ---------- Game flow ----------

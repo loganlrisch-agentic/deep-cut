@@ -80,11 +80,24 @@ function judge(prompt) {
   return JSON.stringify({ valid: true, tier, canonical: titleCase(answer), reason: 'Mock judge: accepted so you can test the site.' });
 }
 
+function examples(prompt) {
+  const lines = prompt.split('\n').filter((l) => /^\d\. /.test(l));
+  const words = ['Velvet', 'Harbor', 'Lantern', 'Copper', 'Meadow', 'Signal', 'Static', 'Orchid'];
+  return JSON.stringify({
+    examples: lines.map((l, i) => ({
+      HOLY_GRAIL: `${words[(hash(l) + i) % words.length]} Archive`,
+      DEEP_CUT: `${words[(hash(l) + i + 3) % words.length]} Society`,
+      B_SIDE: `The ${words[(hash(l) + i + 5) % words.length]}s`,
+    })),
+  });
+}
+
 function reply(prompt) {
   const text = String(prompt || '');
   let response = '{"error":"unknown task"}';
   if (/^TASK: GENERATE$/m.test(text)) response = generate(text);
   else if (/^TASK: JUDGE$/m.test(text)) response = judge(text);
+  else if (/^TASK: EXAMPLES$/m.test(text)) response = examples(text);
   return { status: 'completed', totalTokens: 300 + text.length, response, error: null };
 }
 
@@ -113,6 +126,7 @@ export function startMockRaia(port = 4010) {
         return send(200, reply(data.prompt));
       }
       if (req.method === 'POST' && url.pathname === '/external/prompts/async') {
+        prompts.push(String(data.prompt));
         const id = `mock-${Math.random().toString(36).slice(2)}`;
         jobs.set(id, { prompt: data.prompt, readyAt: Date.now() + 1200 });
         return send(200, { promptId: id });

@@ -16,6 +16,10 @@
     "api/today.js": {
       "maxDuration": 300,
       "includeFiles": "raia/tasks/**"
+    },
+    "api/results.js": {
+      "maxDuration": 300,
+      "includeFiles": "raia/tasks/**"
     }
   },
   "crons": [
