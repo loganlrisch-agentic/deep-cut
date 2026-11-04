@@ -5,6 +5,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { startMockRaia } from './mock-raia.js';
 import { findYearPrompts, parseExamples } from '../lib/game-rules.js';
+import { lengthFor } from '../lib/puzzles/riffle.js';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const CRON = 'test-cron-secret-0123456789';
@@ -104,6 +105,8 @@ async function main() {
     console.log('Two agents');
     const genKeys = mock.prompts.map((p, i) => (/^TASK: GENERATE$/m.test(p) ? mock.keys[i] : null)).filter(Boolean);
     check('the writer agent makes the games', genKeys.length > 0 && genKeys.every((k) => k === 'writer-key'), JSON.stringify(genKeys));
+    const puzzleCalls = mock.prompts.map((p, i) => (/^TASK: RIFFLE$/m.test(p) ? i : -1)).filter((i) => i >= 0);
+    check('the writer agent makes the puzzle games', puzzleCalls.length >= 1 && puzzleCalls.every((i) => mock.keys[i] === 'writer-key'));
     const exIdx = mock.prompts.map((p, i) => (/^TASK: EXAMPLES$/m.test(p) ? i : -1)).filter((i) => i >= 0);
     check('the nightly job also makes the examples', exIdx.length >= 1);
     check('the writer agent writes the examples', exIdx.every((i) => mock.keys[i] === 'writer-key'));
@@ -185,6 +188,23 @@ async function main() {
       try { rows = parseExamples(text); } catch { rows = null; }
       check(`examples read from ${name}`, rows && rows.length === 5 && rows.every((r) => r.length === 3) && rows[2][0].answer === 'Grail 2', JSON.stringify(rows));
     }
+
+    console.log('Riffle');
+    r = await call(base, 'GET', '/api/puzzle?game=riffle');
+    const want = lengthFor(today);
+    check('the nightly job made today\'s Riffle', r.status === 200 && r.data.puzzle && r.data.puzzle.word.length === want, JSON.stringify(r.data).slice(0, 160));
+    check('Riffle gives one guess per letter', r.data.puzzle.guesses === want && r.data.puzzle.length === want);
+    r = await call(base, 'POST', '/api/puzzle', { body: { game: 'riffle', date: today, score: 3, playerId: 'riffleplayer1' } });
+    check('a Riffle score is recorded', r.status === 200 && r.data.scores.counts['3'] === 1 && r.data.scores.total === 1, JSON.stringify(r.data));
+    r = await call(base, 'POST', '/api/puzzle', { body: { game: 'riffle', date: today, score: 3, playerId: 'riffleplayer1' } });
+    check('a Riffle player is counted once', r.data.scores.total === 1);
+    r = await call(base, 'POST', '/api/puzzle', { body: { game: 'riffle', date: today, score: 2, playerId: 'practiceplay', practice: true } });
+    check('Riffle practice is not counted', r.data.scores.total === 1);
+    r = await call(base, 'POST', '/api/puzzle', { body: { game: 'riffle', date: today, score: 12, playerId: 'cheaterplay1' } });
+    check('an impossible Riffle score is refused', r.status === 400);
+    r = await call(base, 'GET', '/api/puzzle?game=chess');
+    check('an unknown game is refused', r.status === 404 && r.data.error === 'unknown_game');
+    check('Riffle lengths run 4 to 8', [...Array(14)].map((_, i) => lengthFor(`2026-11-${String(i + 1).padStart(2, '0')}`)).every((n) => n >= 4 && n <= 8));
 
     console.log('Email sign-up');
     r = await call(base, 'POST', '/api/subscribe', { body: { email: 'not-an-email', consent: true } });

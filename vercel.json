@@ -20,6 +20,10 @@
     },
     "api/subscribe.js": {
       "maxDuration": 10
+    },
+    "api/puzzle.js": {
+      "maxDuration": 300,
+      "includeFiles": "raia/tasks/**"
     }
   },
   "crons": [

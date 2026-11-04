@@ -92,12 +92,29 @@ function examples(prompt) {
   });
 }
 
+const RIFFLE_WORDS = {
+  4: ['DRUM', 'HORN', 'SOUL', 'FUNK', 'BEAT'],
+  5: ['BANJO', 'TEMPO', 'DISCO', 'CHORD', 'BLUES'],
+  6: ['GUITAR', 'REGGAE', 'CHORUS', 'MELODY', 'RECORD'],
+  7: ['MADONNA', 'TRUMPET', 'CLASSIC', 'HARMONY', 'ENCORES'],
+  8: ['KEYBOARD', 'BASSLINE', 'MANDOLIN', 'HEADLINE', 'CLARINET'],
+};
+function riffle(prompt) {
+  const used = ((prompt.match(/^Recent words \(do not use these\): (.*)$/m) || [])[1] || '').split(', ');
+  const date = (prompt.match(/Date: (\S+)/) || [])[1] || '';
+  const len = Number((prompt.match(/^Letters: (\d)$/m) || [])[1] || 5);
+  const pool = (RIFFLE_WORDS[len] || RIFFLE_WORDS[5]).filter((w) => !used.includes(w));
+  const word = pool[hash(date) % pool.length] || 'DRUMS';
+  return JSON.stringify({ word, hint: 'Mock hint: a music word', fact: `Mock fact about ${word}.` });
+}
+
 function reply(prompt) {
   const text = String(prompt || '');
   let response = '{"error":"unknown task"}';
   if (/^TASK: GENERATE$/m.test(text)) response = generate(text);
   else if (/^TASK: JUDGE$/m.test(text)) response = judge(text);
   else if (/^TASK: EXAMPLES$/m.test(text)) response = examples(text);
+  else if (/^TASK: RIFFLE$/m.test(text)) response = riffle(text);
   return { status: 'completed', totalTokens: 300 + text.length, response, error: null };
 }
 
