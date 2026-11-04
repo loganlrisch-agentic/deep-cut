@@ -11,12 +11,12 @@
 <meta property="og:description" content="You're the DJ tonight. Five requests, 25 seconds each. Keep the dance floor full.">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://deepcutdaily.com/crowd-control/">
-<meta property="og:image" content="https://deepcutdaily.com/og/crowd-control.jpg">
+<meta property="og:image" content="https://deepcutdaily.com/og/crowd-control.jpg?v=2">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="Crowd Control: you're the DJ, five requests, 25 seconds each">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:image" content="https://deepcutdaily.com/og/crowd-control.jpg">
+<meta name="twitter:image" content="https://deepcutdaily.com/og/crowd-control.jpg?v=2">
 <meta name="theme-color" content="#c8c6c0">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect x='4' y='4' width='56' height='56' rx='12' fill='%23131313'/%3E%3Crect x='12' y='34' width='7' height='18' rx='2' fill='%23ff4d14'/%3E%3Crect x='23' y='24' width='7' height='28' rx='2' fill='%23ff4d14'/%3E%3Crect x='34' y='14' width='7' height='38' rx='2' fill='%23ff4d14'/%3E%3Crect x='45' y='28' width='7' height='24' rx='2' fill='%23ff4d14'/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -78,7 +78,23 @@
   .cc-layout { grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr); gap: 28px; align-items: start; }
   .stage { position: sticky; top: 16px; }
 }
-@media (max-width: 979px) { .stage .venue { border-radius: 12px; } }
+@media (max-width: 979px) {
+  .stage .venue { border-radius: 12px; }
+  /* Phones and tablets: during a round the venue sticks to the top, edge to edge, and the request and
+     song box sit right under it, so you never scroll away from the room to answer. */
+  body.cc-round .stage { position: sticky; top: 0; z-index: 30; margin: 0 calc(-1 * clamp(16px, 4vw, 32px)); box-shadow: 0 8px 18px rgba(0, 0, 0, 0.25); }
+  body.cc-round .stage .venue { border-radius: 0; box-shadow: none; }
+  body.cc-round .cc-layout { gap: 10px; }
+  body.cc-round .stack { gap: 10px; }
+  body.cc-round .meter { margin: 0; }
+  body.cc-round .round-count { display: none; }
+  body.cc-round .request { grid-template-columns: 40px minmax(0, 1fr); gap: 10px; padding: 12px 14px; }
+  body.cc-round .avatar { width: 40px; height: 40px; font-size: 16px; }
+  body.cc-round .req-text { font-size: clamp(19px, 5.2vw, 24px); }
+  body.cc-round .timer { margin-top: 2px; }
+  body.cc-round .answer { margin-top: 8px; }
+  body.cc-round .verdict { margin-top: 0; padding: 10px 14px; }
+}
 .verdict.wreck { border-color: #d62828; background: rgba(214, 40, 40, 0.1); }
 .verdict.wreck .verdict-top { color: #b3121f; }
 .pts.neg { color: #b3121f; }
@@ -172,16 +188,21 @@
     const e = energy();
     const label = e >= 80 ? 'On fire' : e >= 60 ? 'Dancing' : e >= 40 ? 'Warming up' : e >= 20 ? 'Drifting off' : 'Empty floor';
     return `<div class="meter" aria-label="Dance floor energy ${e} out of 100">
-      <div class="meter-top"><span>Dance floor: <b>${label}</b></span><span><b>${total() < 0 ? `−${Math.abs(total())}` : total()}</b> points</span></div>
+      <div class="meter-top"><span>${S.phase === 'round' ? `${S.index + 1}/${reqs().length} · ` : ''}Dance floor: <b>${label}</b></span><span><b>${total() < 0 ? `−${Math.abs(total())}` : total()}</b> points</span></div>
       <div class="meter-track"><div class="meter-fill" style="width:${e}%"></div></div>
     </div>`;
   }
 
   function stopClock() { if (tick) { clearInterval(tick); tick = null; } }
 
+  const phoneLayout = () => window.matchMedia && window.matchMedia('(max-width: 979px)').matches;
+  // On phones, put the venue at the very top of the screen at the start of each request.
+  function toRoom() { if (phoneLayout()) { const st = $('#stage'); if (st) window.scrollTo({ top: Math.max(0, st.getBoundingClientRect().top + window.scrollY) }); } }
+
   function render() {
     stopClock();
     stopCountdown();
+    document.body.classList.toggle('cc-round', S.phase === 'round');
     if (S.phase === 'start') return renderStart();
     if (S.phase === 'done') return renderEnd();
     return renderRound();
@@ -204,6 +225,7 @@
     S.startedAt = now();
     save();
     render();
+    toRoom();
   }
 
   function renderRound() {
@@ -214,7 +236,7 @@
     view.innerHTML = `
       <div class="stack">
         ${meterHTML()}
-        <p class="muted" style="margin:0">Request ${i + 1} of ${reqs().length}</p>
+        <p class="muted round-count" style="margin:0">Request ${i + 1} of ${reqs().length}</p>
         <article class="request" aria-labelledby="req-text">
           <span class="avatar" aria-hidden="true">${esc(initials(r.name))}</span>
           <div>
@@ -332,6 +354,7 @@
       S.startedAt = now();
       save();
       render();
+      if (phoneLayout()) { toRoom(); return; }
     } else {
       S.phase = 'done';
       save();

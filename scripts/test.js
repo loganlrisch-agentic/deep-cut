@@ -331,7 +331,7 @@ async function main() {
     check('about page is served', r.status === 200);
     for (const [page, img] of [['/', 'hub'], ['/deep-cut/', 'deep-cut'], ['/crowd-control/', 'crowd-control'], ['/rewind/', 'rewind'], ['/lip-sync/', 'lip-sync'], ['/throwback/', 'throwback'], ['/about.html', 'hub']]) {
       const html = String((await call(base, 'GET', page)).data);
-      const ok = html.includes(`<meta property="og:image" content="https://deepcutdaily.com/og/${img}.jpg">`) && html.includes('summary_large_image');
+      const ok = html.includes(`<meta property="og:image" content="https://deepcutdaily.com/og/${img}.jpg?v=2">`) && html.includes('summary_large_image');
       const res = await fetch(`${base}/og/${img}.jpg`);
       check(`${page} has a link preview image`, ok && res.ok && res.headers.get('content-type') === 'image/jpeg');
     }
