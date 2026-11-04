@@ -81,6 +81,21 @@
       "source": "/riffle/:path*",
       "destination": "/",
       "permanent": false
+    },
+    {
+      "source": "/four-on-the-floor",
+      "destination": "/",
+      "permanent": false
+    },
+    {
+      "source": "/four-on-the-floor/",
+      "destination": "/",
+      "permanent": false
+    },
+    {
+      "source": "/four-on-the-floor/:path*",
+      "destination": "/",
+      "permanent": false
     }
   ]
 }

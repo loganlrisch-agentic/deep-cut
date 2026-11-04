@@ -1,11 +1,11 @@
 # Deep Cut Daily
 
-Five free daily music games at deepcutdaily.com: Deep Cut, Crowd Control, Rewind, Lip Sync and Four on the Floor.
+Five free daily music games at deepcutdaily.com: Deep Cut, Crowd Control, Rewind, Lip Sync and Throwback.
 
 - **raia** runs two agents: the writer makes every game's daily puzzle, and the judge scores Deep Cut answers and Crowd Control song picks.
 - **Vercel** hosts the site and runs the `api/` functions, plus a nightly job (about 9 PM Eastern) that makes tomorrow's puzzles. If it ever misses, the first visitor of the day triggers that game's puzzle.
 - **Upstash Redis** stores each puzzle, every verdict, the score spreads and the email list, so a repeated answer never costs a second raia call.
-- **MusicBrainz** double-checks Rewind's release years and every name in Lip Sync.
+- **MusicBrainz** double-checks the release years in Rewind and Throwback and every name in Lip Sync.
 
 ## Run it locally
 
@@ -24,13 +24,13 @@ To use your real agent locally, copy `.env.example` to `.env.local` and fill in 
 | Path | What it does |
 | --- | --- |
 | `public/index.html` | The hub that lists every game |
-| `public/deep-cut/`, `crowd-control/`, `rewind/`, `lip-sync/`, `four-on-the-floor/` | One page per game (HTML, CSS and JavaScript, no build step) |
+| `public/deep-cut/`, `crowd-control/`, `rewind/`, `lip-sync/`, `throwback/` | One page per game (HTML, CSS and JavaScript, no build step) |
 | `public/shared.css`, `public/shared.js` | Look, email sign-up, practice mode, share and score bars used by every game |
 | `public/about.html` | Scoring and privacy page |
 | `api/today.js` | `GET` today's prompts and the scoring tiers |
 | `api/judge.js` | `POST {date, index, answer}`: saved verdict first, raia second |
 | `api/results.js` | `POST {date, score, playerId, practice?}` after a finished game: records the score once, returns today's score spread and raia's example answers |
-| `api/puzzle.js` | `GET ?game=` today's puzzle for Crowd Control, Rewind, Lip Sync or Four on the Floor; `POST` records a finished game |
+| `api/puzzle.js` | `GET ?game=` today's puzzle for Crowd Control, Rewind, Lip Sync or Throwback; `POST` records a finished game |
 | `api/subscribe.js` | `POST` adds an email; `GET ?key=ADMIN_SECRET` downloads the list as CSV |
 | `lib/puzzles/` | One file per puzzle game, plus the shared engine that makes, checks and stores them |
 | `api/cron/generate.js` | `GET` for the Vercel Cron backup |
@@ -42,7 +42,7 @@ To use your real agent locally, copy `.env.example` to `.env.local` and fill in 
 | `raia/tasks/examples.md` | Rules for the end-of-game example answers, sent only with examples calls |
 | `raia/tasks/crowd.md`, `crowd-judge.md` | Crowd Control: writing the gig, judging song picks |
 | `raia/tasks/lipsync.md` | Lip Sync: themed rounds of three real names and one fake (all checked against MusicBrainz) |
-| `raia/tasks/four.md`, `four-review.md` | Four on the Floor: writing the groups, fact-checking them |
+| `raia/tasks/throwback.md` | Throwback: eight songs from smash hit to deep cut (years checked against MusicBrainz) |
 | `raia/tasks/rewind.md` | Rewind: picking five songs and years (checked against MusicBrainz) |
 | `raia/writer-instructions.md`, `raia/judge-instructions.md` | Paste into the writer and judge agents' Instructions |
 | `raia/test-messages.md` | How to test the agent in Copilot and with `npm run raia-check` |

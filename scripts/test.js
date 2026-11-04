@@ -105,8 +105,7 @@ async function main() {
     console.log('Two agents');
     const genKeys = mock.prompts.map((p, i) => (/^TASK: GENERATE$/m.test(p) ? mock.keys[i] : null)).filter(Boolean);
     check('the writer agent makes the games', genKeys.length > 0 && genKeys.every((k) => k === 'writer-key'), JSON.stringify(genKeys));
-    const puzzleCalls = mock.prompts.map((p, i) => (/^TASK: (LIPSYNC|CROWD|FOUR|REVIEW|REWIND)$/m.test(p) ? i : -1)).filter((i) => i >= 0);
-    check('Four on the Floor gets a fact-check pass', mock.prompts.some((p) => /^TASK: REVIEW$/m.test(p) && p.includes('Rules for TASK: REVIEW')));
+    const puzzleCalls = mock.prompts.map((p, i) => (/^TASK: (LIPSYNC|CROWD|THROWBACK|REWIND)$/m.test(p) ? i : -1)).filter((i) => i >= 0);
     check('the writer agent makes the puzzle games', puzzleCalls.length >= 1 && puzzleCalls.every((i) => mock.keys[i] === 'writer-key'));
     const exIdx = mock.prompts.map((p, i) => (/^TASK: EXAMPLES$/m.test(p) ? i : -1)).filter((i) => i >= 0);
     check('the nightly job also makes the examples', exIdx.length >= 1);
@@ -247,18 +246,27 @@ async function main() {
       check('old Riffle links go to the hub', res.status >= 300 && res.status < 400 && res.headers.get('location') === '/');
     }
 
-    console.log('Four on the Floor');
-    r = await call(base, 'GET', '/api/puzzle?game=four');
-    const groups = r.data.puzzle && r.data.puzzle.groups;
-    check('the nightly job made today\'s Four on the Floor', r.status === 200 && groups.length === 4 && groups.every((g) => g.items.length === 4), JSON.stringify(r.data).slice(0, 160));
-    check('groups run from level 1 to 4', groups.map((g) => g.level).join() === '1,2,3,4');
-    r = await call(base, 'POST', '/api/puzzle', { body: { game: 'four', date: today, score: 1, playerId: 'fourplayer01' } });
-    check('a Four on the Floor score is recorded', r.status === 200 && r.data.scores.counts['1'] === 1);
+    console.log('Throwback');
+    r = await call(base, 'GET', '/api/puzzle?game=throwback');
+    const tb = r.data.puzzle && r.data.puzzle.songs;
+    check('the nightly job made today\'s Throwback', r.status === 200 && tb.length === 5, JSON.stringify(r.data).slice(0, 160));
+    check('Throwback keeps songs in order from hit to deep cut', tb.map((x) => x.title).join() === 'Billie Jean,Wonderwall,Dreams,Pink Moon,Little Dark Age', tb.map((x) => x.title).join());
+    check('a song the database can\'t find is skipped', !tb.some((x) => x.title === 'Not A Real Song'));
+    check('a wrong year is corrected', tb[0].year === 1983 && tb[0].writerYear === 1982);
+    check('every kept year was checked', tb.every((x) => x.checked));
     {
-      const four = (await import('../lib/puzzles/four.js')).default;
-      let msg = '';
-      try { four.parse({ groups: [{ name: 'A', items: ['x', 'y', 'z', 'w'] }, { name: 'B', items: ['x', 'b', 'c', 'd'] }, { name: 'C', items: ['e', 'f', 'g', 'h'] }, { name: 'D', items: ['i', 'j', 'k', 'l'] }] }); } catch (e) { msg = e.message; }
-      check('a repeated tile is caught', /more than once/.test(msg), msg);
+      const { pointsFor } = await import('../lib/puzzles/throwback.js');
+      check('scoring: exact is 100, 1 off is 95, 10 off is 50, 25 off is 0', pointsFor(1983, 1983) === 100 && pointsFor(1984, 1983) === 95 && pointsFor(1973, 1983) === 50 && pointsFor(2008, 1983) === 0);
+    }
+    r = await call(base, 'POST', '/api/puzzle', { body: { game: 'throwback', date: today, score: 430, playerId: 'throwback001' } });
+    check('a Throwback score is recorded', r.status === 200 && r.data.scores.counts['430'] === 1);
+    r = await call(base, 'POST', '/api/puzzle', { body: { game: 'throwback', date: today, score: 433, playerId: 'throwback002' } });
+    check('an impossible Throwback score is refused', r.status === 400);
+    r = await call(base, 'GET', '/api/puzzle?game=four');
+    check('Four on the Floor is retired', r.status === 404);
+    {
+      const res = await fetch(`${base}/four-on-the-floor/`, { redirect: 'manual' });
+      check('old Four on the Floor links go to the hub', res.status >= 300 && res.status < 400 && res.headers.get('location') === '/');
     }
 
     console.log('Rewind');
@@ -304,7 +312,7 @@ async function main() {
     check('security headers are set', String(r.headers.get('content-security-policy')).includes("default-src 'self'"));
     r = await call(base, 'GET', '/about.html');
     check('about page is served', r.status === 200);
-    for (const [page, img] of [['/', 'hub'], ['/deep-cut/', 'deep-cut'], ['/crowd-control/', 'crowd-control'], ['/rewind/', 'rewind'], ['/lip-sync/', 'lip-sync'], ['/four-on-the-floor/', 'four-on-the-floor'], ['/about.html', 'hub']]) {
+    for (const [page, img] of [['/', 'hub'], ['/deep-cut/', 'deep-cut'], ['/crowd-control/', 'crowd-control'], ['/rewind/', 'rewind'], ['/lip-sync/', 'lip-sync'], ['/throwback/', 'throwback'], ['/about.html', 'hub']]) {
       const html = String((await call(base, 'GET', page)).data);
       const ok = html.includes(`<meta property="og:image" content="https://deepcutdaily.com/og/${img}.jpg">`) && html.includes('summary_large_image');
       const res = await fetch(`${base}/og/${img}.jpg`);

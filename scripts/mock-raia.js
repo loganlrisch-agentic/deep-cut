@@ -120,16 +120,6 @@ function crowdJudge(prompt) {
   return JSON.stringify({ valid: true, tier: tiers[hash(n) % tiers.length], canonical: `${titleCase(song)} - Mock Artist`, reaction: 'Mock judge: the crowd sings along.' });
 }
 
-function four(prompt) {
-  const date = (prompt.match(/Date: (\S+)/) || [])[1] || '';
-  const tag = date.slice(5);
-  return JSON.stringify({ groups: [
-    { name: `Instruments you blow into ${tag}`, level: 1, items: ['Trumpet', 'Flute', 'Saxophone', 'Harmonica'] },
-    { name: `Bands named after places ${tag}`, level: 2, items: ['Boston', 'Chicago', 'Kansas', 'Alabama'] },
-    { name: `Songs with a color in the title ${tag}`, level: 3, items: ['Purple Rain', 'Yellow', 'Back in Black', 'Blue Monday'] },
-    { name: `Artists known by one name ${tag}`, level: 4, items: ['Adele', 'Prince', 'Shakira', 'Usher'] },
-  ] });
-}
 
 function rewind(prompt) {
   const date = (prompt.match(/Date: (\S+)/) || [])[1] || '';
@@ -159,7 +149,14 @@ function lipsync(prompt) {
 }
 
 const MB_ARTISTS = new Set(['blur', 'pulp', 'suede', 'nirvana', 'soundgarden', 'can', 'neu', 'faust', 'kraftwerk', 'supremes', 'temptations', 'marvin gaye', 'slowdive', 'ride', 'lush', 'prince', 'radiohead']);
-const MB_SONGS = new Set(['purple rain|prince', 'kiss|prince', 'raspberry beret|prince', 'billie jean|michael jackson']);
+// title|artist -> first release date
+const MB_SONGS = new Map([
+  ['purple rain|prince', '1984-06-25'], ['kiss|prince', '1986-02-05'], ['raspberry beret|prince', '1985-05-15'],
+  ['wonderwall|oasis', '1995-10-30'], ['dreams|fleetwood mac', '1977-02-04'], ['pink moon|nick drake', '1972-02-25'],
+  ['little dark age|mgmt', '2017-10-17'], ['ceremony|new order', '1981-03-01'],
+  ['hey ya|outkast', '2003-08-25'], ['dancing queen|abba', '1976-08-16'], ['creep|radiohead', '1992-09-21'],
+  ['roxanne|police', '1978-04-07'], ['motion sickness|phoebe bridgers', '2017-01-11'],
+]);
 const MB_ALBUMS = new Set(['ok computer|radiohead', 'kid a|radiohead', 'amnesiac|radiohead']);
 const quoted = (q, field) => ((q.match(new RegExp(`${field}:"([^"]*)"`)) || [])[1] || '');
 
@@ -178,7 +175,8 @@ function musicbrainz(url) {
   if (!/recording:"Billie Jean"/.test(q)) {
     const title = quoted(q, 'recording');
     const artist = quoted(q, 'artist');
-    return { recordings: MB_SONGS.has(`${norm(title)}|${norm(artist)}`) ? [{ title, 'first-release-date': '1984-06-25', 'artist-credit': [{ name: artist }] }] : [] };
+    const date = MB_SONGS.get(`${norm(title)}|${norm(artist)}`);
+    return { recordings: date ? [{ title, 'first-release-date': date, 'artist-credit': [{ name: artist }] }] : [] };
   }
   if (/recording:"Billie Jean"/.test(q)) {
     return { recordings: [
@@ -189,6 +187,31 @@ function musicbrainz(url) {
   return { recordings: [] };
 }
 
+// Eight Throwback songs: Billie Jean comes back as 1983 (writer said 1982), and the made-up
+// "Not A Real Song" isn't in the database, so the site keeps 1, 2, 3, 5 and 6.
+function throwback(prompt) {
+  // A second set for the next day, so the "no repeats" rule has something new to use.
+  if (/- Billie Jean - Michael Jackson/.test(prompt)) {
+    return JSON.stringify({ songs: [
+      { title: 'Hey Ya!', artist: 'OutKast', year: 2003 },
+      { title: 'Dancing Queen', artist: 'ABBA', year: 1976 },
+      { title: 'Creep', artist: 'Radiohead', year: 1992 },
+      { title: 'Roxanne', artist: 'The Police', year: 1978 },
+      { title: 'Motion Sickness', artist: 'Phoebe Bridgers', year: 2017 },
+    ] });
+  }
+  return JSON.stringify({ songs: [
+    { title: 'Billie Jean', artist: 'Michael Jackson', year: 1982 },
+    { title: 'Wonderwall', artist: 'Oasis', year: 1995 },
+    { title: 'Dreams', artist: 'Fleetwood Mac', year: 1977 },
+    { title: 'Not A Real Song', artist: 'Kelly Clarkson', year: 2004 },
+    { title: 'Pink Moon', artist: 'Nick Drake', year: 1972 },
+    { title: 'Little Dark Age', artist: 'MGMT', year: 2017 },
+    { title: 'Ceremony', artist: 'New Order', year: 1981 },
+    { title: 'Two-Headed Boy', artist: 'Neutral Milk Hotel', year: 1998 },
+  ] });
+}
+
 function reply(prompt) {
   const text = String(prompt || '');
   let response = '{"error":"unknown task"}';
@@ -196,10 +219,9 @@ function reply(prompt) {
   else if (/^TASK: JUDGE$/m.test(text) && /Rules for TASK: JUDGE \(Crowd Control\)/.test(text)) response = crowdJudge(text);
   else if (/^TASK: JUDGE$/m.test(text)) response = judge(text);
   else if (/^TASK: CROWD$/m.test(text)) response = crowd(text);
-  else if (/^TASK: FOUR$/m.test(text)) response = four(text);
   else if (/^TASK: REWIND$/m.test(text)) response = rewind(text);
   else if (/^TASK: LIPSYNC$/m.test(text)) response = lipsync(text);
-  else if (/^TASK: REVIEW$/m.test(text)) response = /REJECT/.test(text) ? '{"ok":false,"problems":["mock problem"]}' : '{"ok":true}';
+  else if (/^TASK: THROWBACK$/m.test(text)) response = throwback(text);
   else if (/^TASK: EXAMPLES$/m.test(text)) response = examples(text);
   return { status: 'completed', totalTokens: 300 + text.length, response, error: null };
 }

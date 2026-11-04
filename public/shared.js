@@ -201,7 +201,7 @@
     { id: 'crowd', name: 'Crowd Control', url: '/crowd-control/', blurb: "You're the DJ. Five requests, keep the floor full.", done: (d) => { const s = local.get(`deepcut:v1:crowd:${d}`); return Boolean(s && s.phase === 'done'); } },
     { id: 'rewind', name: 'Rewind', url: '/rewind/', blurb: 'Build a timeline of five songs, one at a time.', done: (d) => { const s = local.get(`deepcut:v1:rewind:${d}`); return Boolean(s && s.done); } },
     { id: 'lipsync', name: 'Lip Sync', url: '/lip-sync/', blurb: 'Four names, one is faking it. Spot the fake.', done: (d) => { const s = local.get(`deepcut:v1:lipsync:${d}`); return Boolean(s && s.done); } },
-    { id: 'four', name: 'Four on the Floor', url: '/four-on-the-floor/', blurb: 'Sort 16 music tiles into four hidden groups.', done: (d) => { const s = local.get(`deepcut:v1:four:${d}`); return Boolean(s && s.done); } },
+    { id: 'throwback', name: 'Throwback', url: '/throwback/', blurb: 'Guess the year each song came out, hit to deep cut.', done: (d) => { const s = local.get(`deepcut:v1:throwback:${d}`); return Boolean(s && s.done); } },
   ];
 
   // Shows the other games, the ones not played yet today first.
