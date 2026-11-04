@@ -181,10 +181,14 @@ async function main() {
 
     console.log('Static site');
     r = await call(base, 'GET', '/');
-    check('home page is served', r.status === 200 && String(r.data).includes('<title>Deep Cut</title>'));
+    check('home page is served', r.status === 200 && String(r.data).includes('<title>Deep Cut: Daily Music Trivia Game</title>'));
     check('security headers are set', String(r.headers.get('content-security-policy')).includes("default-src 'self'"));
     r = await call(base, 'GET', '/about.html');
     check('about page is served', r.status === 200);
+    r = await call(base, 'GET', '/robots.txt');
+    check('robots.txt points to the sitemap', r.status === 200 && String(r.data).includes('Sitemap: https://deepcutdaily.com/sitemap.xml'));
+    r = await call(base, 'GET', '/sitemap.xml');
+    check('sitemap is served', r.status === 200 && String(r.data).includes('<loc>https://deepcutdaily.com/</loc>'));
   } finally {
     child.kill();
     await mock.close();
