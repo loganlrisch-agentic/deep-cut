@@ -301,6 +301,12 @@ async function main() {
     check('security headers are set', String(r.headers.get('content-security-policy')).includes("default-src 'self'"));
     r = await call(base, 'GET', '/about.html');
     check('about page is served', r.status === 200);
+    for (const [page, img] of [['/', 'hub'], ['/deep-cut/', 'deep-cut'], ['/crowd-control/', 'crowd-control'], ['/rewind/', 'rewind'], ['/riffle/', 'riffle'], ['/four-on-the-floor/', 'four-on-the-floor'], ['/about.html', 'hub']]) {
+      const html = String((await call(base, 'GET', page)).data);
+      const ok = html.includes(`<meta property="og:image" content="https://deepcutdaily.com/og/${img}.jpg">`) && html.includes('summary_large_image');
+      const res = await fetch(`${base}/og/${img}.jpg`);
+      check(`${page} has a link preview image`, ok && res.ok && res.headers.get('content-type') === 'image/jpeg');
+    }
     r = await call(base, 'GET', '/robots.txt');
     check('robots.txt points to the sitemap', r.status === 200 && String(r.data).includes('Sitemap: https://deepcutdaily.com/sitemap.xml'));
     r = await call(base, 'GET', '/sitemap.xml');
