@@ -78,10 +78,10 @@
 .p.dance .arr { animation: arm-r calc(var(--beat) * 2) ease-in-out infinite alternate; animation-delay: var(--dl); }
 @keyframes arm-l { from { transform: rotate(30deg); } to { transform: rotate(150deg); } }
 @keyframes arm-r { from { transform: rotate(-150deg); } to { transform: rotate(-30deg); } }
-.venue.hype .p.dance .pb { animation-name: jump; }
+.venue.hype .p.dance:not([class*="mv-"]) .pb { animation-name: jump; }
 @keyframes jump { 0% { transform: translateY(0) rotate(-4deg); } 100% { transform: translateY(-24%) rotate(4deg); } }
-.venue.hype .p.dance .al { animation: none; transform: rotate(165deg); }
-.venue.hype .p.dance .arr { animation: none; transform: rotate(-165deg); }
+.venue.hype .p.dance:not([class*="mv-"]) .al { animation: none; transform: rotate(165deg); }
+.venue.hype .p.dance:not([class*="mv-"]) .arr { animation: none; transform: rotate(-165deg); }
 .p.walk .pb { animation: step 0.3s ease-in-out infinite alternate; }
 @keyframes step { from { transform: translateY(0) rotate(-3deg); } to { transform: translateY(-6%) rotate(3deg); } }
 .p.run .pb { animation: step 0.13s linear infinite alternate; }
@@ -467,3 +467,153 @@
 .beachball { position: absolute; width: 3.4cqw; height: 3.4cqw; border-radius: 50%; background: conic-gradient(#ff4d4d 0 60deg, #fff 60deg 120deg, #2e7dd8 120deg 180deg, #fff 180deg 240deg, #ffd23f 240deg 300deg, #fff 300deg); box-shadow: inset -0.5cqw -0.5cqw 0 rgba(0, 0, 0, 0.15); }
 .swarm { position: absolute; font-size: max(14px, 2.6cqw); line-height: 1; }
 .callout { position: absolute; padding: 0.3em 0.6em; border-radius: 0.6em; background: #fff; color: #111; font: 900 max(12px, 2.6cqw)/1 var(--display, system-ui); white-space: nowrap; transform: translate(-50%, 0) rotate(-4deg); box-shadow: 0 2px 8px rgba(0, 0, 0, 0.4); animation: stamp 0.3s cubic-bezier(.2, 1.6, .4, 1) both; }
+
+/* ---- Real dance moves. Each dancer gets a move class (mv-*) that animates the body, arms and legs together. ---- */
+.lg { position: relative; background: none; }
+.lg i { position: absolute; top: 0; width: 0.85cqw; height: 100%; border-radius: 0.2cqw 0.2cqw 0.3cqw 0.3cqw; background: var(--pt); transform-origin: 50% 0.2cqw; }
+.lg .lgl { left: 0.05cqw; }
+.lg .lgr { right: 0.05cqw; }
+.lg i::after { content: ""; position: absolute; bottom: -0.3cqw; left: -0.15cqw; width: 1.1cqw; height: 0.45cqw; border-radius: 0.3cqw 0.3cqw 0.15cqw 0.15cqw; background: #1b1b1b; }
+.lg .lgr::after { left: auto; right: -0.15cqw; }
+.ar::after { content: ""; position: absolute; left: 50%; bottom: -0.35cqw; width: 0.8cqw; height: 0.8cqw; border-radius: 50%; background: var(--sk); transform: translateX(-50%); }
+.p.skeleton .lg { background: none; }
+.p.skeleton .lg i { background: #f4f4f0; }
+.scene-ballroom .p:is(.v1, .v3) .lg i, .scene-haunted .p.v2 .lg i { visibility: hidden; }
+.hd { transform-origin: 50% 100%; }
+
+/* Walking and running move the legs too. */
+@keyframes leg-a { from { transform: rotate(-24deg); } to { transform: rotate(24deg); } }
+.p:is(.walk, .run) .lgl { animation: leg-a 0.3s ease-in-out infinite alternate; }
+.p:is(.walk, .run) .lgr { animation: leg-a 0.3s ease-in-out infinite alternate-reverse; }
+.p.run .lg i { animation-duration: 0.13s !important; }
+.p.run .lgl { transform: rotate(30deg); }
+
+/* The basic bounce, for anyone without a move. */
+@keyframes leg-s { from { transform: rotate(-9deg); } to { transform: rotate(9deg); } }
+.p.dance .lgl { animation: leg-s var(--beat) ease-in-out infinite alternate; animation-delay: var(--dl); }
+.p.dance .lgr { animation: leg-s var(--beat) ease-in-out infinite alternate-reverse; animation-delay: var(--dl); }
+
+/* Charlie Brown: kick one leg out, then the other, arms swinging. */
+.p.dance.mv-charlie .pb { animation: cb-body calc(var(--beat) * 2) ease-in-out infinite; }
+.p.dance.mv-charlie .lgl { animation: cb-legl calc(var(--beat) * 2) ease-in-out infinite; }
+.p.dance.mv-charlie .lgr { animation: cb-legr calc(var(--beat) * 2) ease-in-out infinite; }
+.p.dance.mv-charlie .al { animation: cb-arm calc(var(--beat) * 2) ease-in-out infinite; }
+.p.dance.mv-charlie .arr { animation: cb-arm-r calc(var(--beat) * 2) ease-in-out infinite; }
+@keyframes cb-body { 0%, 50%, 100% { transform: translateY(0) rotate(0); } 25% { transform: translate(8%, -8%) rotate(-7deg); } 75% { transform: translate(-8%, -8%) rotate(7deg); } }
+@keyframes cb-legl { 0%, 50%, 100% { transform: rotate(0); } 25% { transform: rotate(62deg); } }
+@keyframes cb-legr { 0%, 50%, 100% { transform: rotate(0); } 75% { transform: rotate(-62deg); } }
+@keyframes cb-arm { 0%, 100% { transform: rotate(-40deg); } 50% { transform: rotate(60deg); } }
+@keyframes cb-arm-r { 0%, 100% { transform: rotate(-60deg); } 50% { transform: rotate(40deg); } }
+
+/* Disco point: hand on hip, the other arm points up, then down across. */
+.p.dance.mv-disco .pb { animation: disco-hip calc(var(--beat) * 2) ease-in-out infinite; }
+.p.dance.mv-disco .al { animation: none; transform: rotate(38deg) scaleY(0.75); }
+.p.dance.mv-disco .arr { animation: disco-point calc(var(--beat) * 2) cubic-bezier(.7, 0, .3, 1) infinite; }
+.p.dance.mv-disco .lgr { animation: disco-leg calc(var(--beat) * 2) ease-in-out infinite; }
+.p.dance.mv-disco .lgl { animation: none; transform: rotate(4deg); }
+@keyframes disco-hip { 0%, 100% { transform: translateX(-6%) rotate(-4deg); } 50% { transform: translateX(6%) rotate(5deg); } }
+@keyframes disco-point { 0%, 40% { transform: rotate(-155deg); } 50%, 90% { transform: rotate(-35deg); } 100% { transform: rotate(-155deg); } }
+@keyframes disco-leg { 0%, 40% { transform: rotate(-22deg); } 50%, 90% { transform: rotate(-4deg); } 100% { transform: rotate(-22deg); } }
+
+/* The Twist: low, hips twisting, arms swinging the same way. */
+.p.dance.mv-twist .pb { animation: twist-body var(--beat) ease-in-out infinite alternate; transform-origin: 50% 100%; }
+.p.dance.mv-twist .al { animation: twist-al var(--beat) ease-in-out infinite alternate; }
+.p.dance.mv-twist .arr { animation: twist-ar var(--beat) ease-in-out infinite alternate; }
+.p.dance.mv-twist .lg i { animation: twist-leg var(--beat) ease-in-out infinite alternate; }
+@keyframes twist-body { from { transform: translateY(6%) skewX(-12deg) rotate(-6deg); } to { transform: translateY(6%) skewX(12deg) rotate(6deg); } }
+@keyframes twist-al { from { transform: rotate(80deg); } to { transform: rotate(20deg); } }
+@keyframes twist-ar { from { transform: rotate(-20deg); } to { transform: rotate(-80deg); } }
+@keyframes twist-leg { from { transform: rotate(18deg); } to { transform: rotate(-18deg); } }
+
+/* Running man: legs stepping back, arms pumping. */
+.p.dance.mv-running .pb { animation: run-bob calc(var(--beat) / 2) ease-in-out infinite alternate; }
+.p.dance.mv-running .lgl { animation: leg-big var(--beat) ease-in-out infinite alternate; }
+.p.dance.mv-running .lgr { animation: leg-big var(--beat) ease-in-out infinite alternate-reverse; }
+.p.dance.mv-running .al { animation: pump var(--beat) ease-in-out infinite alternate; }
+.p.dance.mv-running .arr { animation: pump-r var(--beat) ease-in-out infinite alternate; }
+@keyframes run-bob { from { transform: translateY(0); } to { transform: translateY(-7%); } }
+@keyframes leg-big { from { transform: rotate(-38deg); } to { transform: rotate(30deg); } }
+@keyframes pump { from { transform: rotate(-50deg) scaleY(0.8); } to { transform: rotate(70deg) scaleY(0.8); } }
+@keyframes pump-r { from { transform: rotate(-70deg) scaleY(0.8); } to { transform: rotate(50deg) scaleY(0.8); } }
+
+/* The robot: stiff snaps on the beat. */
+.p.dance.mv-robot .pb { animation: robot-body calc(var(--beat) * 4) steps(1) infinite; }
+.p.dance.mv-robot .al { animation: robot-al calc(var(--beat) * 4) steps(1) infinite; }
+.p.dance.mv-robot .arr { animation: robot-ar calc(var(--beat) * 4) steps(1) infinite; }
+.p.dance.mv-robot .lgl { animation: robot-leg calc(var(--beat) * 4) steps(1) infinite; }
+.p.dance.mv-robot .lgr { animation: none; transform: none; }
+@keyframes robot-body { 0% { transform: rotate(0); } 25% { transform: rotate(-9deg); } 50% { transform: translateY(-4%); } 75% { transform: rotate(9deg); } }
+@keyframes robot-al { 0% { transform: rotate(90deg); } 25% { transform: rotate(180deg); } 50% { transform: rotate(90deg); } 75% { transform: rotate(0deg); } }
+@keyframes robot-ar { 0% { transform: rotate(-90deg); } 25% { transform: rotate(0deg); } 50% { transform: rotate(-180deg); } 75% { transform: rotate(-90deg); } }
+@keyframes robot-leg { 0% { transform: rotate(0); } 25% { transform: rotate(28deg); } 50% { transform: rotate(0); } 75% { transform: rotate(14deg); } }
+
+/* Pogo: both arms up, jumping as high as possible. */
+.p.dance.mv-pogo .pb { animation: pogo var(--beat) cubic-bezier(.3, 0, .7, 1) infinite; transform-origin: 50% 100%; }
+.p.dance.mv-pogo .al { animation: arms-up-l var(--beat) ease-in-out infinite alternate; }
+.p.dance.mv-pogo .arr { animation: arms-up-r var(--beat) ease-in-out infinite alternate; }
+.p.dance.mv-pogo .lgl { animation: tuck-l var(--beat) ease-in-out infinite; }
+.p.dance.mv-pogo .lgr { animation: tuck-r var(--beat) ease-in-out infinite; }
+@keyframes pogo { 0%, 100% { transform: translateY(0) scaleY(0.92); } 50% { transform: translateY(-42%) scaleY(1.04); } }
+@keyframes arms-up-l { from { transform: rotate(160deg); } to { transform: rotate(185deg); } }
+@keyframes arms-up-r { from { transform: rotate(-160deg); } to { transform: rotate(-185deg); } }
+@keyframes tuck-l { 0%, 100% { transform: rotate(0); } 50% { transform: rotate(22deg); } }
+@keyframes tuck-r { 0%, 100% { transform: rotate(0); } 50% { transform: rotate(-22deg); } }
+
+/* The sprinkler: hand behind the head, the other arm out, ticking around. */
+.p.dance.mv-sprinkler .pb { animation: sprinkle calc(var(--beat) * 4) steps(8) infinite alternate; }
+.p.dance.mv-sprinkler .arr { animation: none; transform: rotate(-168deg) scaleY(0.7); }
+.p.dance.mv-sprinkler .al { animation: none; transform: rotate(92deg); }
+.p.dance.mv-sprinkler .lgl { animation: none; transform: rotate(14deg); }
+.p.dance.mv-sprinkler .lgr { animation: leg-s calc(var(--beat) / 2) linear infinite alternate; }
+@keyframes sprinkle { from { transform: rotate(-16deg); } to { transform: rotate(16deg) translateX(10%); } }
+
+/* The floss: arms swing one way while the hips go the other. */
+.p.dance.mv-floss .pb { animation: floss-hips calc(var(--beat) / 2) ease-in-out infinite alternate; }
+.p.dance.mv-floss .al { animation: floss-al calc(var(--beat) / 2) ease-in-out infinite alternate; }
+.p.dance.mv-floss .arr { animation: floss-ar calc(var(--beat) / 2) ease-in-out infinite alternate; }
+@keyframes floss-hips { from { transform: translateX(-16%); } to { transform: translateX(16%); } }
+@keyframes floss-al { from { transform: rotate(-30deg); } to { transform: rotate(40deg); } }
+@keyframes floss-ar { from { transform: rotate(-40deg); } to { transform: rotate(30deg); } }
+
+/* Raise the roof: arms pushing up on every beat. */
+.p.dance.mv-roof .pb { animation: run-bob calc(var(--beat) / 2) ease-in-out infinite alternate; }
+.p.dance.mv-roof .al { animation: roof-l calc(var(--beat) / 2) ease-in-out infinite alternate; }
+.p.dance.mv-roof .arr { animation: roof-r calc(var(--beat) / 2) ease-in-out infinite alternate; }
+@keyframes roof-l { from { transform: rotate(128deg) scaleY(0.8); } to { transform: rotate(178deg); } }
+@keyframes roof-r { from { transform: rotate(-128deg) scaleY(0.8); } to { transform: rotate(-178deg); } }
+
+/* Headbang with one fist up and the other on air guitar. */
+.p.dance.mv-headbang .hd { animation: headbang var(--beat) cubic-bezier(.6, 0, .4, 1) infinite; }
+.p.dance.mv-headbang .pb { animation: run-bob var(--beat) ease-in-out infinite alternate; }
+.p.dance.mv-headbang .al { animation: none; transform: rotate(168deg); }
+.p.dance.mv-headbang .arr { animation: strum calc(var(--beat) / 2) ease-in-out infinite alternate; }
+@keyframes headbang { 0%, 100% { transform: translateY(0) rotate(0); } 45% { transform: translateY(0.7cqw) rotate(22deg); } }
+@keyframes strum { from { transform: rotate(-30deg); } to { transform: rotate(-75deg); } }
+
+/* The spin: arms out, turning all the way around. */
+.p.dance.mv-spin .pb { animation: spin-around calc(var(--beat) * 2) linear infinite; }
+.p.dance.mv-spin .al { animation: none; transform: rotate(95deg); }
+.p.dance.mv-spin .arr { animation: none; transform: rotate(-95deg); }
+@keyframes spin-around { 0%, 100% { transform: scaleX(1); } 25% { transform: scaleX(0.32) translateY(-6%); } 50% { transform: scaleX(-1) translateY(-10%); } 75% { transform: scaleX(0.32) translateY(-6%); } }
+
+/* Breakdance headspin. */
+.p.dance.mv-headspin .pb { animation: headspin calc(var(--beat) * 1.5) linear infinite; }
+.p.dance.mv-headspin .lgl { animation: none; transform: rotate(32deg); }
+.p.dance.mv-headspin .lgr { animation: none; transform: rotate(-32deg); }
+.p.dance.mv-headspin .al { animation: none; transform: rotate(40deg); }
+.p.dance.mv-headspin .arr { animation: none; transform: rotate(-40deg); }
+@keyframes headspin { 0%, 100% { transform: rotate(180deg) scaleX(1); } 25% { transform: rotate(180deg) scaleX(0.32); } 50% { transform: rotate(180deg) scaleX(-1); } 75% { transform: rotate(180deg) scaleX(0.32); } }
+
+/* The moonwalk: gliding backwards, then turning around and gliding back. */
+.p.dance.mv-moonwalk .pb { animation: moonwalk calc(var(--beat) * 8) linear infinite; }
+.p.dance.mv-moonwalk .lgl { animation: leg-a calc(var(--beat) / 2) ease-in-out infinite alternate; }
+.p.dance.mv-moonwalk .lgr { animation: leg-a calc(var(--beat) / 2) ease-in-out infinite alternate-reverse; }
+.p.dance.mv-moonwalk .al { animation: none; transform: rotate(18deg); }
+.p.dance.mv-moonwalk .arr { animation: none; transform: rotate(-60deg) scaleY(0.8); }
+@keyframes moonwalk { 0% { transform: translateX(60%) scaleX(1); } 48% { transform: translateX(-60%) scaleX(1); } 52% { transform: translateX(-60%) scaleX(-1); } 96% { transform: translateX(60%) scaleX(-1); } 100% { transform: translateX(60%) scaleX(1); } }
+
+/* Every limb of a dancer shares the dancer's offset, so the parts stay in sync with each other. */
+.p.dance[class*="mv-"] :is(.pb, .al, .arr, .lgl, .lgr, .hd) { animation-delay: var(--dl); }
+/* Rooms with their own way of moving keep it. */
+.scene-space .p.dance .pb { animation-name: float !important; animation-duration: calc(var(--beat) * 2.4) !important; animation-direction: alternate !important; animation-timing-function: ease-in-out !important; }
+.scene-rink .p.dance .pb { animation-name: glide !important; animation-duration: calc(var(--beat) * 3) !important; animation-direction: alternate !important; animation-timing-function: ease-in-out !important; }

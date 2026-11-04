@@ -460,7 +460,7 @@
       el.style.setProperty('--pt', pick(r, PANTS));
       el.style.setProperty('--dl', `${(-r() * 1).toFixed(2)}s`);
       el.style.setProperty('--hat', pick(r, scene.clothes));
-      el.innerHTML = '<span class="pb"><i class="hd"></i><i class="ar al"></i><i class="ar arr"></i><i class="bd"></i><i class="lg"></i><i class="acc"></i></span><span class="bb"></span>';
+      el.innerHTML = '<span class="pb"><i class="hd"></i><i class="ar al"></i><i class="ar arr"></i><i class="bd"></i><i class="lg"><i class="lgl"></i><i class="lgr"></i></i><i class="acc"></i></span><span class="bb"></span>';
       layer.appendChild(el);
       return { el, x: 50, y: 110, token: 0 };
     }
@@ -492,9 +492,25 @@
       };
       if (delay && !calm()) later(go, delay); else go();
     }
+    let energy = 50;
     function setState(p, state) {
       p.el.classList.remove('dance', 'idle', 'walk', 'run', 'mad');
       p.el.classList.add(state);
+      if (state === 'dance' && !p.el.className.includes('mv-')) setMove(p);
+    }
+    // Dance moves. The more hyped the room, the wilder the moves.
+    const MOVES = {
+      low: ['bounce', 'bounce', 'twist'],
+      mid: ['bounce', 'charlie', 'disco', 'twist', 'running', 'robot', 'floss', 'sprinkler', 'roof'],
+      hype: ['charlie', 'disco', 'running', 'robot', 'pogo', 'pogo', 'floss', 'sprinkler', 'roof', 'headbang', 'spin', 'headspin', 'moonwalk'],
+    };
+    const ALL_MOVES = [...new Set([...MOVES.mid, ...MOVES.hype])].map((m) => `mv-${m}`);
+    function setMove(p, level) {
+      if (p.el.classList.contains('dj') || p.el.classList.contains('side') || p.el.classList.contains('surfer')) return;
+      const pool = MOVES[level || (energy >= 75 ? 'hype' : energy >= 40 ? 'mid' : 'low')];
+      p.el.classList.remove(...ALL_MOVES);
+      const m = pool[Math.floor(Math.random() * pool.length)];
+      if (m !== 'bounce') p.el.classList.add(`mv-${m}`);
     }
     function say(p, text, ms = 1800) {
       const bb = p.el.querySelector('.bb');
@@ -521,9 +537,15 @@
     dj.el.style.zIndex = '300';
     setState(dj, 'dance');
 
-    let energy = 50;
     const reqs = new Map(); // request index -> person
     let riotAnims = [];
+    if (!calm()) {
+      setInterval(() => {
+        if (document.hidden) return;
+        const dancing = [...crowd, ...reqs.values()].filter((c) => c.el.classList.contains('dance'));
+        for (let k = 0; k < 3 && dancing.length; k += 1) setMove(dancing.splice(Math.floor(Math.random() * dancing.length), 1)[0]);
+      }, 2600);
+    }
 
     // The subway: a train rushes past every so often and blows everyone's hair back.
     if (sceneId === 'subway' && !calm()) {
@@ -884,6 +906,7 @@
         if (GOOD[tier]) {
           dancing.slice(0, tier === 'FLOOR_FILLER' ? 6 : 3).forEach((c, k) => later(() => say(c, pick(r, CHEERS[tier]), 1500), 300 + k * 180));
           if (tier === 'FLOOR_FILLER') {
+            [...crowd, ...reqs.values()].forEach((c, k) => later(() => { if (c.el.classList.contains('dance')) setMove(c, 'hype'); }, 200 + k * 60));
             confetti();
             venue.classList.add('filler');
             later(() => venue.classList.remove('filler'), 4500);
