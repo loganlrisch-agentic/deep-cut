@@ -143,3 +143,79 @@
   .venue *, .venue *::before, .venue *::after, .venue { animation: none !important; transition: none !important; }
   .p.dance .al { transform: rotate(150deg); } .p.dance .arr { transform: rotate(-150deg); }
 }
+
+/* ---- Venue extras that move. ---- */
+.drift { animation: drift 90s linear infinite; }
+@keyframes drift { to { transform: translateX(-160px); } }
+.sat { animation: sat 28s linear infinite; }
+@keyframes sat { from { transform: translate(-10px, 22px); } to { transform: translate(175px, 6px); } }
+.strip { animation: twinkle 1.6s ease-in-out infinite alternate; }
+.scene-space .p.dance .pb, .scene-space.hype .p.dance .pb { animation-name: float; animation-duration: calc(var(--beat) * 2.4); }
+@keyframes float { from { transform: translateY(0) rotate(-8deg); } to { transform: translateY(-42%) rotate(8deg); } }
+
+.bat { animation: bat 9s linear infinite; }
+.bat.b2 { animation-delay: -3s; animation-duration: 11s; } .bat.b3 { animation-delay: -6.5s; animation-duration: 8s; }
+@keyframes bat { 0% { transform: translate(-10px, 16px); } 25% { transform: translate(35px, 6px); } 50% { transform: translate(80px, 14px); } 75% { transform: translate(125px, 4px); } 100% { transform: translate(172px, 12px); } }
+.ghost { animation: ghost 24s ease-in-out infinite; opacity: 0.9; }
+@keyframes ghost { 0% { transform: translate(-16px, 14px); } 50% { transform: translate(80px, 10px); } 100% { transform: translate(176px, 15px); } }
+.venue.panic .ghost { animation: ghost-flee 0.9s ease-in forwards; }
+@keyframes ghost-flee { to { transform: translate(190px, -20px) scale(1.4); } }
+.eyes { animation: eyes 4s ease-in-out infinite alternate; }
+@keyframes eyes { from { transform: translateX(-0.5px); } to { transform: translateX(0.5px); } }
+
+.fish { animation: swim 14s linear infinite; }
+.fish.f1 { animation-duration: 12s; } .fish.f2 { animation-duration: 17s; animation-delay: -6s; }
+.fish.f3 { animation-name: swim-back; animation-duration: 15s; animation-delay: -3s; } .fish.f4 { animation-duration: 10s; animation-delay: -8s; }
+@keyframes swim { from { transform: translate(170px, var(--fy)) scaleX(1); } to { transform: translate(-14px, var(--fy)) scaleX(1); } }
+@keyframes swim-back { from { transform: translate(-14px, var(--fy)) scaleX(-1); } to { transform: translate(170px, var(--fy)) scaleX(-1); } }
+.shark { animation: shark 26s linear infinite; animation-delay: -4s; }
+@keyframes shark { 0% { transform: translate(-40px, 20px) scaleX(-1); } 55% { transform: translate(200px, 18px) scaleX(-1); } 100% { transform: translate(200px, 18px) scaleX(-1); } }
+.bubble { animation: rise 6s linear infinite; }
+@keyframes rise { from { transform: translateY(0); opacity: 0.9; } to { transform: translateY(-34px); opacity: 0; } }
+.kelp { transform-box: fill-box; transform-origin: 50% 100%; animation: kelp 3s ease-in-out infinite alternate; }
+@keyframes kelp { from { transform: rotate(-7deg); } to { transform: rotate(7deg); } }
+.caustic { animation: caustic 4s ease-in-out infinite alternate; }
+@keyframes caustic { from { transform: translate(-6px, 0); } to { transform: translate(6px, 2px); } }
+
+.flake { animation: snow 5s linear infinite; }
+@keyframes snow { from { transform: translate(0, 0); } to { transform: translate(3px, 30px); } }
+
+.wheel { transform-box: fill-box; transform-origin: center; animation: wheel 22s linear infinite; }
+@keyframes wheel { to { transform: rotate(360deg); } }
+
+.spot { animation: spot 3.2s ease-in-out infinite alternate; opacity: 0.35; }
+@keyframes spot { from { transform: translate(-14px, -6px); } to { transform: translate(14px, 20px); } }
+.neon { animation: neon 2.2s steps(1) infinite; filter: drop-shadow(0 0 1px currentColor); }
+@keyframes neon { 0%, 100% { opacity: 1; } 92% { opacity: 0.35; } 95% { opacity: 1; } 97% { opacity: 0.5; } }
+.scene-rink .p.dance .pb, .scene-rink.hype .p.dance .pb { animation-name: glide; animation-duration: calc(var(--beat) * 3); }
+@keyframes glide { from { transform: translateX(-70%) rotate(-9deg); } to { transform: translateX(70%) rotate(9deg); } }
+
+.train { transform: translateX(175px); }
+.venue.train-pass .train { animation: train 2.2s linear; }
+@keyframes train { from { transform: translateX(175px); } to { transform: translateX(-335px); } }
+.venue.train-pass .p .hd { border-top-width: 0.95cqw; transform: translateX(-0.35cqw) rotate(-10deg); transition: transform 0.2s; }
+.venue.train-pass .p .pb { filter: brightness(1.06); }
+
+.screen { animation: screen 2.4s steps(1) infinite; }
+.screen.s1 { animation-delay: -0.8s; } .screen.s2 { animation-delay: -1.6s; }
+@keyframes screen { 0% { fill: #2ee6ff; } 33% { fill: #ff2e88; } 66% { fill: #a3e635; } }
+.marquee { animation: twinkle 1.2s ease-in-out infinite alternate; }
+
+.smoke { transform-box: fill-box; transform-origin: center; animation: smoke 5.5s ease-out infinite; }
+@keyframes smoke { from { transform: translate(0, 0) scale(0.6); opacity: 0.8; } to { transform: translate(6px, -16px) scale(2.6); opacity: 0; } }
+.lava { opacity: 0; }
+.venue.panic .lava { animation: lava 1.3s ease-out infinite; }
+@keyframes lava { 0% { transform: translate(0, 0); opacity: 1; } 55% { transform: translate(var(--lx), var(--ly)); opacity: 1; } 100% { transform: translate(calc(var(--lx) * 1.4), 12px); opacity: 0; } }
+.crater { animation: twinkle 1.4s ease-in-out infinite alternate; }
+.venue.panic .crater { fill: #ffd23f; }
+.venue.panic .smoke { animation-duration: 1.6s; fill: #2a2020; }
+
+/* ---- The riot. ---- */
+.booth-front.smashed, .venue.wrecked .booth-front { transform: rotate(-9deg) translateY(30%); background: linear-gradient(#2c2c2c, #0b0b0b); }
+.booth-front.smashed::after, .venue.wrecked .booth-front::after { content: ""; position: absolute; inset: 0; background: linear-gradient(62deg, transparent 45%, #9a9a9a 46%, transparent 47.5%), linear-gradient(-28deg, transparent 55%, #9a9a9a 56%, transparent 57.5%), linear-gradient(100deg, transparent 70%, #777 71%, transparent 72%); }
+.venue.wrecked .deck, .venue.wrecked .laptop, .venue.wrecked .p.dj, .venue.wrecked .p.req { visibility: hidden; }
+.venue.blackout .v-dim { opacity: 0.78; transition: opacity 0.25s; }
+.venue.blackout .v-beams, .venue.blackout .booth-leds { opacity: 0; }
+.venue.blackout .v-glow { inset: 0; opacity: 0.55; mix-blend-mode: screen; animation: police 0.9s steps(1) infinite; }
+@keyframes police { 0% { background: radial-gradient(45% 60% at 28% 45%, #ff1f1f, transparent 70%); } 50% { background: radial-gradient(45% 60% at 72% 45%, #1f6bff, transparent 70%); } }
+.venue.blackout .led, .venue.blackout .tile, .venue.blackout .screen, .venue.blackout .bulb, .venue.blackout .neon { animation: none; opacity: 0.2; }

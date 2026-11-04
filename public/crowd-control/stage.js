@@ -37,6 +37,15 @@
     warehouse: { name: 'Warehouse', clothes: ['#111', '#262626', '#e5e5e5', '#ef4444', '#22c55e', '#3b82f6', '#a855f7', '#facc15'], beams: ['#b4ff3a', '#ff3a6e'], art: warehouse },
     boat: { name: 'Boat', clothes: ['#f4f1ea', '#1d3b6e', '#c8102e', '#7ab8d9', '#f2c14e', '#111', '#2e8b7a', '#e88aa0'], beams: ['#9fd3ff', '#ffe08a'], art: boat },
     house: { name: 'House party', clothes: ['#e85d4a', '#3d8bd9', '#f2c14e', '#5bb381', '#111', '#e9e4da', '#a05bd9', '#ff9f43'], beams: ['#ff9f43', '#a0e7ff'], art: house },
+    space: { name: 'Space station', clothes: ['#d9dde4', '#c0c6d0', '#f4f4f5', '#ff7a1e', '#1d3b6e', '#9aa3b2', '#e9e4da', '#2ee6ff'], beams: ['#2ee6ff', '#a78bfa'], art: space },
+    haunted: { name: 'Haunted mansion', clothes: ['#ff7a1e', '#111', '#6a3d8f', '#3a7a3a', '#f4f4ff', '#8b0000', '#2b2b2b', '#c9a24a'], beams: ['#a3e635', '#a855f7'], art: haunted },
+    aquarium: { name: 'Aquarium', clothes: ['#1d2b53', '#f4efe6', '#0f766e', '#7bdff2', '#111', '#c9a24a', '#6a3d8f', '#ff6f91'], beams: ['#7fd4ff', '#5eead4'], art: aquarium },
+    ski: { name: 'Ski lodge', clothes: ['#c8102e', '#1d3b6e', '#f4efe6', '#2f5a3a', '#f2c14e', '#7a4a2a', '#5a6b8c', '#e88aa0'], beams: ['#ffcf7a', '#ff9f5a'], art: ski },
+    desert: { name: 'Desert festival', clothes: ['#ff6f91', '#ffd166', '#f4efe6', '#06d6a0', '#c46b3f', '#7d5ba6', '#2ee6ff', '#ff9f1c'], beams: ['#ffb347', '#ff6fd8'], art: desert },
+    rink: { name: 'Roller rink', clothes: ['#ff2e88', '#2ee6ff', '#ffd23f', '#a3e635', '#f4f4f5', '#a855f7', '#ff9f1c', '#111'], beams: ['#ff2e88', '#2ee6ff'], art: rink },
+    subway: { name: 'Subway platform', clothes: ['#111', '#3b3b3b', '#c8102e', '#f2c14e', '#e9e4da', '#1d3b6e', '#2f5a3a', '#ff7a1e'], beams: ['#fff0b8', '#ff4d14'], art: subway },
+    arcade: { name: 'Arcade', clothes: ['#ff2e88', '#2ee6ff', '#a855f7', '#ffd23f', '#111', '#f4f4f5', '#a3e635', '#ff9f1c'], beams: ['#a855f7', '#2ee6ff'], art: arcade },
+    volcano: { name: 'Volcano island', clothes: ['#ff6f61', '#ffd166', '#06d6a0', '#f4efe6', '#ff9f1c', '#118ab2', '#e85d4a', '#f78fb3'], beams: ['#ff7a1e', '#ffd166'], art: volcano },
   };
 
   // ---- Backdrops. Shared parts first. ----
@@ -197,6 +206,131 @@
       <path d="M0 40 h22 v-5 a3 3 0 0 1 3 3 v12 h-25 z" fill="#5b3f73"/><path d="M160 40 h-22 v-5 a3 3 0 0 0 -3 3 v12 h25 z" fill="#5b3f73"/>`;
   }
 
+  function space(r) {
+    let drift = '';
+    for (let i = 0; i < 40; i += 1) { const x = r() * 160, y = r() * 42, rad = (0.2 + r() * 0.5).toFixed(2); drift += `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${rad}" fill="#fff"/><circle cx="${(x + 160).toFixed(1)}" cy="${y.toFixed(1)}" r="${rad}" fill="#fff"/>`; }
+    let panels = '';
+    for (let x = 0; x < 160; x += 16) panels += `<rect x="${x + 0.4}" y="31" width="15.2" height="11" fill="#2b3140" stroke="#3e4658" stroke-width="0.4"/><circle cx="${x + 2}" cy="33" r="0.4" fill="#6b7488"/><circle cx="${x + 14}" cy="33" r="0.4" fill="#6b7488"/>`;
+    return `<defs><clipPath id="win"><rect x="8" y="3" width="144" height="27" rx="6"/></clipPath><radialGradient id="earth" cx="0.4" cy="0.35" r="0.7"><stop offset="0" stop-color="#4fa3ff"/><stop offset="0.7" stop-color="#1d5fb8"/><stop offset="1" stop-color="#0d2f66"/></radialGradient></defs>
+      <rect width="160" height="42" fill="#1b2030"/>
+      <g clip-path="url(#win)"><rect width="160" height="42" fill="#03040b"/><g class="drift">${drift}</g>
+        <circle cx="44" cy="38" r="24" fill="#7fc3ff" opacity="0.25"/><circle cx="44" cy="38" r="22" fill="url(#earth)"/>
+        <path d="M30 22 q6 -4 12 0 q4 3 10 1 q-2 6 -10 6 q-8 -1 -12 -7z M50 32 q6 -3 10 2 q-4 4 -10 -2z M28 32 q3 -2 6 1 q-2 3 -6 -1z" fill="#3f9a5a" opacity="0.9"/>
+        <path d="M26 28 q10 -3 22 1" stroke="#fff" stroke-width="1.2" opacity="0.5" fill="none"/>
+        <circle cx="128" cy="11" r="3.4" fill="#d9d6cc"/><circle cx="127" cy="10" r="0.7" fill="#b8b4a8"/>
+        <g class="sat"><rect x="-6" y="-0.8" width="4" height="1.6" fill="#7aa7d9"/><rect x="-1.5" y="-1.2" width="3" height="2.4" fill="#ccc"/><rect x="2" y="-0.8" width="4" height="1.6" fill="#7aa7d9"/></g></g>
+      <rect x="8" y="3" width="144" height="27" rx="6" fill="none" stroke="#8a93a6" stroke-width="1.4"/>
+      ${panels}<rect y="30" width="160" height="1" fill="#2ee6ff" class="strip"/>
+      ${ground('#2d3341', '#1d2230', `${rays(12, '#2ee6ff', 0.25)}${[50, 62, 76, 92].map((y) => `<line x1="${(22 - (y - 42) * 22 / 58).toFixed(1)}" y1="${y}" x2="${(138 + (y - 42) * 22 / 58).toFixed(1)}" y2="${y}" stroke="#2ee6ff" stroke-width="0.25" opacity="0.7"/>`).join('')}`)}`;
+  }
+  function haunted(r) {
+    let dam = '';
+    for (let y = 4; y < 30; y += 6) for (let x = (y % 12 ? 3 : 0); x < 160; x += 6) dam += `<path d="M${x} ${y} l1.2 -1.6 l1.2 1.6 l-1.2 1.6z" fill="#33243f"/>`;
+    const cand = (x) => `<rect x="${x - 0.4}" y="10" width="0.8" height="6" fill="#b08d3a"/><path d="M${x - 4} 12 q4 4 8 0" stroke="#b08d3a" stroke-width="0.6" fill="none"/>${[-4, 0, 4].map((d) => `<rect x="${x + d - 0.5}" y="${d ? 9 : 7.5}" width="1" height="3" fill="#f4efe0"/><path class="flame" d="M${x + d} ${d ? 6.5 : 5} q1 1.2 0 2.4 q-1 -1.2 0 -2.4" fill="#ffb02e"/>`).join('')}`;
+    const web = (x, dir) => `<g stroke="#bdb6c8" stroke-width="0.2" fill="none" opacity="0.7">${[0, 25, 50, 75, 90].map((a) => `<line x1="${x}" y1="0" x2="${(x + dir * Math.cos((a * Math.PI) / 180) * 14).toFixed(1)}" y2="${(Math.sin((a * Math.PI) / 180) * 14).toFixed(1)}"/>`).join('')}${[5, 9, 13].map((rr) => `<path d="M${x + dir * rr} 0 Q${x + dir * rr * 0.8} ${rr * 0.8} ${x} ${rr}"/>`).join('')}</g>`;
+    const bat = (k) => `<path class="bat b${k}" d="M0 0 q1.5 -1.6 3 0 q1.5 -1.6 3 0 q-1.5 0.4 -3 1.4 q-1.5 -1 -3 -1.4z" fill="#0b0710"/>`;
+    const lantern = (x) => `<circle cx="${x}" cy="47" r="3" fill="#ff8a1e"/><path d="M${x - 1.4} 46.4 l0.7 -0.9 l0.7 0.9z M${x + 0.1} 46.4 l0.7 -0.9 l0.7 0.9z M${x - 1.2} 48 q1.2 0.8 2.4 0" fill="#3a1600" stroke="#3a1600" stroke-width="0.3"/><rect x="${x - 0.4}" y="43.6" width="0.8" height="1" fill="#3a5a1a"/>`;
+    return `<rect width="160" height="42" fill="#241a2e"/>${dam}<rect y="30" width="160" height="12" fill="#1a1220"/><line x1="0" y1="30" x2="160" y2="30" stroke="#5a4630" stroke-width="0.8"/>
+      <path d="M16 30 V10 a10 10 0 0 1 22 0 V30Z" fill="#1c2440" stroke="#5a4630" stroke-width="1"/><circle cx="31" cy="11" r="4" fill="#f4ecd0"/><path d="M18 26 q6 -6 4 -12 M22 18 l4 -3 M20 22 l-2 -3" stroke="#0b0710" stroke-width="0.7" fill="none"/>
+      <g class="bats">${bat(1)}${bat(2)}${bat(3)}</g>
+      <rect x="116" y="5" width="22" height="22" fill="#2a1a10" stroke="#b08d3a" stroke-width="1.4"/><ellipse cx="127" cy="14" rx="5" ry="6" fill="#d8c9a8"/><rect x="121" y="19" width="12" height="7" fill="#3a2a40"/>
+      <g class="eyes"><circle cx="125" cy="13" r="0.7" fill="#111"/><circle cx="129" cy="13" r="0.7" fill="#111"/></g>
+      ${cand(54)}${cand(106)}${web(0, 1)}${web(160, -1)}
+      <g class="ghost"><path d="M0 0 q0 -6 5 -6 q5 0 5 6 v6 l-1.6 -1.4 l-1.7 1.4 l-1.7 -1.4 l-1.7 1.4 l-1.7 -1.4 l-1.6 1.4z" fill="#f4f4ff" opacity="0.8"/><circle cx="3.4" cy="-1.5" r="0.7" fill="#222"/><circle cx="6.4" cy="-1.5" r="0.7" fill="#222"/><ellipse cx="5" cy="1.4" rx="1" ry="1.3" fill="#222"/></g>
+      ${ground('#2a1e18', '#3a2a22', `${rays(14, '#2a1e18', 0.4)}<polygon points="40,50 120,50 134,92 26,92" fill="#3c1f4a" opacity="0.8"/>`)}${lantern(16)}${lantern(144)}`;
+  }
+  function aquarium(r) {
+    const fish = (k, c, y, s) => `<g class="fish f${k}" style="--fy:${y}px"><path d="M0 0 q${3 * s} -${2.2 * s} ${6 * s} 0 q-${3 * s} ${2.2 * s} -${6 * s} 0z M${6 * s} 0 l${2 * s} -${1.6 * s} v${3.2 * s}z" fill="${c}"/><circle cx="${1.4 * s}" cy="-${0.3 * s}" r="${0.35 * s}" fill="#111"/></g>`;
+    let bubbles = '';
+    for (let i = 0; i < 12; i += 1) bubbles += `<circle class="bubble" style="animation-delay:${(-r() * 6).toFixed(2)}s;animation-duration:${(4 + r() * 4).toFixed(1)}s" cx="${(10 + r() * 140).toFixed(1)}" cy="36" r="${(0.4 + r() * 0.6).toFixed(2)}" fill="none" stroke="#bfefff" stroke-width="0.25"/>`;
+    let kelp = '';
+    for (let i = 0; i < 9; i += 1) { const x = 8 + i * 18 + r() * 6; kelp += `<path class="kelp" style="animation-delay:${(-r() * 3).toFixed(2)}s" d="M${x.toFixed(1)} 37 q-2 -5 0 -9 q2 -4 0 -8" stroke="#2f8f5b" stroke-width="1.1" fill="none"/>`; }
+    return `<defs><linearGradient id="tank" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1a7bb5"/><stop offset="1" stop-color="#05385c"/></linearGradient><clipPath id="tankclip"><rect x="6" y="2" width="148" height="36" rx="2"/></clipPath></defs>
+      <rect width="160" height="42" fill="#06192a"/>
+      <g clip-path="url(#tankclip)"><rect x="6" y="2" width="148" height="36" fill="url(#tank)"/>
+        ${[20, 60, 100, 140].map((x) => `<polygon class="ray" points="${x},2 ${x + 8},2 ${x + 20},38 ${x - 6},38" fill="#bfefff" opacity="0.08"/>`).join('')}
+        <path d="M6 34 q20 -3 40 0 t40 0 t40 0 t40 0 V38 H6z" fill="#d9c08a"/>${kelp}${bubbles}
+        ${fish(1, '#ffb02e', 10, 1)}${fish(2, '#ff6f91', 18, 0.8)}${fish(3, '#ffe14d', 26, 0.9)}${fish(4, '#7bdff2', 14, 0.7)}
+        <g class="shark"><path d="M0 0 q12 -5 26 -1 l5 -4 l-1 5 q3 1 0 2 l1 5 l-5 -4 q-14 4 -26 -1z M12 -3 l4 -5 l2 4z" fill="#7d8b99"/><circle cx="4" cy="-0.6" r="0.6" fill="#111"/><path d="M6 1.6 h4" stroke="#fff" stroke-width="0.3"/></g></g>
+      <rect x="6" y="2" width="148" height="36" rx="2" fill="none" stroke="#0a1a26" stroke-width="2"/>
+      ${ground('#0b1d2e', '#12304a', `<g class="caustic">${[...Array(7)].map((_, i) => `<path d="M0 ${50 + i * 8} q20 -2 40 0 t40 0 t40 0 t40 0" stroke="#7fd4ff" stroke-width="0.4" fill="none" opacity="0.35"/>`).join('')}</g>`)}`;
+  }
+  function ski(r) {
+    let logs = '';
+    for (let y = 0; y < 42; y += 4) logs += `<rect y="${y}" width="160" height="3.6" rx="1.8" fill="${y % 8 ? '#7a4a2a' : '#6b3f22'}"/>`;
+    let flakes = '';
+    for (let i = 0; i < 26; i += 1) flakes += `<circle class="flake" style="animation-delay:${(-r() * 5).toFixed(2)}s;animation-duration:${(3.5 + r() * 3).toFixed(1)}s" cx="${(8 + r() * 46).toFixed(1)}" cy="${(r() * 4).toFixed(1)}" r="${(0.3 + r() * 0.4).toFixed(2)}" fill="#fff"/>`;
+    return `${logs}<defs><clipPath id="skiwin"><rect x="6" y="4" width="48" height="26"/></clipPath><linearGradient id="skisky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3b4f86"/><stop offset="1" stop-color="#9db4dd"/></linearGradient></defs>
+      <g clip-path="url(#skiwin)"><rect x="6" y="4" width="48" height="26" fill="url(#skisky)"/><path d="M4 30 L18 12 L26 20 L36 8 L50 24 L58 16 V30Z" fill="#e9eef7"/><path d="M14 17 L18 12 L22 16 L19 15z M32 13 L36 8 L40 12 L36 11z" fill="#fff"/><path d="M4 30 L12 24 L20 28 L30 22 L44 28 L58 24 V30Z" fill="#2f4f3a"/>${flakes}</g>
+      <rect x="6" y="4" width="48" height="26" fill="none" stroke="#3f2614" stroke-width="1.4"/><line x1="30" y1="4" x2="30" y2="30" stroke="#3f2614" stroke-width="1"/><line x1="6" y1="17" x2="54" y2="17" stroke="#3f2614" stroke-width="1"/>
+      <path d="M76 3 l8 14 M84 3 l-8 14" stroke="#c8102e" stroke-width="1.2" stroke-linecap="round"/>
+      <rect x="110" y="12" width="40" height="30" fill="#7d7a74"/>${[...Array(5)].map((_, i) => `<rect x="${110 + (i % 2) * 4}" y="${12 + i * 6}" width="40" height="0.5" fill="#5e5b56"/>`).join('')}<rect x="106" y="10" width="48" height="3" fill="#4a2c18"/>
+      <path d="M118 42 v-14 a12 8 0 0 1 24 0 v14z" fill="#1a1210"/><path class="flame" d="M124 42 q2 -10 6 -12 q-1 6 4 4 q2 4 -2 8z" fill="#ff7a1e"/><path class="flame" style="animation-delay:-0.2s" d="M128 42 q1 -6 4 -8 q0 4 3 3 q1 3 -2 5z" fill="#ffd23f"/>
+      ${ground('#6b4426', '#8a5a33', `${rays(14, '#6b4426', 0.4)}<ellipse cx="80" cy="74" rx="40" ry="14" fill="#8b2f2f" opacity="0.85"/><ellipse cx="80" cy="74" rx="34" ry="11" fill="none" stroke="#f4efe6" stroke-width="0.6" stroke-dasharray="2 1.4"/>`)}`;
+  }
+  function desert(r) {
+    const gondolas = [...Array(10)].map((_, i) => { const a = (i / 10) * Math.PI * 2; return `<line x1="0" y1="0" x2="${(Math.cos(a) * 14).toFixed(2)}" y2="${(Math.sin(a) * 14).toFixed(2)}" stroke="#f4efe6" stroke-width="0.35"/><circle cx="${(Math.cos(a) * 14).toFixed(2)}" cy="${(Math.sin(a) * 14).toFixed(2)}" r="1.4" fill="${['#ff6f91', '#ffd23f', '#2ee6ff', '#a3e635', '#ff9f1c'][i % 5]}"/>`; }).join('');
+    const cactus = (x, s) => `<g fill="#2f5a3a"><rect x="${x - 1.2 * s}" y="${42 - 12 * s}" width="${2.4 * s}" height="${12 * s}" rx="${1.2 * s}"/><rect x="${x - 4 * s}" y="${42 - 9 * s}" width="${1.8 * s}" height="${5 * s}" rx="${0.9 * s}"/><rect x="${x + 2.2 * s}" y="${42 - 10 * s}" width="${1.8 * s}" height="${4 * s}" rx="${0.9 * s}"/><rect x="${x - 4 * s}" y="${42 - 5.6 * s}" width="${4 * s}" height="${1.4 * s}"/><rect x="${x}" y="${42 - 7 * s}" width="${4 * s}" height="${1.4 * s}"/></g>`;
+    return `<defs><linearGradient id="dusksky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2e2363"/><stop offset="0.55" stop-color="#ff7a59"/><stop offset="1" stop-color="#ffd08a"/></linearGradient></defs>
+      <rect width="160" height="42" fill="url(#dusksky)"/>${stars(r, 12, 10)}<circle cx="40" cy="31" r="7" fill="#ffe39a"/>
+      <path d="M0 34 q30 -8 60 -2 q30 6 60 -4 q22 -6 40 0 V42 H0z" fill="#c46b3f"/><path d="M0 38 q40 -6 80 0 q40 5 80 -2 V42 H0z" fill="#a8552f"/>
+      <g transform="translate(132 18)"><g class="wheel">${gondolas}<circle r="14" fill="none" stroke="#f4efe6" stroke-width="0.6"/><circle r="1.2" fill="#f4efe6"/></g></g>
+      <path d="M132 18 l-7 20 M132 18 l7 20" stroke="#ddd" stroke-width="0.8"/>
+      <path d="M6 38 L14 24 L22 38z" fill="#f4efe6"/><path d="M14 24 v-4 l4 1.5 l-4 1.5" fill="#ff4d14" stroke="#f4efe6" stroke-width="0.3"/>${cactus(92, 0.9)}${cactus(112, 0.6)}
+      ${stringLights(5, 6, '#fff0b8')}${ground('#b58350', '#c99560', rays(12, '#b0804d', 0.3))}`;
+  }
+  function rink() {
+    let carpet = '';
+    const shapes = ['#ff2e88', '#2ee6ff', '#ffd23f', '#a3e635'];
+    for (let y = 3; y < 30; y += 7) for (let x = (y % 2) * 4; x < 160; x += 9) carpet += `<path d="M${x} ${y} l2 -2 l2 2 M${x + 4} ${y + 3} q1.5 -2 3 0" stroke="${shapes[(x + y) % 4]}" stroke-width="0.6" fill="none"/>`;
+    let shine = '';
+    for (let i = 0; i < 6; i += 1) shine += `<ellipse class="spot" style="animation-delay:${-i * 0.7}s;fill:${shapes[i % 4]}" cx="${34 + i * 18}" cy="${62 + (i % 3) * 9}" rx="7" ry="2.6"/>`;
+    return `<rect width="160" height="42" fill="#2b1446"/>${carpet}<rect y="30" width="160" height="12" fill="#1d0d33"/>
+      <rect x="14" y="5" width="40" height="14" rx="2" fill="#120a24"/><text class="neon" x="34" y="15.6" text-anchor="middle" font-family="Arial Black, Arial, sans-serif" font-weight="900" font-size="8.4" fill="#ff2e88" fill-opacity="0.25" stroke="#ff7ab8" stroke-width="0.8">SKATE</text>
+      <rect x="110" y="5" width="36" height="14" rx="2" fill="#120a24"/>${[0, 1, 2, 3, 4, 5].map((i) => `<circle class="neon" style="animation-delay:${-i * 0.2}s" cx="${115 + i * 5.2}" cy="12" r="1.6" fill="none" stroke="${shapes[i % 4]}" stroke-width="0.6"/>`).join('')}
+      <line x1="80" y1="0" x2="80" y2="3" stroke="#888" stroke-width="0.3"/><circle class="disco" cx="80" cy="5.5" r="3" fill="#cfd3da"/>
+      ${ground('#9a6a3a', '#d39b5e', `<g opacity="0.25">${rays(10, '#fff', 0.2)}</g>${shine}<path d="M30 80 q50 -8 100 0" stroke="#fff" stroke-width="1.4" opacity="0.18" fill="none"/>`)}
+      <rect y="41" width="160" height="2.2" fill="#f2c14e"/>${[...Array(17)].map((_, i) => `<rect x="${i * 10}" y="38" width="0.8" height="4" fill="#f2c14e"/>`).join('')}<rect y="38" width="160" height="0.9" fill="#f2c14e"/>`;
+  }
+  function subway() {
+    let tiles = '';
+    for (let y = 0; y < 26; y += 3) tiles += `<line x1="0" y1="${y}" x2="160" y2="${y}" stroke="#cfcabe" stroke-width="0.2"/>`;
+    for (let x = 0; x < 160; x += 5) tiles += `<line x1="${x}" y1="0" x2="${x}" y2="26" stroke="#cfcabe" stroke-width="0.2"/>`;
+    const car = (x) => `<rect x="${x}" y="13" width="78" height="22" rx="3" fill="#c9ced6"/><rect x="${x}" y="27" width="78" height="2" fill="#7d1f8a"/>${[...Array(6)].map((_, i) => `<rect x="${x + 4 + i * 12.4}" y="16" width="9" height="8" rx="1" fill="#fff6c4"/>`).join('')}`;
+    return `<rect width="160" height="42" fill="#e9e6dc"/>${tiles}<rect y="11" width="160" height="2" fill="#2f5d50"/>
+      <rect x="28" y="3" width="44" height="7" fill="#111"/><text x="50" y="8.3" text-anchor="middle" font-family="Arial, sans-serif" font-weight="700" font-size="4.2" fill="#fff">DEEP CUT ST</text>
+      <circle cx="112" cy="6.5" r="3.2" fill="#ff4d14"/><text x="112" y="8" text-anchor="middle" font-family="Arial, sans-serif" font-weight="700" font-size="4" fill="#fff">D</text><circle cx="120" cy="6.5" r="3.2" fill="#2e7dd8"/><text x="120" y="8" text-anchor="middle" font-family="Arial, sans-serif" font-weight="700" font-size="4" fill="#fff">C</text>
+      <rect y="26" width="160" height="16" fill="#1a1a1a"/><rect y="38" width="160" height="0.8" fill="#6b6b6b"/>
+      <g class="train">${car(0)}${car(80)}${car(160)}${car(240)}</g>
+      <rect x="18" y="0" width="4" height="42" fill="#2f5d50"/><rect x="138" y="0" width="4" height="42" fill="#2f5d50"/>
+      ${ground('#8c8a84', '#9a978f', '<rect y="42" width="160" height="2.4" fill="#f2c14e"/><path d="M0 44.4 H160" stroke="#c9a02e" stroke-width="0.3" stroke-dasharray="0.8 0.8"/>')}`;
+  }
+  function arcade(r) {
+    const cab = (x, c, k) => `<rect x="${x}" y="12" width="14" height="30" fill="#141024"/><rect x="${x}" y="12" width="14" height="5" fill="${c}" class="marquee"/><rect class="screen s${k % 3}" x="${x + 2}" y="19" width="10" height="9" fill="#2ee6ff"/><rect x="${x + 1}" y="30" width="12" height="3" fill="#2a2440"/><circle cx="${x + 4}" cy="31.5" r="0.8" fill="#ff2e88"/><circle cx="${x + 8}" cy="31.5" r="0.8" fill="#ffd23f"/><circle cx="${x + 10.5}" cy="31.5" r="0.8" fill="#a3e635"/>`;
+    let confetti = '';
+    const cols = ['#ff2e88', '#2ee6ff', '#ffd23f', '#a3e635', '#a855f7'];
+    for (let i = 0; i < 40; i += 1) { const x = r() * 160, y = 44 + r() * 54; confetti += r() > 0.5 ? `<path d="M${x.toFixed(1)} ${y.toFixed(1)} l1.6 -2 l1.6 2z" fill="${pick(r, cols)}" opacity="0.8"/>` : `<path d="M${x.toFixed(1)} ${y.toFixed(1)} q1 -1.6 2 0 t2 0" stroke="${pick(r, cols)}" stroke-width="0.5" fill="none" opacity="0.8"/>`; }
+    const heart = '<path d="M78 7 h1 v-1 h2 v1 h1 v-1 h2 v1 h1 v2 h-1 v1 h-1 v1 h-1 v1 h-1 v1 h-1 v-1 h-1 v-1 h-1 v-1 h-1 v-1 h-1z" fill="#ff2e88" class="neon"/>';
+    return `<rect width="160" height="42" fill="#120a24"/>${[...Array(9)].map((_, i) => `<line x1="0" y1="${4 + i * 3}" x2="160" y2="${4 + i * 3}" stroke="#a855f7" stroke-width="0.15" opacity="0.5"/>`).join('')}
+      ${heart}${cab(2, '#ff2e88', 0)}${cab(18, '#2ee6ff', 1)}${cab(34, '#ffd23f', 2)}${cab(112, '#a3e635', 3)}${cab(128, '#ff9f1c', 4)}${cab(144, '#a855f7', 5)}
+      ${ground('#0b0814', '#0e0a1a', confetti)}`;
+  }
+  function volcano(r) {
+    let smoke = '';
+    for (let i = 0; i < 5; i += 1) smoke += `<circle class="smoke" style="animation-delay:${-i * 1.1}s" cx="128" cy="8" r="2.4" fill="#5a4a4a"/>`;
+    let lava = '';
+    for (let i = 0; i < 10; i += 1) lava += `<circle class="lava" style="--lx:${((r() - 0.5) * 50).toFixed(1)}px;--ly:${(-14 - r() * 16).toFixed(1)}px;animation-delay:${(r() * 0.5).toFixed(2)}s" cx="128" cy="8" r="${(0.8 + r() * 1).toFixed(2)}" fill="#ff7a1e"/>`;
+    const torch = (x) => `<rect x="${x - 0.6}" y="40" width="1.2" height="12" fill="#6b4a2a"/><path d="M${x - 1.4} 40 h2.8 l-0.6 2 h-1.6z" fill="#4a2f1b"/><path class="flame" d="M${x} 35.5 q2.2 2.6 0 4.5 q-2.2 -1.9 0 -4.5" fill="#ffb02e"/>`;
+    const palm = (x, dir) => `<path d="M${x} 44 Q${x + dir * 3} 28 ${x + dir * 1} 16" stroke="#3a2414" stroke-width="2" fill="none"/>${[-50, -10, 30, 70, 110].map((a) => `<path d="M${x + dir} 16 q${(Math.cos((a * Math.PI) / 180) * 9 * dir).toFixed(1)} ${(-Math.sin((a * Math.PI) / 180) * 5 + 3).toFixed(1)} ${(Math.cos((a * Math.PI) / 180) * 14 * dir).toFixed(1)} ${(-Math.sin((a * Math.PI) / 180) * 3 + 8).toFixed(1)}" stroke="#16462a" stroke-width="1.8" fill="none" stroke-linecap="round"/>`).join('')}`;
+    return `<defs><linearGradient id="volsky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2a1a3a"/><stop offset="0.7" stop-color="#b8443a"/><stop offset="1" stop-color="#ff8a4a"/></linearGradient></defs>
+      <rect width="160" height="42" fill="url(#volsky)"/>${stars(r, 10, 10)}<rect y="30" width="160" height="12" fill="#1f3c5a"/><rect y="33" width="160" height="0.5" fill="#ff8a4a" opacity="0.4"/>
+      <g class="smokes">${smoke}</g><g class="erupt">${lava}</g>
+      <path d="M96 34 L122 9 Q128 6 134 9 L160 30 V34z" fill="#3a2422"/><path d="M122 9 Q128 6 134 9 L131 12 Q128 10 125 12z" fill="#ff7a1e" class="crater"/>
+      <path d="M126 12 q-2 8 -8 14 M130 12 q2 6 6 10" stroke="#ff7a1e" stroke-width="0.7" fill="none" opacity="0.8"/>
+      ${palm(12, 1)}${torch(30)}${torch(76)}
+      ${ground('#9a7040', '#b98a4f', `${rays(16, '#8a6338', 0.5)}`)}`;
+  }
+
   // ---- Where people stand. ----
   const edgeAt = (y) => 13.75 * (100 - y) / 58;
   function danceSpots(r) {
@@ -319,6 +453,18 @@
 
     let energy = 50;
     const reqs = new Map(); // request index -> person
+    let riotAnims = [];
+
+    // The subway: a train rushes past every so often and blows everyone's hair back.
+    if (sceneId === 'subway' && !calm()) {
+      const pass = () => {
+        venue.classList.add('train-pass');
+        crowd.filter((c) => c.where !== 'gone').slice(0, 2).forEach((c) => say(c, pick(r, ['whoa!', '💨', 'woo!']), 1500));
+        setTimeout(() => venue.classList.remove('train-pass'), 2300);
+      };
+      setTimeout(pass, 5000);
+      setInterval(pass, 17000);
+    }
 
     function setEnergy(e, { instant = false } = {}) {
       energy = Math.max(0, Math.min(100, e));
@@ -342,7 +488,7 @@
 
     function clearFx() {
       fx.innerHTML = '';
-      venue.classList.remove('panic', 'scratch');
+      venue.classList.remove('panic', 'scratch', 'riot');
       layer.querySelectorAll('.p.attacker').forEach((el) => el.remove());
     }
     function flush() {
@@ -350,7 +496,14 @@
       timers.clear();
       clearFx();
       setEnergy(energy, { instant: true });
-      [...crowd, ...reqs.values()].forEach((p) => { p.el.classList.remove('say'); if (p.dest) { place(p, p.dest.x, p.dest.y); setState(p, p.destState); } });
+      // Finish anyone still walking, right where they were headed.
+      crowd.forEach((p) => {
+        p.token += 1;
+        const to = p.where === 'floor' ? p.home : p.where === 'side' ? p.side : exitFor(p.side.x);
+        place(p, to.x, to.y);
+        setState(p, p.where === 'floor' ? 'dance' : 'idle');
+      });
+      [...crowd, ...reqs.values()].forEach((p) => { p.el.classList.remove('say'); if (p.dest) { p.token += 1; place(p, p.dest.x, p.dest.y); setState(p, p.destState); } });
       dj.el.classList.remove('hit');
     }
 
@@ -379,6 +532,11 @@
       // Puts the room in the state it should be in, with no animation (first load or a reload).
       sync({ energy: e, picks = [], current = -1, names = [] }) {
         flush();
+        const rioted = picks.some((pk) => pk && pk.verdict && pk.verdict.tier === 'RIOT');
+        riotAnims.forEach((a) => a.cancel());
+        riotAnims = [];
+        venue.classList.toggle('wrecked', rioted);
+        venue.classList.toggle('blackout', rioted);
         setEnergy(e, { instant: true });
         reqs.forEach((p) => p.el.remove());
         reqs.clear();
@@ -419,6 +577,7 @@
         venue.classList.remove('scratch');
         const p = reqs.get(i);
         if (tier === 'TRAINWRECK') return this.trainwreck(p, i, newEnergy);
+        if (tier === 'RIOT') return this.riot(p, i);
         if (p) {
           const pool = GOOD[tier] ? CHEERS[tier] : BOOS[tier] || ['🙄'];
           say(p, pick(r, pool), 2200);
@@ -478,11 +637,71 @@
         later(() => { clearFx(); setEnergy(newEnergy); }, 5800);
       },
 
+      // Something truly offensive: the whole room storms the booth, smashes the gear, throws the DJ out,
+      // and the venue cuts the power. The night is over.
+      riot(p) {
+        venue.classList.add('panic', 'riot');
+        stamp('RIOT', 'wreck');
+        energy = 0;
+        venue.style.setProperty('--e', '0');
+        venue.classList.remove('hype');
+        venue.classList.add('dead');
+        const present = [...crowd.filter((c) => c.where !== 'gone'), ...[...reqs.values()].filter((q) => q !== p && q.dest && q.dest.x > 0 && q.dest.x < 100)];
+        if (p) { present.push(p); p.el.classList.remove('current'); }
+        const spots = Array.from({ length: 14 }, (_, k) => ({ x: 26 + (k % 7) * 8 + (r() - 0.5) * 3, y: 50 + Math.floor(k / 7) * 8 + r() * 2 }));
+        const yells = ['😡', 'BOO!', '🤬', 'GET HIM!', 'HOW DARE YOU', 'GET OUT!', 'NOPE!'];
+        if (calm()) { venue.classList.add('wrecked', 'blackout'); setEnergy(0, { instant: true }); return; }
+        present.forEach((c, k) => {
+          const spot = spots[k % spots.length];
+          move(c, spot.x, spot.y, { run: true, speed: 65, delay: k * 50, then: 'mad' });
+          later(() => say(c, pick(r, yells), 2400), 300 + k * 60);
+          if (c.isReq) { c.dest = exitFor(spot.x); c.destState = 'idle'; } else c.where = 'mob';
+        });
+        // More people pour in from outside.
+        for (let k = 0; k < 6; k += 1) {
+          const spot = spots[(present.length + k) % spots.length];
+          const a = person({ clothes: pick(r, scene.clothes), skin: pick(r, SKIN), hair: pick(r, HAIR), extra: 'attacker' });
+          place(a, k % 2 ? 108 : -8, 64 + k * 4);
+          move(a, spot.x, spot.y, { run: true, speed: 75, delay: 200 + k * 90, then: 'mad' });
+        }
+        for (let k = 0; k < 12; k += 1) later(() => throwAt(pick(r, spots), pick(r, THROWN)), 900 + k * 130);
+        later(() => {
+          // Smash the gear.
+          venue.querySelectorAll('.deck, .laptop').forEach((el, k) => {
+            const dir = k === 0 ? -1 : k === 2 ? 1 : (r() > 0.5 ? 1 : -1);
+            riotAnims.push(el.animate([
+              { transform: el.classList.contains('laptop') ? 'translateX(-50%)' : 'none' },
+              { transform: `translate(${dir * (180 + r() * 120)}%, -${380 + r() * 200}%) rotate(${dir * 900}deg)`, opacity: 0 },
+            ], { duration: 900, easing: 'cubic-bezier(.2,.7,.4,1)', fill: 'forwards' }));
+          });
+          venue.querySelector('.booth-front').classList.add('smashed');
+          ['💥', '⚡', '💥', '🔥', '💨'].forEach((e, k) => later(() => burst(e, 38 + r() * 24, 36 + r() * 8), k * 140));
+        }, 2400);
+        later(() => {
+          // Throw the DJ out.
+          say(dj, 'AAAAH!', 1400);
+          const pb = dj.el.querySelector('.pb');
+          riotAnims.push(pb.animate([
+            { transform: 'none' },
+            { transform: 'translate(120%, -260%) rotate(260deg)', offset: 0.45 },
+            { transform: 'translate(520%, -60%) rotate(720deg)', opacity: 0 },
+          ], { duration: 1200, easing: 'ease-in', fill: 'forwards' }));
+        }, 3100);
+        later(() => { venue.classList.add('blackout'); stamp('SHUT DOWN', 'wreck', 0); }, 4300);
+        later(() => {
+          venue.classList.add('wrecked');
+          layer.querySelectorAll('.p.attacker').forEach((el) => { el.style.setProperty('--t', '1.4s'); el.classList.remove('mad'); el.classList.add('walk'); el.style.left = `${parseFloat(el.style.left) < 50 ? -8 : 108}%`; });
+          [...reqs.values()].forEach((q) => { if (q.dest) move(q, q.dest.x, q.dest.y, { then: 'idle' }); });
+          setEnergy(0);
+        }, 6800);
+      },
+
       // The end of the night.
-      finale(score) {
+      finale(score, ended) {
         flush();
+        if (ended) { venue.classList.add('wrecked', 'blackout'); stamp('BANNED FOR LIFE', 'wreck', 0); return; }
         if (score >= 350) confetti(60);
-        if (score < 0) stamp('BANNED FROM THE VENUE', 'wreck');
+        if (score < 0) stamp('BANNED FROM THE VENUE', 'wreck', 0);
       },
     };
 
@@ -528,13 +747,23 @@
         ], { duration: 1800 + r() * 1400, delay: r() * 500, easing: 'cubic-bezier(.3,.6,.6,1)', fill: 'forwards' }).onfinish = () => c.remove();
       }
     }
-    function stamp(text, kind) {
-      fx.querySelectorAll('.stamp').forEach((s) => s.remove());
-      const s = document.createElement('span');
-      s.className = `stamp ${kind}`;
-      s.textContent = text;
-      fx.appendChild(s);
-      later(() => s.remove(), kind === 'wreck' ? 4600 : 2200);
+    // ms = 0 keeps the stamp up until the next one.
+    function stamp(text, kind, ms = kind === 'wreck' ? 4600 : 2200) {
+      fx.querySelectorAll('.stamp').forEach((el) => el.remove());
+      const el = document.createElement('span');
+      el.className = `stamp ${kind}`;
+      el.textContent = text;
+      fx.appendChild(el);
+      if (ms) later(() => el.remove(), ms);
+    }
+    function burst(emoji, x, y) {
+      const el = document.createElement('span');
+      el.className = 'splat';
+      el.textContent = emoji;
+      el.style.left = `${x}%`;
+      el.style.top = `${y}%`;
+      fx.appendChild(el);
+      later(() => el.remove(), 500);
     }
   }
 

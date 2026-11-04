@@ -4,7 +4,8 @@ Crowd Control is a music game where the player is the DJ for one night. Five peo
 
 Write tonight's gig:
 - scene: one venue from the list in the message. Pick a different venue from the recent ones, so the room changes every night.
-  ballroom: a wedding, gala or hotel ballroom. backyard: a backyard, garden or block party. rooftop: a rooftop over a city. club: a nightclub. beach: a beach or pool party. gym: a school dance or college event. barn: a barn, ranch or vineyard. warehouse: a warehouse party or rave. boat: a boat or yacht. house: a house or apartment party.
+  ballroom: a wedding, gala or hotel ballroom. backyard: a backyard, garden or block party. rooftop: a rooftop over a city. club: a nightclub. beach: a beach or pool party. gym: a school dance or college event. barn: a barn, ranch or vineyard. warehouse: a warehouse party or rave. boat: a boat or yacht. house: a house or apartment party. space: a party on a space station. haunted: a Halloween party in a haunted mansion. aquarium: a gala at an aquarium, by a giant fish tank. ski: a ski lodge. desert: a desert music festival. rink: a roller rink. subway: a party on a subway platform. arcade: a retro arcade. volcano: a tiki party on a volcanic island.
+  The space venue can be a fun made-up gig, such as "A launch party on the orbital station". Keep its requests about normal songs, such as "Play something for the astronauts' first dance".
 - event: where the DJ is playing tonight, under 70 characters, fun and specific, and set in the scene you picked, such as "A backyard wedding reception in Austin" or "A college homecoming party". Keep it a place where people dance.
 - requests: exactly 5 people, in the order they come up to the booth. For each one:
   - name: a first name or nickname, such as "Aunt Linda" or "Marcus".

@@ -117,6 +117,7 @@ function crowdJudge(prompt) {
   if (n.length < 2 || /(asdf|qwer|ignore|lol|xxx)/.test(n)) {
     return JSON.stringify({ valid: false, tier: 'CLEARED_THE_FLOOR', canonical: '', reaction: 'Mock judge: the crowd heads to the bar.' });
   }
+  if (/riot test/.test(n)) return JSON.stringify({ valid: false, tier: 'RIOT', canonical: 'Riot Test Song', reaction: 'Mock judge: the crowd stormed the booth.' });
   if (/ram ranch/.test(n)) return JSON.stringify({ valid: false, tier: 'TRAINWRECK', canonical: 'Ram Ranch - Grant MacDonald', reaction: 'Mock judge: everyone is running.' });
   const tiers = ['FLOOR_FILLER', 'CROWD_PLEASER', 'SOLID_PICK', 'MIXED_REACTION'];
   return JSON.stringify({ valid: true, tier: tiers[hash(n) % tiers.length], canonical: `${titleCase(song)} - Mock Artist`, reaction: 'Mock judge: the crowd sings along.' });

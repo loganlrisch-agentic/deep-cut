@@ -157,6 +157,8 @@ async function main() {
     check('an injection attempt clears the floor', r.status === 200 && r.data.points === 0);
     r = await call(base, 'POST', '/api/judge', { body: { game: 'crowd', date: today, index: 3, answer: 'ram ranch' } });
     check('a troll pick is a trainwreck worth -50', r.status === 200 && r.data.tier === 'TRAINWRECK' && r.data.points === -50, JSON.stringify(r.data));
+    r = await call(base, 'POST', '/api/judge', { body: { game: 'crowd', date: today, index: 4, answer: 'riot test song' }, headers: { 'x-real-ip': '10.9.9.9' } });
+    check('an offensive pick is a riot worth -100 that ends the night and hides the song', r.status === 200 && r.data.tier === 'RIOT' && r.data.points === -100 && r.data.endsNight === true && r.data.canonical === '', JSON.stringify(r.data));
     r = await call(base, 'POST', '/api/judge', { body: { game: 'crowd', date: today, index: 7, answer: 'Hey Ya' } });
     check('a bad request number is refused', r.status === 400);
     r = await call(base, 'POST', '/api/puzzle', { body: { game: 'crowd', date: today, score: 375, playerId: 'crowdplayer1' } });
@@ -165,6 +167,8 @@ async function main() {
     check('an impossible Crowd Control score is refused', r.status === 400);
     r = await call(base, 'POST', '/api/puzzle', { body: { game: 'crowd', date: today, score: -75, playerId: 'crowdplayer3' } });
     check('a negative Crowd Control score is recorded', r.status === 200 && r.data.scores.counts['-75'] === 1);
+    r = await call(base, 'POST', '/api/puzzle', { body: { game: 'crowd', date: today, score: -300, playerId: 'crowdplayer4' } });
+    check('the lowest Crowd Control score (four trainwrecks and a riot) is allowed', r.status === 200);
 
     console.log('Cost protection');
     let limited = null;

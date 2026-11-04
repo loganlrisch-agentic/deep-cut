@@ -82,6 +82,8 @@
 .verdict.wreck { border-color: #d62828; background: rgba(214, 40, 40, 0.1); }
 .verdict.wreck .verdict-top { color: #b3121f; }
 .pts.neg { color: #b3121f; }
+.setlist li.cut { opacity: 0.55; }
+.setlist li.cut .pick { font-weight: 400; font-style: italic; }
 </style>
 </head>
 <body>
@@ -121,7 +123,10 @@
     MIXED_REACTION: { name: 'Mixed reaction', points: 25, emoji: '😐', energy: -8 },
     CLEARED_THE_FLOOR: { name: 'Cleared the floor', points: 0, emoji: '🚪', energy: -20 },
     TRAINWRECK: { name: 'Trainwreck', points: -50, emoji: '😱', energy: -100 },
+    RIOT: { name: 'Riot', points: -100, emoji: '🚨', energy: -100, endsNight: true },
   };
+  // The request where a riot ended the night, or -1.
+  const endedAt = () => S.picks.findIndex((p) => p && p.verdict && (TIERS[p.verdict.tier] || {}).endsNight);
   const RATINGS = [
     { key: 'r4', min: 450, name: 'Legendary set', short: 'Legendary' },
     { key: 'r3', min: 350, name: 'Packed dance floor', short: 'Packed' },
@@ -166,7 +171,7 @@
     const e = energy();
     const label = e >= 80 ? 'On fire' : e >= 60 ? 'Dancing' : e >= 40 ? 'Warming up' : e >= 20 ? 'Drifting off' : 'Empty floor';
     return `<div class="meter" aria-label="Dance floor energy ${e} out of 100">
-      <div class="meter-top"><span>Dance floor: <b>${label}</b></span><span><b>${total()}</b> points</span></div>
+      <div class="meter-top"><span>Dance floor: <b>${label}</b></span><span><b>${total() < 0 ? `−${Math.abs(total())}` : total()}</b> points</span></div>
       <div class="meter-track"><div class="meter-fill" style="width:${e}%"></div></div>
     </div>`;
   }
@@ -204,7 +209,7 @@
     const i = S.index;
     const r = reqs()[i];
     const pick = S.picks[i];
-    const last = i === reqs().length - 1;
+    const last = i === reqs().length - 1 || (endedAt() >= 0 && endedAt() <= i);
     view.innerHTML = `
       <div class="stack">
         ${meterHTML()}
@@ -226,7 +231,7 @@
           </form>
         </div>`}
         <div id="verdict"></div>
-        <div ${pick ? '' : 'hidden'} id="next-row"><button class="btn" type="button" id="next">${last ? 'See your set' : 'Next request'}</button></div>
+        <div ${pick ? '' : 'hidden'} id="next-row"><button class="btn" type="button" id="next">${endedAt() >= 0 ? 'See the damage' : last ? 'See your set' : 'Next request'}</button></div>
       </div>`;
     if (!pick && stageAt !== i) { stageAt = i; stage.arrive(i, r.name); }
     if (pick) {
@@ -297,7 +302,10 @@
     const box = $('#verdict');
     const p = S.picks[i];
     if (!box || !p) return;
-    $('#next-row').hidden = false;
+    // The next request waits for the judge, so a riot can end the night before anyone else walks up.
+    $('#next-row').hidden = p.status === 'pending';
+    const nextBtn = $('#next');
+    if (nextBtn) nextBtn.textContent = endedAt() >= 0 ? 'See the damage' : i === reqs().length - 1 ? 'See your set' : 'Next request';
     if (p.status === 'pending') {
       box.innerHTML = `<div class="verdict"><p class="spinning" style="margin:0">${p.answer ? `Dropping the needle on “${esc(p.answer)}”…` : 'Dead air…'}</p></div>`;
       return;
@@ -309,15 +317,15 @@
     }
     const v = p.verdict;
     const t = TIERS[v.tier] || TIERS.CLEARED_THE_FLOOR;
-    box.innerHTML = `<div class="verdict${v.tier === 'TRAINWRECK' ? ' wreck' : ''}">
+    box.innerHTML = `<div class="verdict${v.tier === 'TRAINWRECK' || v.tier === 'RIOT' ? ' wreck' : ''}">
       <div class="verdict-top"><span>${t.emoji}</span><span>${esc(t.name)}</span><span class="pts">${signed(t.points)}</span></div>
-      ${v.canonical ? `<p class="verdict-song">▶ ${esc(v.canonical)}</p>` : (p.timedOut && !p.answer ? '<p class="verdict-song">Time ran out.</p>' : '')}
+      ${v.tier === 'RIOT' ? '<p class="verdict-song">🚫 Song removed. The crowd stormed the booth and the venue shut the night down.</p>' : v.canonical ? `<p class="verdict-song">▶ ${esc(v.canonical)}</p>` : (p.timedOut && !p.answer ? '<p class="verdict-song">Time ran out.</p>' : '')}
       ${v.reaction ? `<p class="verdict-reaction">${esc(v.reaction)}</p>` : ''}
     </div>`;
   }
 
   function next() {
-    if (S.index < reqs().length - 1) {
+    if (S.index < reqs().length - 1 && endedAt() < 0) {
       S.index += 1;
       S.startedAt = now();
       save();
@@ -335,13 +343,17 @@
     stopCountdown();
     const pending = S.picks.some((p) => !p || p.status === 'pending');
     const score = total();
-    const rating = ratingFor(score);
+    const ended = endedAt();
+    const rating = ended >= 0 ? { name: 'Banned for life' } : ratingFor(score);
     const rows = reqs().map((r, i) => {
+      if (ended >= 0 && i > ended) {
+        return `<li class="cut"><div><p class="who">${esc(r.name)}: “${esc(r.text)}”</p><p class="pick">The night was shut down before they got to the booth.</p></div><span class="pts">—</span></li>`;
+      }
       const p = S.picks[i] || { answer: '', status: 'done' };
       const v = p.verdict;
       const t = v ? TIERS[v.tier] || TIERS.CLEARED_THE_FLOOR : null;
       return `<li>
-        <div><p class="who">${esc(r.name)}: “${esc(r.text)}”</p><p class="pick">${t ? `${t.emoji} ` : ''}${esc(v && v.canonical ? v.canonical : p.answer || 'Dead air')}</p></div>
+        <div><p class="who">${esc(r.name)}: “${esc(r.text)}”</p><p class="pick">${t ? `${t.emoji} ` : ''}${v && v.tier === 'RIOT' ? 'Song removed' : esc(v && v.canonical ? v.canonical : p.answer || 'Dead air')}</p></div>
         <span class="pts${v && v.points < 0 ? ' neg' : ''}">${v ? (v.points < 0 ? `−${Math.abs(v.points)}` : v.points) : p.status === 'error' ? '–' : '…'}</span>
         ${v && v.reaction ? `<p class="react">${esc(v.reaction)}</p>` : p.status === 'error' ? `<p class="react">${esc(p.error)} <button class="btn btn-quiet btn-small" type="button" data-retry="${i}">Try again</button></p>` : ''}
       </li>`;
@@ -363,7 +375,7 @@
     view.querySelectorAll('[data-retry]').forEach((b) => b.addEventListener('click', () => { renderEnd(); judge(Number(b.dataset.retry)); }));
     stopCountdown = DC.countdown($('#countdown'), data.nextResetAt, () => location.reload());
     DC.moreGames($('#more-games'), 'crowd');
-    if (!pending && !finaleShown) { finaleShown = true; stage.finale(score); }
+    if (!pending && !finaleShown) { finaleShown = true; stage.finale(score, ended >= 0); }
     if (!pending && !S.picks.some((p) => p && p.status === 'error')) loadSpread(score);
   }
 
@@ -385,8 +397,9 @@
   }
 
   function shareText() {
-    const marks = reqs().map((_, i) => { const v = S.picks[i] && S.picks[i].verdict; return v ? (TIERS[v.tier] || TIERS.CLEARED_THE_FLOOR).emoji : '⬜'; }).join('');
-    return [`Crowd Control No. ${data.number} · ${total()}/${reqs().length * 100}`, marks, ratingFor(total()).name, DC.isPractice ? '' : `${location.origin}/crowd-control/`].filter(Boolean).join('\n');
+    const ended = endedAt();
+    const marks = reqs().map((_, i) => { const v = S.picks[i] && S.picks[i].verdict; return v ? (TIERS[v.tier] || TIERS.CLEARED_THE_FLOOR).emoji : ended >= 0 ? '⬛' : '⬜'; }).join('');
+    return [`Crowd Control No. ${data.number} · ${total()}/${reqs().length * 100}`, marks, ended >= 0 ? 'Banned for life' : ratingFor(total()).name, DC.isPractice ? '' : `${location.origin}/crowd-control/`].filter(Boolean).join('\n');
   }
 
   function playAgain() {
