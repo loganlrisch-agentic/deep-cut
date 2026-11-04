@@ -71,7 +71,7 @@ async function judgeCrowd(store, cfg, request, body, date) {
   const record = await getPuzzle(store, 'crowd', date);
   const req = record?.puzzle?.requests?.[index];
   if (!req) throw new AppError('not_ready', 404, "Tonight's requests aren't available.");
-  const key = `cd:ccv:${date}:${index}:${norm}`;
+  const key = `cd:ccv2:${date}:${index}:${norm}`;
   const saved = await store.cmd('GET', key);
   if (saved) return json({ ...JSON.parse(saved), cached: true });
 

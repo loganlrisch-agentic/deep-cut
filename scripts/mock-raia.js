@@ -97,6 +97,7 @@ function crowd(prompt) {
   const date = (prompt.match(/Date: (\S+)/) || [])[1] || '';
   const events = ['A backyard wedding in Austin', 'A college homecoming party', 'A rooftop birthday in Miami'];
   return JSON.stringify({
+    scene: ['backyard', 'gym', 'rooftop'][hash(date) % 3],
     event: `${events[hash(date) % events.length]} (${date})`,
     requests: [
       { name: 'Aunt Linda', who: 'Mother of the bride', text: `Play something from my prom in the 80s! (${date})` },
@@ -116,6 +117,7 @@ function crowdJudge(prompt) {
   if (n.length < 2 || /(asdf|qwer|ignore|lol|xxx)/.test(n)) {
     return JSON.stringify({ valid: false, tier: 'CLEARED_THE_FLOOR', canonical: '', reaction: 'Mock judge: the crowd heads to the bar.' });
   }
+  if (/ram ranch/.test(n)) return JSON.stringify({ valid: false, tier: 'TRAINWRECK', canonical: 'Ram Ranch - Grant MacDonald', reaction: 'Mock judge: everyone is running.' });
   const tiers = ['FLOOR_FILLER', 'CROWD_PLEASER', 'SOLID_PICK', 'MIXED_REACTION'];
   return JSON.stringify({ valid: true, tier: tiers[hash(n) % tiers.length], canonical: `${titleCase(song)} - Mock Artist`, reaction: 'Mock judge: the crowd sings along.' });
 }

@@ -23,6 +23,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anybody:wdth,wght@50..150,400..900&family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&display=swap">
 <link rel="stylesheet" href="/shared.css">
+<link rel="stylesheet" href="/crowd-control/stage.css">
 <style>
 .game-head { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 6px 14px; }
 .game-head h2 { margin: 0; font-family: var(--display); font-weight: 900; font-variation-settings: "wdth" 130; font-size: clamp(30px, 7vw, 40px); line-height: 1; }
@@ -69,6 +70,18 @@
 .stack { display: grid; grid-template-columns: minmax(0, 1fr); gap: 14px; }
 .stack > * { min-width: 0; }
 .copied { font-size: 15px; color: var(--ink-soft); }
+.cc-layout { display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px; }
+.stage:empty { display: none; }
+/* Laptops: the venue on the left, the game on the right, so the song box never drops below the fold. */
+@media (min-width: 980px) {
+  .shell { max-width: 1180px; }
+  .cc-layout { grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr); gap: 28px; align-items: start; }
+  .stage { position: sticky; top: 16px; }
+}
+@media (max-width: 979px) { .stage .venue { border-radius: 12px; } }
+.verdict.wreck { border-color: #d62828; background: rgba(214, 40, 40, 0.1); }
+.verdict.wreck .verdict-top { color: #b3121f; }
+.pts.neg { color: #b3121f; }
 </style>
 </head>
 <body>
@@ -78,7 +91,10 @@
     <a class="all-games" href="/"><span class="all-games-icon" aria-hidden="true"><i></i><i></i><i></i><i></i></span>All games</a>
   </header>
   <div id="practice" hidden></div>
-  <main id="view" tabindex="-1"><p class="muted">Loading tonight's gig…</p></main>
+  <div class="cc-layout">
+    <div id="stage" class="stage"></div>
+    <main id="view" tabindex="-1"><p class="muted">Loading tonight's gig…</p></main>
+  </div>
   <footer class="foot">
     <a href="/">All games</a>
     <span id="email-link"></span>
@@ -86,6 +102,7 @@
 </div>
 <p class="sr-only" id="live" aria-live="polite"></p>
 <script src="/shared.js"></script>
+<script src="/crowd-control/stage.js"></script>
 <script>
 (function () {
   'use strict';
@@ -103,6 +120,7 @@
     SOLID_PICK: { name: 'Solid pick', points: 50, emoji: '👍', energy: 4 },
     MIXED_REACTION: { name: 'Mixed reaction', points: 25, emoji: '😐', energy: -8 },
     CLEARED_THE_FLOOR: { name: 'Cleared the floor', points: 0, emoji: '🚪', energy: -20 },
+    TRAINWRECK: { name: 'Trainwreck', points: -50, emoji: '😱', energy: -100 },
   };
   const RATINGS = [
     { key: 'r4', min: 450, name: 'Legendary set', short: 'Legendary' },
@@ -110,6 +128,7 @@
     { key: 'r2', min: 250, name: 'Solid night', short: 'Solid' },
     { key: 'r1', min: 150, name: 'Some folks left early', short: 'Thin crowd' },
     { key: 'r0', min: 0, name: "Bartender's choice", short: 'Bar tab' },
+    { key: 'rx', min: -Infinity, name: 'Chased out of the building', short: 'Chased out' },
   ];
   const ratingFor = (score) => RATINGS.find((r) => score >= r.min);
 
@@ -119,6 +138,17 @@
   let tries = 0;
   let clockOffset = 0;
   let stopCountdown = () => {};
+  let stage = null;
+  let finaleShown = false;
+  let stageAt = -1; // which request the venue is showing
+  const quiet = { sync() {}, arrive() {}, waiting() {}, react() {}, finale() {} };
+
+  function syncStage() {
+    if (!stage) return;
+    const current = S.phase === 'round' && !S.picks[S.index] ? S.index : -1;
+    stageAt = current;
+    stage.sync({ energy: energy(), picks: S.picks, current, names: reqs().map((r) => r.name) });
+  }
 
   const save = () => DC.local.set(key(S.date), S);
   const say = (msg) => { live.textContent = ''; setTimeout(() => { live.textContent = msg; }, 40); };
@@ -126,7 +156,9 @@
   const secs = () => data.puzzle.seconds || 25;
   const now = () => Date.now() + clockOffset;
   const total = () => S.picks.reduce((sum, p) => sum + (p && p.verdict ? p.verdict.points : 0), 0);
-  const energy = () => Math.max(0, Math.min(100, S.picks.reduce((e, p) => e + (p && p.verdict ? (TIERS[p.verdict.tier] || TIERS.CLEARED_THE_FLOOR).energy : 0), 50)));
+  // The crowd's energy after the first n picks (all of them by default), kept between 0 and 100 at every step.
+  const energy = (n = S.picks.length) => S.picks.slice(0, n).reduce((e, p) => Math.max(0, Math.min(100, e + (p && p.verdict ? (TIERS[p.verdict.tier] || TIERS.CLEARED_THE_FLOOR).energy : 0))), 50);
+  const signed = (n) => (n < 0 ? `−${Math.abs(n)}` : `+${n}`);
   const initials = (name) => name.replace(/^(aunt|uncle|grandpa|grandma|dr\.?|mr\.?|mrs\.?|ms\.?)\s+/i, '').split(/\s+/).map((w) => w[0]).join('').slice(0, 2).toUpperCase();
   const fresh = () => ({ date: data.date, phase: 'start', index: 0, picks: [], startedAt: 0, draft: '', sent: false });
 
@@ -176,7 +208,7 @@
     view.innerHTML = `
       <div class="stack">
         ${meterHTML()}
-        <p class="muted" style="margin:0">Request ${i + 1} of ${reqs().length} · ${esc(data.puzzle.event)}</p>
+        <p class="muted" style="margin:0">Request ${i + 1} of ${reqs().length}</p>
         <article class="request" aria-labelledby="req-text">
           <span class="avatar" aria-hidden="true">${esc(initials(r.name))}</span>
           <div>
@@ -196,6 +228,7 @@
         <div id="verdict"></div>
         <div ${pick ? '' : 'hidden'} id="next-row"><button class="btn" type="button" id="next">${last ? 'See your set' : 'Next request'}</button></div>
       </div>`;
+    if (!pick && stageAt !== i) { stageAt = i; stage.arrive(i, r.name); }
     if (pick) {
       paintVerdict(i);
     } else {
@@ -229,6 +262,7 @@
     S.picks[S.index] = { answer, status: 'pending', timedOut };
     S.draft = '';
     save();
+    stage.waiting(S.index, !answer);
     renderRound();
     judge(S.index);
   }
@@ -248,6 +282,7 @@
       }
       p.verdict = v;
       p.status = 'done';
+      stage.react(i, v.tier, energy(i + 1));
     } catch (err) {
       p.status = 'error';
       p.error = err.message || 'The judge could not be reached.';
@@ -274,8 +309,8 @@
     }
     const v = p.verdict;
     const t = TIERS[v.tier] || TIERS.CLEARED_THE_FLOOR;
-    box.innerHTML = `<div class="verdict">
-      <div class="verdict-top"><span>${t.emoji}</span><span>${esc(t.name)}</span><span class="pts">+${t.points}</span></div>
+    box.innerHTML = `<div class="verdict${v.tier === 'TRAINWRECK' ? ' wreck' : ''}">
+      <div class="verdict-top"><span>${t.emoji}</span><span>${esc(t.name)}</span><span class="pts">${signed(t.points)}</span></div>
       ${v.canonical ? `<p class="verdict-song">▶ ${esc(v.canonical)}</p>` : (p.timedOut && !p.answer ? '<p class="verdict-song">Time ran out.</p>' : '')}
       ${v.reaction ? `<p class="verdict-reaction">${esc(v.reaction)}</p>` : ''}
     </div>`;
@@ -307,7 +342,7 @@
       const t = v ? TIERS[v.tier] || TIERS.CLEARED_THE_FLOOR : null;
       return `<li>
         <div><p class="who">${esc(r.name)}: “${esc(r.text)}”</p><p class="pick">${t ? `${t.emoji} ` : ''}${esc(v && v.canonical ? v.canonical : p.answer || 'Dead air')}</p></div>
-        <span class="pts">${v ? v.points : p.status === 'error' ? '–' : '…'}</span>
+        <span class="pts${v && v.points < 0 ? ' neg' : ''}">${v ? (v.points < 0 ? `−${Math.abs(v.points)}` : v.points) : p.status === 'error' ? '–' : '…'}</span>
         ${v && v.reaction ? `<p class="react">${esc(v.reaction)}</p>` : p.status === 'error' ? `<p class="react">${esc(p.error)} <button class="btn btn-quiet btn-small" type="button" data-retry="${i}">Try again</button></p>` : ''}
       </li>`;
     }).join('');
@@ -315,7 +350,7 @@
       <div class="stack">
         <div class="game-head"><h2>Your set</h2><span class="muted">No. ${data.number}</span></div>
         ${meterHTML()}
-        <p class="total">${score} <small>of ${reqs().length * 100}${pending ? ', still judging' : ''}</small></p>
+        <p class="total">${score < 0 ? `−${Math.abs(score)}` : score} <small>of ${reqs().length * 100}${pending ? ', still judging' : ''}</small></p>
         <p class="rating">${esc(rating.name)}</p>
         <ol class="setlist">${rows}</ol>
         <div class="row"><button class="btn" type="button" id="copy">Copy results</button><button class="btn btn-quiet" type="button" id="again">${DC.isPractice ? 'Play again' : 'Play again for practice'}</button><span class="copied" id="copied" role="status"></span></div>
@@ -328,6 +363,7 @@
     view.querySelectorAll('[data-retry]').forEach((b) => b.addEventListener('click', () => { renderEnd(); judge(Number(b.dataset.retry)); }));
     stopCountdown = DC.countdown($('#countdown'), data.nextResetAt, () => location.reload());
     DC.moreGames($('#more-games'), 'crowd');
+    if (!pending && !finaleShown) { finaleShown = true; stage.finale(score); }
     if (!pending && !S.picks.some((p) => p && p.status === 'error')) loadSpread(score);
   }
 
@@ -354,7 +390,7 @@
   }
 
   function playAgain() {
-    if (DC.isPractice) { DC.local.del(key(S.date)); S = fresh(); render(); window.scrollTo({ top: 0 }); return; }
+    if (DC.isPractice) { DC.local.del(key(S.date)); S = fresh(); finaleShown = false; syncStage(); render(); window.scrollTo({ top: 0 }); return; }
     DC.local.del(`deepcut:v1:practice:crowd:${S.date}`);
     location.href = '/crowd-control/?practice';
   }
@@ -376,11 +412,20 @@
     clockOffset = Number.isNaN(sn) ? 0 : sn - Date.now();
     const saved = DC.local.get(key(data.date));
     S = saved && saved.date === data.date && Array.isArray(saved.picks) ? saved : fresh();
+    try {
+      stage = window.CrowdStage.create($('#stage'), { scene: data.puzzle.scene, seed: data.date });
+      $('#stage .venue').insertAdjacentHTML('beforeend', `<span class="venue-chip">${esc(data.puzzle.event)}</span>`);
+    } catch {
+      stage = quiet;
+      $('#stage').innerHTML = '';
+    }
+    finaleShown = S.phase === 'done';
+    syncStage();
     render();
     S.picks.forEach((p, i) => { if (p && p.status === 'pending') judge(i); });
   }
 
-  DC.practiceBar($('#practice'), () => { if (data) { DC.local.del(key(data.date)); S = fresh(); render(); } });
+  DC.practiceBar($('#practice'), () => { if (data) { DC.local.del(key(data.date)); S = fresh(); finaleShown = false; syncStage(); render(); } });
   DC.footerSignup($('#email-link'), 'crowd');
   boot();
 })();

@@ -1,9 +1,11 @@
 # Rules for TASK: CROWD
 
-Crowd Control is a music game where the player is the DJ for one night. Five people in the crowd make requests, and the player names a song for each one. The message gives a date and recent events and requests to avoid.
+Crowd Control is a music game where the player is the DJ for one night. Five people in the crowd make requests, and the player names a song for each one. The site draws the venue and the dance floor. The message gives a date, the venues the site can draw, and recent venues, events and requests to avoid.
 
 Write tonight's gig:
-- event: where the DJ is playing tonight, under 70 characters, fun and specific, such as "A backyard wedding reception in Austin" or "A college homecoming party". Keep it a place where people dance.
+- scene: one venue from the list in the message. Pick a different venue from the recent ones, so the room changes every night.
+  ballroom: a wedding, gala or hotel ballroom. backyard: a backyard, garden or block party. rooftop: a rooftop over a city. club: a nightclub. beach: a beach or pool party. gym: a school dance or college event. barn: a barn, ranch or vineyard. warehouse: a warehouse party or rave. boat: a boat or yacht. house: a house or apartment party.
+- event: where the DJ is playing tonight, under 70 characters, fun and specific, and set in the scene you picked, such as "A backyard wedding reception in Austin" or "A college homecoming party". Keep it a place where people dance.
 - requests: exactly 5 people, in the order they come up to the booth. For each one:
   - name: a first name or nickname, such as "Aunt Linda" or "Marcus".
   - who: who they are tonight, under 35 characters, such as "Mother of the bride" or "The groom's college roommate".
@@ -18,4 +20,4 @@ Make the requests good to play:
 - Do not repeat or reword any recent event or request.
 
 Reply format:
-{"event":"A backyard wedding reception in Austin","requests":[{"name":"Aunt Linda","who":"Mother of the bride","text":"Play something from my prom in the 80s!"},{"name":"Marcus","who":"Best man","text":"Get everybody on the floor, I need a big one!"},{"name":"Priya","who":"College friend of the bride","text":"Something 2000s we can all scream the words to"},{"name":"Grandpa Joe","who":"Grandfather of the groom","text":"Slow it down so I can dance with my wife"},{"name":"Sam","who":"Bartender","text":"Last call. Give 'em a closer everybody knows."}]}
+{"scene":"backyard","event":"A backyard wedding reception in Austin","requests":[{"name":"Aunt Linda","who":"Mother of the bride","text":"Play something from my prom in the 80s!"},{"name":"Marcus","who":"Best man","text":"Get everybody on the floor, I need a big one!"},{"name":"Priya","who":"College friend of the bride","text":"Something 2000s we can all scream the words to"},{"name":"Grandpa Joe","who":"Grandfather of the groom","text":"Slow it down so I can dance with my wife"},{"name":"Sam","who":"Bartender","text":"Last call. Give 'em a closer everybody knows."}]}

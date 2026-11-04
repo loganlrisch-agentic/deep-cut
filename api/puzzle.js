@@ -18,7 +18,7 @@ export async function GET(request) {
     const base = { game: game.id, date, nextResetAt: nextResetIso(cfg.timeZone), serverNow: new Date().toISOString() };
     if (!record) return json({ ...base, error: 'not_ready', message: "Today's puzzle is being made. This page checks again on its own." }, 404);
     return json(
-      { ...base, number: puzzleNumber(game, date), puzzle: record.puzzle },
+      { ...base, number: puzzleNumber(game, date), puzzle: game.present ? game.present(record.puzzle, date) : record.puzzle },
       200,
       { 'Cache-Control': 'public, max-age=0, s-maxage=30' },
     );

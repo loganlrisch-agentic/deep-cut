@@ -53,13 +53,26 @@
 .icon-mic { position: relative; width: 20px; height: 34px; margin-top: -8px; border-radius: 10px; background: var(--label); }
 .icon-mic::after { content: ""; position: absolute; left: -9px; right: -9px; top: 16px; height: 18px; border: 4px solid var(--label); border-top: 0; border-radius: 0 0 20px 20px; }
 .icon-eq { display: flex; align-items: flex-end; gap: 4px; height: 38px; }
-.game.feature { grid-template-columns: 84px minmax(0, 1fr); gap: 18px; padding: 22px; border: 2px solid var(--ink); }
-.game.feature .icon { width: 84px; height: 84px; }
+.game.feature { grid-template-columns: 84px minmax(0, 1fr); gap: 14px 18px; padding: 22px; background: radial-gradient(120% 140% at 100% 0%, #3a1d12 0%, #151515 55%); color: #efeee9; box-shadow: 0 10px 30px rgba(0, 0, 0, 0.28); overflow: hidden; }
+.game.feature::after { content: ""; position: absolute; inset: 0; border-radius: inherit; pointer-events: none; background: repeating-linear-gradient(115deg, transparent 0 46px, rgba(255, 77, 20, 0.06) 46px 52px); }
+.game.feature:hover { transform: translateY(-3px) scale(1.01); }
+.game.feature p { color: #cfcdc6; }
+.game.feature .kicker { color: #ff7a4a !important; }
+.feature-cta { grid-column: 1 / -1; justify-self: start; display: inline-flex; align-items: center; gap: 8px; padding: 13px 22px; border-radius: 99px; background: var(--label); color: var(--label-ink); font: 900 19px/1 var(--display); font-variation-settings: "wdth" 110; box-shadow: 0 0 0 0 rgba(255, 77, 20, 0.6); animation: cta-pulse 2.4s ease-out infinite; }
+.feature-cta.done { background: var(--good); color: #fff; animation: none; }
+@keyframes cta-pulse { 0% { box-shadow: 0 0 0 0 rgba(255, 77, 20, 0.55); } 70% { box-shadow: 0 0 0 16px rgba(255, 77, 20, 0); } 100% { box-shadow: 0 0 0 0 rgba(255, 77, 20, 0); } }
+.icon-eq.live i { height: 30%; animation: eq 0.9s ease-in-out infinite alternate; }
+.icon-eq.live i:nth-child(2) { animation-delay: -0.3s; } .icon-eq.live i:nth-child(3) { animation-delay: -0.6s; } .icon-eq.live i:nth-child(4) { animation-delay: -0.15s; } .icon-eq.live i:nth-child(5) { animation-delay: -0.45s; }
+@keyframes eq { from { height: 22%; } to { height: 100%; } }
+@media (prefers-reduced-motion: reduce) { .feature-cta, .icon-eq.live i { animation: none; } .icon-eq.live i { height: 70%; } }
+.classic .game { opacity: 0.92; }
+@media (min-width: 640px) { .originals:not(.classic) .games li:last-child:nth-child(odd) { grid-column: 1 / -1; } }
+.game.feature .icon { width: 84px; height: 84px; background: #262626; }
 .game.feature .icon-eq { height: 52px; gap: 5px; }
-.game.feature .icon-eq i { width: 11px; }
+.game.feature .icon-eq i { width: 9px; }
 .game.feature h2 { font-size: clamp(28px, 6vw, 36px); }
 .game.feature p { font-size: 16px; }
-@media (max-width: 520px) { .game.feature { grid-template-columns: minmax(0, 1fr); gap: 12px; padding: 18px; } .game.feature .icon { width: 64px; height: 64px; } .game.feature .icon-eq { height: 40px; } .game.feature .icon-eq i { width: 9px; } }
+@media (max-width: 520px) { .game.feature { grid-template-columns: minmax(0, 1fr); gap: 12px; padding: 18px; } .game.feature .icon { width: 64px; height: 64px; } .game.feature .icon-eq { height: 40px; } .game.feature .icon-eq i { width: 7px; } .feature-cta { justify-self: stretch; justify-content: center; } }
 .game.feature .kicker { margin: 0 0 4px; font-size: 13px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: var(--ink); }
 .icon-eq i { width: 8px; border-radius: 2px; background: var(--label); }
 </style>
@@ -76,8 +89,9 @@
     </section>
     <ul class="games games-main" id="games" style="margin-top:18px">
       <li><a class="game feature" href="/crowd-control/" data-game="crowd">
-        <span class="icon"><span class="icon-eq"><i style="height:40%"></i><i style="height:70%"></i><i style="height:100%"></i><i style="height:60%"></i></span></span>
-        <div><p class="kicker">The main event</p><h2>Crowd Control</h2><p>You're the DJ tonight. Five people come up to the booth with requests, and you get 25 seconds to name a song for each. Keep the dance floor full.</p><span class="tag fav">★ Fan favorite</span> <span class="tag" data-tag>Play tonight's gig</span></div>
+        <span class="icon"><span class="icon-eq live"><i></i><i></i><i></i><i></i><i></i></span></span>
+        <div><p class="kicker">The main event</p><h2>Crowd Control</h2><p>You're the DJ tonight. Five people come up to the booth with requests, and you get 25 seconds to name a song for each. Keep the dance floor full.</p><span class="tag fav">★ Fan favorite</span></div>
+        <span class="feature-cta" data-tag>Play tonight's gig →</span>
       </a></li>
     </ul>
     <section class="originals" aria-labelledby="originals-title">
@@ -86,10 +100,6 @@
         <p>Music games you won't find anywhere else.</p>
       </div>
       <ul class="games">
-      <li><a class="game" href="/deep-cut/" data-game="deep-cut">
-        <span class="icon"><span class="icon-disc"></span></span>
-        <div><h2>Deep Cut</h2><p>Five music prompts, 25 seconds each. The rarer your right answer, the more it scores.</p><span class="tag" data-tag>Play today's game</span></div>
-      </a></li>
       <li><a class="game" href="/rewind/" data-game="rewind">
         <span class="icon"><span class="icon-rewind">◀◀</span></span>
         <div><h2>Rewind</h2><p>Build a timeline of five songs, one at a time. Before, between or after?</p><span class="tag" data-tag>Play today's timeline</span></div>
@@ -101,6 +111,17 @@
       <li><a class="game" href="/throwback/" data-game="throwback">
         <span class="icon"><span class="icon-slider" aria-hidden="true"><i></i></span></span>
         <div><h2>Throwback</h2><p>Guess the year each song came out, from a smash hit to a deep cut.</p><span class="tag" data-tag>Play today's songs</span></div>
+      </a></li>
+      </ul>
+    </section>
+    <section class="originals classic" aria-labelledby="classic-title">
+      <div class="originals-head">
+        <h2 class="originals-title" id="classic-title">Where it all started</h2>
+      </div>
+      <ul class="games games-main">
+      <li><a class="game" href="/deep-cut/" data-game="deep-cut">
+        <span class="icon"><span class="icon-disc"></span></span>
+        <div><h2>The Original Deep Cut</h2><p>The game that started it all. Five music prompts, 25 seconds each. The rarer your right answer, the more it scores.</p><span class="tag" data-tag>Play today's game</span></div>
       </a></li>
       </ul>
     </section>
