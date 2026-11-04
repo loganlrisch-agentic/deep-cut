@@ -50,6 +50,7 @@ async function main() {
       RAIA_AGENT_KEY: 'test-key',
       RAIA_WRITER_KEY: 'writer-key',
       RAIA_API_BASE: mock.url,
+      MUSICBRAINZ_BASE: mock.url,
       CRON_SECRET: CRON,
       ADMIN_SECRET: ADMIN,
       JUDGE_PER_IP_LIMIT: '6',
@@ -105,7 +106,7 @@ async function main() {
     console.log('Two agents');
     const genKeys = mock.prompts.map((p, i) => (/^TASK: GENERATE$/m.test(p) ? mock.keys[i] : null)).filter(Boolean);
     check('the writer agent makes the games', genKeys.length > 0 && genKeys.every((k) => k === 'writer-key'), JSON.stringify(genKeys));
-    const puzzleCalls = mock.prompts.map((p, i) => (/^TASK: (RIFFLE|CROWD|FOUR|REVIEW)$/m.test(p) ? i : -1)).filter((i) => i >= 0);
+    const puzzleCalls = mock.prompts.map((p, i) => (/^TASK: (RIFFLE|CROWD|FOUR|REVIEW|REWIND)$/m.test(p) ? i : -1)).filter((i) => i >= 0);
     check('Four on the Floor gets a fact-check pass', mock.prompts.some((p) => /^TASK: REVIEW$/m.test(p) && p.includes('Rules for TASK: REVIEW')));
     check('the writer agent makes the puzzle games', puzzleCalls.length >= 1 && puzzleCalls.every((i) => mock.keys[i] === 'writer-key'));
     const exIdx = mock.prompts.map((p, i) => (/^TASK: EXAMPLES$/m.test(p) ? i : -1)).filter((i) => i >= 0);
@@ -242,6 +243,25 @@ async function main() {
       try { four.parse({ groups: [{ name: 'A', items: ['x', 'y', 'z', 'w'] }, { name: 'B', items: ['x', 'b', 'c', 'd'] }, { name: 'C', items: ['e', 'f', 'g', 'h'] }, { name: 'D', items: ['i', 'j', 'k', 'l'] }] }); } catch (e) { msg = e.message; }
       check('a repeated tile is caught', /more than once/.test(msg), msg);
     }
+
+    console.log('Rewind');
+    r = await call(base, 'GET', '/api/puzzle?game=rewind');
+    const songs = r.data.puzzle && r.data.puzzle.songs;
+    check('the nightly job made today\'s Rewind', r.status === 200 && songs.length === 5, JSON.stringify(r.data).slice(0, 160));
+    const bj = songs.find((s) => s.title === 'Billie Jean');
+    check('MusicBrainz corrects a wrong year', bj && bj.year === 1983 && bj.writerYear === 1982 && bj.checked === true, JSON.stringify(bj));
+    check('songs MusicBrainz doesn\'t know keep the writer\'s year', songs.find((s) => s.artist === 'ABBA').year === 1976);
+    check('all five years are different', new Set(songs.map((s) => s.year)).size === 5);
+    {
+      const rw = (await import('../lib/puzzles/rewind.js')).default;
+      process.env.MUSICBRAINZ_BASE = mock.url;
+      const tie = rw.parse({ songs: [{ title: 'A', artist: 'X', year: 1990 }, { title: 'B', artist: 'X', year: 1990 }, { title: 'C', artist: 'X', year: 2000 }, { title: 'D', artist: 'X', year: 2005 }, { title: 'E', artist: 'X', year: 2010 }] });
+      let msg = '';
+      try { await rw.verify(tie); } catch (e) { msg = e.message; }
+      check('two songs from the same year are sent back', /same year/.test(msg), msg);
+    }
+    r = await call(base, 'POST', '/api/puzzle', { body: { game: 'rewind', date: today, score: 2, playerId: 'rewindplay01' } });
+    check('a Rewind score is recorded', r.status === 200 && r.data.scores.counts['2'] === 1);
 
     console.log('Email sign-up');
     r = await call(base, 'POST', '/api/subscribe', { body: { email: 'not-an-email', consent: true } });

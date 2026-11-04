@@ -1,0 +1,252 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Rewind: The Daily Song Release-Order Game | Deep Cut Daily</title>
+<meta name="description" content="Rewind is a free daily music game. Put five songs in the order they came out. Three tries.">
+<link rel="canonical" href="https://deepcutdaily.com/rewind/">
+<meta property="og:site_name" content="Deep Cut Daily">
+<meta property="og:title" content="Rewind: The Daily Song Release-Order Game">
+<meta property="og:description" content="Put five songs in the order they came out. Three tries.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://deepcutdaily.com/rewind/">
+<meta name="theme-color" content="#c8c6c0">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect x='4' y='4' width='56' height='56' rx='12' fill='%23131313'/%3E%3Cpath d='M30 20 14 32l16 12zM50 20 34 32l16 12z' fill='%23ff4d14'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anybody:wdth,wght@50..150,400..900&family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&display=swap">
+<link rel="stylesheet" href="/shared.css">
+<style>
+.stack { display: grid; grid-template-columns: minmax(0, 1fr); gap: 14px; }
+.stack > * { min-width: 0; }
+.game-head { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 6px 14px; }
+.game-head h2 { margin: 0; font-family: var(--display); font-weight: 900; font-variation-settings: "wdth" 130; font-size: clamp(30px, 7vw, 40px); line-height: 1; }
+.sub { margin: 0; color: var(--ink-soft); }
+.theme { display: inline-block; padding: 4px 10px; border-radius: 99px; background: var(--ink); color: var(--plinth); font-size: 14px; font-weight: 700; }
+
+.end-label { display: flex; align-items: center; gap: 8px; font-size: 13px; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; color: var(--ink-soft); }
+.end-label::after { content: ""; flex: 1; height: 1.5px; background: var(--line); }
+.songs { display: grid; gap: 8px; margin: 0; padding: 0; list-style: none; }
+.song { display: grid; grid-template-columns: 30px minmax(0, 1fr) auto; align-items: center; gap: 10px; padding: 10px 10px 10px 12px; border-radius: 14px; background: var(--card); box-shadow: 0 1px 0 rgba(0, 0, 0, 0.12); transition: transform 0.18s ease, background 0.2s ease; }
+.song.locked { background: var(--good); color: #fff; }
+.song.moved { animation: nudge 0.25s ease; }
+@keyframes nudge { 50% { transform: scale(1.02); } }
+.pos { font: 900 20px/1 var(--display); font-variant-numeric: tabular-nums; text-align: center; opacity: 0.7; }
+.song-title { margin: 0; font-weight: 700; line-height: 1.2; overflow-wrap: anywhere; }
+.song-artist { margin: 2px 0 0; font-size: 14px; opacity: 0.8; }
+.song-year { font: 900 20px/1 var(--display); font-variant-numeric: tabular-nums; }
+.move { display: flex; gap: 6px; }
+.move button { width: 44px; height: 44px; border: 0; border-radius: 10px; background: var(--ink); color: var(--plinth); font: 700 18px/1 var(--body); cursor: pointer; }
+.move button[disabled] { opacity: 0.25; cursor: default; }
+.song.locked .move { visibility: hidden; }
+.tries { margin: 0; text-align: center; color: var(--ink-soft); }
+.toast { min-height: 26px; margin: 0; text-align: center; font-weight: 700; }
+.end { display: grid; gap: 14px; padding-top: 14px; border-top: 1.5px solid var(--line); }
+.end h3.title2 { margin: 0; font-family: var(--display); font-weight: 900; font-variation-settings: "wdth" 90; font-size: 28px; }
+.emoji-grid { margin: 0; font-size: 22px; line-height: 1.15; letter-spacing: 2px; }
+.copied { font-size: 15px; color: var(--ink-soft); }
+</style>
+</head>
+<body>
+<div class="shell">
+  <header class="top">
+    <h1 class="brand"><a href="/">Deep Cut Daily</a></h1>
+    <span class="crumb" id="crumb">Rewind</span>
+  </header>
+  <div id="practice" hidden></div>
+  <main id="view" tabindex="-1"><p class="muted">Loading today's songs…</p></main>
+  <footer class="foot">
+    <a href="/">All games</a>
+    <span id="email-link"></span>
+  </footer>
+</div>
+<p class="sr-only" id="live" aria-live="polite"></p>
+<script src="/shared.js"></script>
+<script>
+(function () {
+  'use strict';
+  const $ = (s, el = document) => el.querySelector(s);
+  const esc = DC.esc;
+  const view = $('#view');
+  const live = $('#live');
+  const ns = DC.isPractice ? 'practice:' : '';
+  const key = (date) => `deepcut:v1:${ns}rewind:${date}`;
+  const TRIES = 3;
+
+  let data = null; // { date, number, puzzle: { theme, songs: [{ title, artist, year }] }, nextResetAt }
+  let S = null; // { date, order: [songIndex], locked: [bool], attempts: [[bool]], done, won, sent }
+  let tries = 0;
+  let stopCountdown = () => {};
+
+  const save = () => DC.local.set(key(S.date), S);
+  const say = (msg) => { live.textContent = ''; setTimeout(() => { live.textContent = msg; }, 40); };
+  const songs = () => data.puzzle.songs;
+  // The right answer: song indexes sorted oldest to newest.
+  const answer = () => songs().map((s, i) => i).sort((a, b) => songs()[a].year - songs()[b].year);
+
+  function seededShuffle(n, seedText) {
+    let h = 2166136261;
+    for (const c of seedText) h = Math.imul(h ^ c.charCodeAt(0), 16777619) >>> 0;
+    const a = Array.from({ length: n }, (_, i) => i);
+    for (let i = n - 1; i > 0; i--) {
+      h = Math.imul(h ^ (h >>> 15), 2246822507) >>> 0;
+      h = Math.imul(h ^ (h >>> 13), 3266489909) >>> 0;
+      const j = ((h ^ (h >>> 16)) >>> 0) % (i + 1);
+      [a[i], a[j]] = [a[j], a[i]];
+    }
+    // Never start already solved.
+    const right = answer();
+    if (a.every((x, i) => x === right[i])) [a[0], a[1]] = [a[1], a[0]];
+    return a;
+  }
+
+  function fresh() {
+    const n = songs().length;
+    return { date: data.date, order: seededShuffle(n, `rewind:${data.date}`), locked: Array(n).fill(false), attempts: [], done: false, won: false, sent: false };
+  }
+
+  // Moves a song up or down past any locked (already right) songs.
+  function move(pos, dir) {
+    let to = pos + dir;
+    while (to >= 0 && to < S.order.length && S.locked[to]) to += dir;
+    if (to < 0 || to >= S.order.length) return;
+    [S.order[pos], S.order[to]] = [S.order[to], S.order[pos]];
+    save();
+    render(to);
+    const s = songs()[S.order[to]];
+    say(`${s.title} moved to spot ${to + 1}.`);
+    const btn = view.querySelector(`.song[data-pos="${to}"] [data-dir="${dir}"]`) || view.querySelector(`.song[data-pos="${to}"] button:not([disabled])`);
+    if (btn) btn.focus();
+  }
+
+  function canMove(pos, dir) {
+    let to = pos + dir;
+    while (to >= 0 && to < S.order.length && S.locked[to]) to += dir;
+    return to >= 0 && to < S.order.length;
+  }
+
+  function render(movedPos = -1) {
+    stopCountdown();
+    const showYears = S.done;
+    const order = S.done ? answer() : S.order;
+    const items = order.map((si, pos) => {
+      const s = songs()[si];
+      const locked = S.done ? true : S.locked[pos];
+      return `<li class="song${locked ? ' locked' : ''}${pos === movedPos ? ' moved' : ''}" data-pos="${pos}">
+        <span class="pos">${pos + 1}</span>
+        <div><p class="song-title">${esc(s.title)}</p><p class="song-artist">${esc(s.artist)}</p></div>
+        ${showYears ? `<span class="song-year">${s.year}</span>` : `<span class="move">
+          <button type="button" data-dir="-1" aria-label="Move ${esc(s.title)} earlier" ${canMove(pos, -1) ? '' : 'disabled'}>↑</button>
+          <button type="button" data-dir="1" aria-label="Move ${esc(s.title)} later" ${canMove(pos, 1) ? '' : 'disabled'}>↓</button>
+        </span>`}
+      </li>`;
+    }).join('');
+    view.innerHTML = `
+      <div class="stack">
+        <div class="game-head"><h2>Rewind</h2><span class="muted">No. ${data.number}</span></div>
+        ${data.puzzle.theme ? `<div><span class="theme">${esc(data.puzzle.theme)}</span></div>` : ''}
+        <p class="sub">Put these songs in the order they came out, oldest on top. You get ${TRIES} tries. Songs in the right spot turn green and stay put.</p>
+        <div class="end-label">Oldest</div>
+        <ol class="songs" aria-label="Songs, oldest first">${items}</ol>
+        <div class="end-label">Newest</div>
+        ${S.done ? endHTML() : `
+          <p class="toast" id="toast" role="status"></p>
+          <p class="tries">Try ${S.attempts.length + 1} of ${TRIES}</p>
+          <div class="row" style="justify-content:center"><button class="btn" type="button" id="submit">Lock in this order</button></div>`}
+      </div>`;
+    if (S.done) return wireEnd();
+    view.querySelectorAll('.song').forEach((li) => {
+      const pos = Number(li.dataset.pos);
+      li.querySelectorAll('[data-dir]').forEach((b) => b.addEventListener('click', () => move(pos, Number(b.dataset.dir))));
+    });
+    $('#submit').addEventListener('click', submit);
+  }
+
+  function submit() {
+    const right = answer();
+    const marks = S.order.map((si, pos) => si === right[pos]);
+    S.attempts.push(marks);
+    S.locked = marks.slice();
+    const n = marks.filter(Boolean).length;
+    if (n === marks.length) { S.done = true; S.won = true; }
+    else if (S.attempts.length >= TRIES) { S.done = true; S.won = false; }
+    save();
+    render();
+    if (S.done) { say(S.won ? 'All five in order. Solved!' : 'Out of tries. Here is the right order.'); return; }
+    const t = $('#toast');
+    const msg = `${n} of ${marks.length} in the right spot.`;
+    if (t) t.textContent = msg;
+    say(msg);
+  }
+
+  function score() { return S.won ? S.attempts.length : TRIES + 1; }
+
+  function endHTML() {
+    const grid = S.attempts.map((a) => a.map((ok) => (ok ? '🟩' : '⬜')).join('')).join('<br>');
+    return `<section class="end">
+      <h3 class="title2">${S.won ? (S.attempts.length === 1 ? 'First try. Music history major.' : `Solved in ${S.attempts.length} tries.`) : 'Out of tries.'}</h3>
+      <p class="emoji-grid" aria-label="Your tries">${grid}</p>
+      <div class="row"><button class="btn" type="button" id="copy">Copy results</button><button class="btn btn-quiet" type="button" id="again">${DC.isPractice ? 'Play again' : 'Play again for practice'}</button><span class="copied" id="copied" role="status"></span></div>
+      <div class="spread" id="spread"><h3>How everyone did today</h3><p class="spread-note">Loading…</p></div>
+      <p class="countdown muted">Next set in <b id="countdown">--:--:--</b></p>
+    </section>`;
+  }
+
+  async function wireEnd() {
+    $('#copy').addEventListener('click', () => DC.share(shareText(), $('#copied'), $('#copy').parentElement));
+    $('#again').addEventListener('click', playAgain);
+    stopCountdown = DC.countdown($('#countdown'), data.nextResetAt, () => location.reload());
+    try {
+      const r = await DC.submitResult('rewind', S.date, score());
+      S.sent = true; save();
+      DC.bars($('#spread'), {
+        buckets: [{ key: 1, label: '1st try' }, { key: 2, label: '2nd try' }, { key: 3, label: '3rd try' }, { key: 4, label: 'Missed' }],
+        counts: r.scores.counts,
+        mine: DC.isPractice ? null : score(),
+      });
+    } catch {
+      $('#spread').innerHTML = '<h3>How everyone did today</h3><p class="spread-note">Today\'s scores couldn\'t be loaded. Reload to try again.</p>';
+    }
+  }
+
+  function shareText() {
+    const rows = S.attempts.map((a) => a.map((ok) => (ok ? '🟩' : '⬜')).join(''));
+    return [`Rewind No. ${data.number} · ${S.won ? S.attempts.length : 'X'}/${TRIES}`, ...rows, DC.isPractice ? '' : `${location.origin}/rewind/`].filter(Boolean).join('\n');
+  }
+
+  function playAgain() {
+    if (DC.isPractice) { DC.local.del(key(S.date)); S = fresh(); render(); window.scrollTo({ top: 0 }); return; }
+    DC.local.del(`deepcut:v1:practice:rewind:${S.date}`);
+    location.href = '/rewind/?practice';
+  }
+
+  async function boot() {
+    try {
+      data = await DC.api('/api/puzzle?game=rewind');
+    } catch (err) {
+      if (err.code === 'not_ready' && tries < 30) {
+        tries += 1;
+        view.innerHTML = '<p class="muted">Today\'s songs are being picked and their release years checked. This can take a minute, and the page will load them on its own.</p>';
+        setTimeout(boot, 8000);
+      } else {
+        view.innerHTML = `<p>Couldn't load today's songs. ${esc(err.message || '')} Try again in a moment.</p>`;
+      }
+      return;
+    }
+    $('#crumb').textContent = `Rewind No. ${data.number}`;
+    const saved = DC.local.get(key(data.date));
+    const n = songs().length;
+    const valid = saved && saved.date === data.date && Array.isArray(saved.order) && saved.order.length === n;
+    S = valid ? saved : fresh();
+    render();
+    if (!S.done && !S.attempts.length) DC.gate(() => {}, 'rewind');
+  }
+
+  DC.practiceBar($('#practice'), () => { if (data) { DC.local.del(key(data.date)); S = fresh(); render(); } });
+  DC.footerSignup($('#email-link'), 'rewind');
+  boot();
+})();
+</script>
+</body>
+</html>

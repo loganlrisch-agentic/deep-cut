@@ -1,4 +1,6 @@
-# Deep Cut
+# Deep Cut Daily
+
+Five free daily music games at deepcutdaily.com: Deep Cut, Crowd Control, Riffle, Four on the Floor and Rewind.
 
 A daily music game. Five prompts, 25 seconds each, and the rarer your right answer, the more it scores.
 
@@ -25,13 +27,17 @@ To use your real agent locally, copy `.env.example` to `.env.local` and fill in 
 
 | Path | What it does |
 | --- | --- |
-| `public/index.html` | The game page (HTML, CSS and JavaScript in one file, no build step) |
+| `public/index.html` | The hub that lists every game |
+| `public/deep-cut/`, `crowd-control/`, `riffle/`, `four-on-the-floor/`, `rewind/` | One page per game (HTML, CSS and JavaScript, no build step) |
+| `public/shared.css`, `public/shared.js` | Look, email sign-up, practice mode, share and score bars used by every game |
+| `public/riffle/words-4.txt` to `words-8.txt` | Riffle's word lists (see `WORDS-LICENSE.txt`) |
 | `public/about.html` | Scoring and privacy page |
 | `api/today.js` | `GET` today's prompts and the scoring tiers |
 | `api/judge.js` | `POST {date, index, answer}`: saved verdict first, raia second |
 | `api/results.js` | `POST {date, score, playerId, practice?}` after a finished game: records the score once, returns today's score spread and raia's example answers |
-| `api/zapier/next.js` | `GET` for Zapier step 2: the date that needs a game and the prompt for raia |
-| `api/zapier/ingest.js` | `POST {date, game}` for Zapier step 4: checks and saves raia's game |
+| `api/puzzle.js` | `GET ?game=` today's puzzle for Crowd Control, Riffle, Four on the Floor or Rewind; `POST` records a finished game |
+| `api/subscribe.js` | `POST` adds an email; `GET ?key=ADMIN_SECRET` downloads the list as CSV |
+| `lib/puzzles/` | One file per puzzle game, plus the shared engine that makes, checks and stores them |
 | `api/cron/generate.js` | `GET` for the Vercel Cron backup |
 | `api/health.js` | `GET` setup check (shows which settings exist, never their values) |
 | `lib/` | Shared code: game rules, task-file loader, raia client, database, dates |
@@ -39,6 +45,11 @@ To use your real agent locally, copy `.env.example` to `.env.local` and fill in 
 | `raia/tasks/judge.md` | Judge rules, sent only with judge calls |
 | `raia/tasks/generate.md` | Game-writing rules, sent only with generate calls |
 | `raia/tasks/examples.md` | Rules for the end-of-game example answers, sent only with examples calls |
+| `raia/tasks/crowd.md`, `crowd-judge.md` | Crowd Control: writing the gig, judging song picks |
+| `raia/tasks/riffle.md` | Riffle: picking the day's word |
+| `raia/tasks/four.md`, `four-review.md` | Four on the Floor: writing the groups, fact-checking them |
+| `raia/tasks/rewind.md` | Rewind: picking five songs and years (checked against MusicBrainz) |
+| `raia/writer-instructions.md`, `raia/judge-instructions.md` | Paste into the writer and judge agents' Instructions |
 | `raia/test-messages.md` | How to test the agent in Copilot and with `npm run raia-check` |
 | `scripts/` | Local dev server, mock raia, tests |
 | `vercel.json` | Output folder, function time limits, nightly cron, security headers |
@@ -51,7 +62,7 @@ To use your real agent locally, copy `.env.example` to `.env.local` and fill in 
 | `RAIA_WRITER_KEY` | No | Agent Secret Key of a second agent that writes the daily prompts and example answers. Without it, the judge agent does that too |
 | `RAIA_API_BASE` | No | `https://api.raia2.com` (default) or `https://api-eu.raia2.com` |
 | `KV_REST_API_URL`, `KV_REST_API_TOKEN` | Yes on Vercel | Added by the Upstash integration. `UPSTASH_REDIS_REST_URL` and `UPSTASH_REDIS_REST_TOKEN` also work |
-| `ZAPIER_SECRET` | For Zapier | Sent by Zapier in the `X-DeepCut-Secret` header |
+| `ADMIN_SECRET` | For the email list | Your key for downloading sign-ups at `/api/subscribe?key=...` |
 | `CRON_SECRET` | Yes on Vercel | Vercel sends it to the cron job as `Authorization: Bearer ...` |
 | `GAME_LAUNCH_DATE` | No | The date of game No. 1 (`YYYY-MM-DD`) |
 | `GAME_TIMEZONE` | No | Defaults to `America/New_York` |

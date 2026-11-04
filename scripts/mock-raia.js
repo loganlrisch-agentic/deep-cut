@@ -146,6 +146,29 @@ function four(prompt) {
   ] });
 }
 
+function rewind(prompt) {
+  const date = (prompt.match(/Date: (\S+)/) || [])[1] || '';
+  return JSON.stringify({ theme: `Mock mix ${date.slice(5)}`, songs: [
+    { title: `Dancing Queen ${date.slice(8)}`, artist: 'ABBA', year: 1976 },
+    { title: 'Billie Jean', artist: 'Michael Jackson', year: 1982 },
+    { title: 'Wannabe', artist: 'Spice Girls', year: 1996 },
+    { title: 'Crazy in Love', artist: 'Beyoncé', year: 2003 },
+    { title: `Uptown Funk ${date.slice(8)}`, artist: 'Mark Ronson', year: 2014 },
+  ] });
+}
+
+// A tiny MusicBrainz stand-in: knows Billie Jean (really 1983) and nothing else.
+function musicbrainz(url) {
+  const q = decodeURIComponent(url.searchParams.get('query') || '');
+  if (/recording:"Billie Jean"/.test(q)) {
+    return { recordings: [
+      { title: 'Billie Jean', 'first-release-date': '1983-01-02', 'artist-credit': [{ name: 'Michael Jackson' }] },
+      { title: 'Billie Jean', 'first-release-date': '1995-05-01', 'artist-credit': [{ name: 'Some Cover Band' }] },
+    ] };
+  }
+  return { recordings: [] };
+}
+
 function reply(prompt) {
   const text = String(prompt || '');
   let response = '{"error":"unknown task"}';
@@ -154,6 +177,7 @@ function reply(prompt) {
   else if (/^TASK: JUDGE$/m.test(text)) response = judge(text);
   else if (/^TASK: CROWD$/m.test(text)) response = crowd(text);
   else if (/^TASK: FOUR$/m.test(text)) response = four(text);
+  else if (/^TASK: REWIND$/m.test(text)) response = rewind(text);
   else if (/^TASK: REVIEW$/m.test(text)) response = /REJECT/.test(text) ? '{"ok":false,"problems":["mock problem"]}' : '{"ok":true}';
   else if (/^TASK: EXAMPLES$/m.test(text)) response = examples(text);
   else if (/^TASK: RIFFLE$/m.test(text)) response = riffle(text);
@@ -172,6 +196,7 @@ export function startMockRaia(port = 4010) {
       res.end(JSON.stringify(obj));
     };
     try {
+      if (req.url.startsWith('/ws/2/recording')) return send(200, musicbrainz(new URL(req.url, 'http://mock')));
       if (!req.headers['agent-secret-key']) {
         return send(403, { status: 403, name: 'FORBIDDEN_ERROR', message: 'INVALID_CREDENTIALS', details: [] });
       }
