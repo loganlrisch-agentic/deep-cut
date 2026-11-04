@@ -894,8 +894,15 @@ a { color: inherit; }
     });
     if (status) {
       const waiting = !ex || ex.examplesStatus === 'pending';
-      status.hidden = !waiting;
-      status.textContent = waiting ? 'Finding rarer answers you could have given…' : '';
+      const missing = ex && (ex.failed || ex.examplesStatus === 'unavailable');
+      status.hidden = !(waiting || missing);
+      status.innerHTML = waiting
+        ? 'Finding rarer answers you could have given…'
+        : missing
+          ? 'The example answers aren\'t ready yet. <button class="btn btn-quiet" type="button" id="ex-retry">Try again</button>'
+          : '';
+      const retry = $('#ex-retry');
+      if (retry) retry.addEventListener('click', () => { extras = null; extrasTries = 0; paintExtras(); loadExtras(); });
     }
   }
 
@@ -906,8 +913,8 @@ a { color: inherit; }
     if (ex.failed || !ex.scores) return `${head}<p class="curve-note">Today's scores couldn't be loaded. Reload to try again.</p>`;
     const pts = Object.entries(ex.scores.counts || {}).map(([s, n]) => [Number(s), Number(n)]).filter(([s, n]) => Number.isFinite(s) && n > 0);
     const players = pts.reduce((sum, [, n]) => sum + n, 0);
-    if (players < 3) {
-      return `${head}<p class="curve-note">You're one of the first ${isPractice ? 'to look' : 'to finish'} today. The curve appears once 3 people have played, so check back later.</p>`;
+    if (players < 1) {
+      return `${head}<p class="curve-note">No one has finished a real round today yet, so there's nothing to compare against. Practice rounds aren't counted.</p>`;
     }
     const max = maxScore();
     const W = 320, H = 124, floor = H - 18, top = 24;
@@ -923,9 +930,13 @@ a { color: inherit; }
     const anchor = mx < 44 ? 'start' : mx > W - 44 ? 'end' : 'middle';
     const below = pts.reduce((sum, [s, n]) => sum + (s < mine ? n : 0), 0);
     const pct = Math.round((100 * below) / players);
+    const who = players === 1 ? "today's only player" : `today's ${players} players`;
+    const early = players < 10 ? ' The curve fills in as more people finish.' : '';
     const note = isPractice
-      ? `Practice score, so it isn't counted. It would beat ${pct}% of today's ${players} players.`
-      : `You scored higher than ${pct}% of today's ${players} players.`;
+      ? `Practice score, so it isn't counted. It would beat ${pct}% of ${who}.${early}`
+      : players === 1
+        ? `You're the first to finish today.${early}`
+        : `You scored higher than ${pct}% of ${who}.${early}`;
     return `${head}
       <svg class="curve-svg" viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(note)}">
         <path class="curve-area" d="${line}L${W},${floor}L0,${floor}Z"/>

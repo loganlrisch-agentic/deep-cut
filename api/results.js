@@ -48,10 +48,11 @@ async function examplesFor(store, date, game) {
     const examples = await makeExamples(store, date, game);
     await store.cmd('DEL', KEYS.examplesLock(date)).catch(() => {});
     return { examples, examplesStatus: 'ready' };
-  } catch {
+  } catch (e) {
     // Wait a minute before trying raia again, so a broken setup doesn't call it on every finish.
     await store.cmd('SET', KEYS.examplesLock(date), '1', 'EX', 60).catch(() => {});
-    return { examples: null, examplesStatus: 'unavailable' };
+    console.error('examples failed:', e?.message);
+    return { examples: null, examplesStatus: 'unavailable', examplesError: String(e?.message || 'unknown error').slice(0, 200) };
   }
 }
 

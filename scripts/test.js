@@ -4,6 +4,7 @@ import { spawn } from 'node:child_process';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { startMockRaia } from './mock-raia.js';
+import { parseExamples } from '../lib/game-rules.js';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const ZAPIER = 'test-zapier-secret-0123456789';
@@ -178,6 +179,21 @@ async function main() {
     check('an impossible score is refused', r.status === 400 && r.data.error === 'bad_score');
     r = await call(base, 'POST', '/api/results', { body: { date: '2020-01-01', score: 100, playerId: 'playerone01' } });
     check('results for an old date are refused', r.status === 400);
+
+    console.log('Example answer replies in other shapes');
+    const five = (f) => JSON.stringify(Array.from({ length: 5 }, (_, i) => f(i)));
+    const shapes = {
+      'the requested shape': `{"examples":${five((i) => ({ HOLY_GRAIL: `Grail ${i}`, DEEP_CUT: `Crate ${i}`, B_SIDE: `Side ${i}` }))}}`,
+      'tier names instead of ids': `{"examples":${five((i) => ({ 'Holy Grail': `Grail ${i}`, 'Crate Find': `Crate ${i}`, 'B-Side': `Side ${i}` }))}}`,
+      'a list of tier/answer pairs': `{"examples":${five((i) => [{ tier: 'holy_grail', answer: `Grail ${i}` }, { tier: 'deep cut', answer: `Crate ${i}` }, { tier: 'B_SIDE', answer: `Side ${i}` }])}}`,
+      'a bare list in a code fence': '```json\n' + five((i) => ({ HOLY_GRAIL: `Grail ${i}`, DEEP_CUT: `Crate ${i}`, B_SIDE: `Side ${i}` })) + '\n```',
+      'a "prompts" wrapper': `{"prompts":${five((i) => ({ prompt: 'x', examples: { HOLY_GRAIL: `Grail ${i}`, DEEP_CUT: `Crate ${i}`, B_SIDE: `Side ${i}` } }))}}`,
+    };
+    for (const [name, text] of Object.entries(shapes)) {
+      let rows = null;
+      try { rows = parseExamples(text); } catch { rows = null; }
+      check(`examples read from ${name}`, rows && rows.length === 5 && rows.every((r) => r.length === 3) && rows[2][0].answer === 'Grail 2', JSON.stringify(rows));
+    }
 
     console.log('Static site');
     r = await call(base, 'GET', '/');

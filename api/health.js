@@ -22,8 +22,8 @@ export async function GET() {
     checks.database = store.kind === 'memory' ? 'memory (local only)' : 'connected';
     const today = todayIn(cfg.timeZone);
     const tomorrow = addDays(today, 1);
-    const [a, b] = await store.cmd('MGET', KEYS.game(today), KEYS.game(tomorrow));
-    checks.today = { date: today, ready: Boolean(a) };
+    const [a, b, ex] = await store.cmd('MGET', KEYS.game(today), KEYS.game(tomorrow), KEYS.examples(today));
+    checks.today = { date: today, ready: Boolean(a), examples: Boolean(ex) };
     checks.tomorrow = { date: tomorrow, ready: Boolean(b) };
   } catch (e) {
     checks.database = `error: ${e.message}`;
