@@ -92,10 +92,8 @@ h2.title { margin: 0; font-family: var(--display); font-weight: 800; font-variat
 .dc-card p { margin: 0 0 14px; }
 .dc-card label.field { display: block; margin-bottom: 6px; font-weight: 700; font-size: 15px; }
 .dc-card input[type="email"] { width: 100%; padding: 12px 13px; border: 2px solid var(--ink); border-radius: 12px; background: var(--card); color: var(--ink); font: 400 18px/1.2 var(--body); }
-.dc-consent { display: flex; gap: 10px; align-items: flex-start; margin: 12px 0 16px; font-size: 15px; }
-.dc-consent input { width: 20px; height: 20px; margin-top: 2px; flex: none; accent-color: var(--strobe); }
-.dc-error { min-height: 1.4em; margin: -6px 0 10px; color: #c8102e; font-size: 14px; }
-.dc-fine { margin: 12px 0 0 !important; font-size: 13px; color: var(--ink-soft); }
+.dc-error { min-height: 1.4em; margin: 6px 0 10px; color: #c8102e; font-size: 14px; }
+.dc-fine { margin: 12px 0 0 !important; font-size: 14px; line-height: 1.4; color: var(--ink); }
 .dc-skip { padding: 8px 4px; border: 0; background: none; color: var(--ink); font: 400 16px var(--body); text-decoration: underline; cursor: pointer; }
 
 @media (prefers-reduced-motion: reduce) {

@@ -16,7 +16,8 @@ export async function POST(request) {
     const body = await readJson(request, 2000);
     const email = String(body.email || '').trim().toLowerCase();
     if (email.length > 254 || !EMAIL.test(email)) throw new AppError('bad_email', 400, 'Enter a full email address, like you@example.com.');
-    if (body.consent !== true) throw new AppError('no_consent', 400, 'Tick the box to agree to emails.');
+    // The form shows the notice next to the button, so pressing Sign up is the agreement.
+    if (body.consent !== true) throw new AppError('no_consent', 400, 'Sign-up needs agreement to receive emails.');
 
     // Stops one connection from flooding the list. A classroom on one Wi-Fi still fits.
     const ipKey = KEYS.signupIp(todayIn(cfg.timeZone), clientIp(request));
@@ -27,7 +28,7 @@ export async function POST(request) {
       at: new Date().toISOString(),
       source: String(body.source || 'site').replace(/[^a-z0-9-]/gi, '').slice(0, 30),
       // The exact wording the person agreed to, so the list shows what each sign-up covers.
-      consent: 'I agree to receive emails from Deep Cut Daily and raia. I can unsubscribe anytime.',
+      consent: 'By signing up, you agree to receive emails from Deep Cut Daily and raia. Unsubscribe anytime.',
     };
     const added = await store.cmd('HSETNX', KEYS.emails(), email, JSON.stringify(record));
     return json({ ok: true, alreadySubscribed: added === 0 });
