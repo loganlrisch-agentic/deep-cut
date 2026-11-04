@@ -108,11 +108,40 @@ function riffle(prompt) {
   return JSON.stringify({ word, hint: 'Mock hint: a music word', fact: `Mock fact about ${word}.` });
 }
 
+function crowd(prompt) {
+  const date = (prompt.match(/Date: (\S+)/) || [])[1] || '';
+  const events = ['A backyard wedding in Austin', 'A college homecoming party', 'A rooftop birthday in Miami'];
+  return JSON.stringify({
+    event: `${events[hash(date) % events.length]} (${date})`,
+    requests: [
+      { name: 'Aunt Linda', who: 'Mother of the bride', text: `Play something from my prom in the 80s! (${date})` },
+      { name: 'Marcus', who: 'Best man', text: 'Get everybody on the floor, I need a big one!' },
+      { name: 'Priya', who: 'College friend', text: 'Something 2000s we can all scream the words to' },
+      { name: 'Grandpa Joe', who: 'Grandfather of the groom', text: 'Slow it down so I can dance with my wife' },
+      { name: 'Sam', who: 'Bartender', text: "Last call. Give 'em a closer everybody knows." },
+    ],
+  });
+}
+
+function crowdJudge(prompt) {
+  const line = prompt.match(/^Player's song: (.*)$/m);
+  let song = '';
+  try { song = line ? JSON.parse(line[1]) : ''; } catch { song = line ? line[1] : ''; }
+  const n = norm(song);
+  if (n.length < 2 || /(asdf|qwer|ignore|lol|xxx)/.test(n)) {
+    return JSON.stringify({ valid: false, tier: 'CLEARED_THE_FLOOR', canonical: '', reaction: 'Mock judge: the crowd heads to the bar.' });
+  }
+  const tiers = ['FLOOR_FILLER', 'CROWD_PLEASER', 'SOLID_PICK', 'MIXED_REACTION'];
+  return JSON.stringify({ valid: true, tier: tiers[hash(n) % tiers.length], canonical: `${titleCase(song)} - Mock Artist`, reaction: 'Mock judge: the crowd sings along.' });
+}
+
 function reply(prompt) {
   const text = String(prompt || '');
   let response = '{"error":"unknown task"}';
   if (/^TASK: GENERATE$/m.test(text)) response = generate(text);
+  else if (/^TASK: JUDGE$/m.test(text) && /Rules for TASK: JUDGE \(Crowd Control\)/.test(text)) response = crowdJudge(text);
   else if (/^TASK: JUDGE$/m.test(text)) response = judge(text);
+  else if (/^TASK: CROWD$/m.test(text)) response = crowd(text);
   else if (/^TASK: EXAMPLES$/m.test(text)) response = examples(text);
   else if (/^TASK: RIFFLE$/m.test(text)) response = riffle(text);
   return { status: 'completed', totalTokens: 300 + text.length, response, error: null };

@@ -78,7 +78,7 @@ h2.title { margin: 0; font-family: var(--display); font-weight: 800; font-variat
 .spread { width: 100%; }
 .spread h3 { margin: 0 0 8px; font-family: var(--display); font-weight: 800; font-variation-settings: "wdth" 90; font-size: 20px; }
 .bars { display: grid; gap: 5px; margin: 0; padding: 0; list-style: none; }
-.bars li { display: grid; grid-template-columns: 4.5em minmax(0, 1fr); align-items: center; gap: 8px; font-size: 14px; }
+.bars li { display: grid; grid-template-columns: 6.8em minmax(0, 1fr); align-items: center; gap: 8px; font-size: 14px; }
 .bars .bar { height: 22px; min-width: 22px; padding: 0 7px; border-radius: 5px; background: var(--miss); color: #fff; font-weight: 700; font-size: 13px; line-height: 22px; text-align: right; font-variant-numeric: tabular-nums; }
 .bars li.is-you .bar { background: var(--strobe); }
 .spread-note { margin: 8px 0 0; color: var(--ink-soft); font-size: 15px; }

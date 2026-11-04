@@ -4,16 +4,16 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Deep Cut Daily: Free Daily Music Games</title>
-<meta name="description" content="Deep Cut Daily is a set of free daily music games: a rare-answer trivia game, a music Wordle, a Connections-style puzzle, a release-order game and a music crossword. New games every midnight.">
+<meta name="description" content="Deep Cut Daily is a set of free daily music games: a rare-answer trivia game, a DJ request game, a music word game, a Connections-style puzzle and a release-order game. New games every midnight.">
 <link rel="canonical" href="https://deepcutdaily.com/">
 <meta property="og:site_name" content="Deep Cut Daily">
 <meta property="og:title" content="Deep Cut Daily: Free Daily Music Games">
-<meta property="og:description" content="Five music games, new every day. Trivia, a music Wordle, a music crossword and more.">
+<meta property="og:description" content="Five music games, new every day. Trivia, a DJ request game, a music word game and more.">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://deepcutdaily.com/">
 <meta name="twitter:card" content="summary">
 <meta name="theme-color" content="#c8c6c0">
-<script type="application/ld+json">{"@context":"https://schema.org","@type":"WebSite","name":"Deep Cut Daily","alternateName":"Deep Cut","url":"https://deepcutdaily.com/","description":"Free daily music games: rare-answer trivia, a music Wordle, a Connections-style puzzle, a release-order game and a music crossword."}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"WebSite","name":"Deep Cut Daily","alternateName":"Deep Cut","url":"https://deepcutdaily.com/","description":"Free daily music games: rare-answer trivia, a DJ request game, a music word game, a Connections-style puzzle and a release-order game."}</script>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ccircle cx='32' cy='32' r='30' fill='%23131313'/%3E%3Ccircle cx='32' cy='32' r='11' fill='%23ff4d14'/%3E%3Ccircle cx='32' cy='32' r='2.5' fill='%23c8c6c0'/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -39,9 +39,8 @@
 .icon-four { display: grid; grid-template-columns: repeat(2, 20px); gap: 4px; }
 .icon-four i { width: 20px; height: 20px; border-radius: 4px; }
 .icon-rewind { color: var(--label); font: 900 30px/1 var(--display); letter-spacing: -0.1em; }
-.icon-cross { display: grid; grid-template-columns: repeat(4, 11px); gap: 2px; }
-.icon-cross i { width: 11px; height: 11px; background: #e8e7e3; border-radius: 1px; }
-.icon-cross i.b { background: transparent; }
+.icon-eq { display: flex; align-items: flex-end; gap: 4px; height: 38px; }
+.icon-eq i { width: 8px; border-radius: 2px; background: var(--label); }
 </style>
 </head>
 <body>
@@ -59,6 +58,10 @@
         <span class="icon"><span class="icon-disc"></span></span>
         <div><h2>Deep Cut</h2><p>Five music prompts, 25 seconds each. The rarer your right answer, the more it scores.</p><span class="tag" data-tag>Play today's game</span></div>
       </a></li>
+      <li><a class="game" href="/crowd-control/" data-game="crowd">
+        <span class="icon"><span class="icon-eq"><i style="height:40%"></i><i style="height:70%"></i><i style="height:100%"></i><i style="height:60%"></i></span></span>
+        <div><h2>Crowd Control</h2><p>You're the DJ tonight. Five requests, 25 seconds each to name the right song.</p><span class="tag" data-tag>Play tonight's gig</span></div>
+      </a></li>
       <li><a class="game" href="/riffle/" data-game="riffle">
         <span class="icon"><span class="icon-tiles"><i class="g"></i><i></i><i class="y"></i><i></i><i class="g"></i></span></span>
         <div><h2>Riffle</h2><p>Guess the day's music word, 4 to 8 letters. One guess per letter.</p><span class="tag" data-tag>Play today's word</span></div>
@@ -70,10 +73,6 @@
       <li><a class="game soon" href="/rewind/" data-game="rewind">
         <span class="icon"><span class="icon-rewind">◀◀</span></span>
         <div><h2>Rewind</h2><p>Put five songs in the order they came out.</p><span class="tag" data-tag>Coming soon</span></div>
-      </a></li>
-      <li><a class="game soon" href="/crossfade/" data-game="crossfade">
-        <span class="icon"><span class="icon-cross"><i></i><i></i><i></i><i class="b"></i><i class="b"></i><i></i><i class="b"></i><i class="b"></i><i></i><i></i><i></i><i></i><i class="b"></i><i></i><i class="b"></i><i class="b"></i></span></span>
-        <div><h2>Crossfade</h2><p>A daily music crossword. Fill the grid from the clues.</p><span class="tag" data-tag>Coming soon</span></div>
       </a></li>
     </ul>
   </main>
@@ -93,7 +92,7 @@
     riffle: () => { const s = DC.local.get(`deepcut:v1:riffle:${today}`); return s && s.done; },
     four: () => { const s = DC.local.get(`deepcut:v1:four:${today}`); return s && s.done; },
     rewind: () => { const s = DC.local.get(`deepcut:v1:rewind:${today}`); return s && s.done; },
-    crossfade: () => { const s = DC.local.get(`deepcut:v1:crossfade:${today}`); return s && s.done; },
+    crowd: () => { const s = DC.local.get(`deepcut:v1:crowd:${today}`); return s && s.phase === 'done'; },
   };
   document.querySelectorAll('.game:not(.soon)').forEach((card) => {
     const check = finished[card.dataset.game];

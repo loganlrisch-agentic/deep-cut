@@ -1,4 +1,5 @@
-// POST /api/judge  { date, index, answer, practice? }
+// POST /api/judge  { date, index, answer, practice? }            Deep Cut answers
+// POST /api/judge  { game: 'crowd', date, index, answer }        Crowd Control song picks
 // Checks the verdict cache first. Only a new answer is sent to raia.
 import { getConfig } from '../lib/config.js';
 import { AppError } from '../lib/errors.js';
@@ -16,6 +17,9 @@ import {
 } from '../lib/game-rules.js';
 import { clientIp, fail, json, readJson } from '../lib/http.js';
 import { taskRules } from '../lib/task-rules.js';
+import { extractJson } from '../lib/game-rules.js';
+import { getPuzzle } from '../lib/puzzles/engine.js';
+import { buildCrowdJudgePrompt, crowdVerdict, parseCrowdVerdict, REQUESTS_PER_NIGHT } from '../lib/puzzles/crowd.js';
 
 async function judgeWithRaia(promptText, answer) {
   const prompt = buildJudgePrompt(promptText, answer, taskRules('judge'));
@@ -41,6 +45,55 @@ async function setOnce(store, key, verdict) {
   return existing ? JSON.parse(existing) : verdict;
 }
 
+// Cost protection shared by both games: new answers per connection, and raia calls per day.
+async function spendJudgeCall(store, cfg, request, date) {
+  const windowId = Math.floor(Date.now() / 600000);
+  const [hits] = await store.pipeline([
+    ['INCR', KEYS.rate(clientIp(request), windowId)],
+    ['EXPIRE', KEYS.rate(clientIp(request), windowId), 660],
+  ]);
+  if (hits > cfg.judgePerIpLimit) {
+    throw new AppError('rate_limited', 429, 'Too many new answers from this connection. Wait a few minutes and try again.');
+  }
+  const [used] = await store.pipeline([['INCR', KEYS.cap(date)], ['EXPIRE', KEYS.cap(date), 172800]]);
+  if (used > cfg.judgeDailyCap) throw new AppError('judge_busy', 503, 'The judge has reached its limit for today. Try again tomorrow.');
+}
+
+async function judgeCrowd(store, cfg, request, body, date) {
+  const index = Number(body.index);
+  if (!Number.isInteger(index) || index < 0 || index >= REQUESTS_PER_NIGHT) {
+    throw new AppError('bad_index', 400, `index must be a whole number from 0 to ${REQUESTS_PER_NIGHT - 1}.`);
+  }
+  const answer = sanitizeAnswer(body.answer);
+  const norm = normalizeAnswer(answer);
+  if (!norm) return json({ ...crowdVerdict('CLEARED_THE_FLOOR', '', answer ? "That doesn't look like a song." : 'Dead air. The crowd wanders to the bar.'), cached: true });
+
+  const record = await getPuzzle(store, 'crowd', date);
+  const req = record?.puzzle?.requests?.[index];
+  if (!req) throw new AppError('not_ready', 404, "Tonight's requests aren't available.");
+  const key = `cd:ccv:${date}:${index}:${norm}`;
+  const saved = await store.cmd('GET', key);
+  if (saved) return json({ ...JSON.parse(saved), cached: true });
+
+  await spendJudgeCall(store, cfg, request, date);
+  const prompt = buildCrowdJudgePrompt(record.puzzle.event, req, answer, taskRules('crowd-judge'));
+  let verdict;
+  try {
+    verdict = parseCrowdVerdict(extractJson((await askRaia(prompt)).text), answer);
+  } catch (e) {
+    if (e instanceof AppError) throw e;
+    try {
+      verdict = parseCrowdVerdict(extractJson((await askRaia(`${prompt}\nReply with the JSON object only.`)).text), answer);
+    } catch (e2) {
+      if (e2 instanceof AppError) throw e2;
+      throw new AppError('judge_unreadable', 502, "The judge's reply couldn't be read. Try again.");
+    }
+  }
+  const ok = await store.cmd('SET', key, JSON.stringify(verdict), 'NX', 'EX', VERDICT_TTL_SECONDS);
+  if (ok !== 'OK') verdict = JSON.parse((await store.cmd('GET', key)) || JSON.stringify(verdict));
+  return json({ ...verdict, cached: false });
+}
+
 export async function POST(request) {
   try {
     const cfg = getConfig();
@@ -52,6 +105,7 @@ export async function POST(request) {
     if (date !== today && date !== addDays(today, -1)) {
       throw new AppError('wrong_date', 400, "That game has closed. Reload the page for today's prompts.");
     }
+    if (body.game === 'crowd') return await judgeCrowd(store, cfg, request, body, date);
     const index = Number(body.index);
     if (!Number.isInteger(index) || index < 0 || index >= PROMPTS_PER_DAY) {
       throw new AppError('bad_index', 400, `index must be a whole number from 0 to ${PROMPTS_PER_DAY - 1}.`);
@@ -75,22 +129,7 @@ export async function POST(request) {
     if (!verdict) {
       cached = false;
 
-      // Cost protection: new answers per connection, and raia calls per day.
-      const windowId = Math.floor(Date.now() / 600000);
-      const [hits] = await store.pipeline([
-        ['INCR', KEYS.rate(clientIp(request), windowId)],
-        ['EXPIRE', KEYS.rate(clientIp(request), windowId), 660],
-      ]);
-      if (hits > cfg.judgePerIpLimit) {
-        throw new AppError('rate_limited', 429, 'Too many new answers from this connection. Wait a few minutes and try again.');
-      }
-      const [used] = await store.pipeline([
-        ['INCR', KEYS.cap(date)],
-        ['EXPIRE', KEYS.cap(date), 172800],
-      ]);
-      if (used > cfg.judgeDailyCap) {
-        throw new AppError('judge_busy', 503, 'The judge has reached its limit for today. Try again tomorrow.');
-      }
+      await spendJudgeCall(store, cfg, request, date);
 
       verdict = await judgeWithRaia(promptText, answer);
 
