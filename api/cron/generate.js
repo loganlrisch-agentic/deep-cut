@@ -1,5 +1,5 @@
 // GET /api/cron/generate   (Vercel Cron backup, once a day)
-// Vercel sends "Authorization: Bearer <CRON_SECRET>". If Zapier already made the game, this does nothing.
+// Vercel sends "Authorization: Bearer <CRON_SECRET>". Makes whichever of today and tomorrow is missing.
 import { getConfig } from '../../lib/config.js';
 import { AppError } from '../../lib/errors.js';
 import { getStore } from '../../lib/store.js';
@@ -33,7 +33,7 @@ export async function GET(request) {
       return json({ ok: true, generated: date, prompts: game.prompts.map((p) => p.text), examples });
     } catch (e) {
       if (e instanceof AppError && e.code === 'game_exists') {
-        return json({ ok: true, generated: null, message: `Zapier finished ${date} first.` });
+        return json({ ok: true, generated: null, message: `Another request finished ${date} first.` });
       }
       throw e;
     } finally {

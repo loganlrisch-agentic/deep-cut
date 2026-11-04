@@ -11,7 +11,7 @@ export async function GET() {
     raiaKey: Boolean(cfg.raiaKey),
     writerAgent: cfg.raiaWriterKey ? 'separate agent' : 'same as judge',
     raiaRegion: cfg.raiaBase.includes('api-eu.') ? 'EU' : cfg.raiaBase === 'https://api.raia2.com' ? 'US' : 'custom',
-    zapierSecret: Boolean(cfg.zapierSecret),
+    adminSecret: Boolean(cfg.adminSecret),
     cronSecret: Boolean(cfg.cronSecret),
     database: 'missing',
     timeZone: cfg.timeZone,

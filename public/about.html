@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>How Deep Cut works</title>
-<meta name="description" content="How Deep Cut scores answers, how the judge works, and what the site stores.">
+<title>About Deep Cut Daily: scoring and privacy</title>
+<meta name="description" content="How the Deep Cut Daily music games work, how Deep Cut scores answers, and what the site stores.">
 <link rel="canonical" href="https://deepcutdaily.com/about.html">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ccircle cx='32' cy='32' r='30' fill='%23131313'/%3E%3Ccircle cx='32' cy='32' r='11' fill='%23ff4d14'/%3E%3Ccircle cx='32' cy='32' r='2.5' fill='%23c8c6c0'/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -37,11 +37,13 @@ td.pts { font-family: var(--display); font-weight: 800; font-variation-settings:
 </head>
 <body>
 <main>
-  <a class="back" href="/">Deep Cut</a>
-  <h1>How Deep Cut works</h1>
-  <p>Every day at midnight Eastern time you get five music prompts, like "Name a band with a color in its name." You have 25 seconds for each one. Any real answer that fits counts, and rarer answers score more.</p>
+  <a class="back" href="/">Deep Cut Daily</a>
+  <h1>About Deep Cut Daily</h1>
+  <p>Deep Cut Daily is a set of free music games. Every game gets a new puzzle at midnight Eastern time, and everyone plays the same one that day.</p>
 
-  <h2>Scoring</h2>
+  <h2>Deep Cut</h2>
+  <p>You get five music prompts, like "Name a band with a color in its name." You have 25 seconds for each one. Any real answer that fits counts, and rarer answers score more.</p>
+
   <table>
     <thead><tr><th>Tier</th><th>What it means</th><th style="text-align:right">Points</th></tr></thead>
     <tbody>
@@ -55,11 +57,12 @@ td.pts { font-family: var(--display); font-weight: 800; font-variation-settings:
     </tbody>
   </table>
 
-  <h2>Who judges</h2>
-  <p>An AI agent built on raia writes each day's prompts and judges every new answer. Once an answer is judged, everyone who gives the same answer that day gets the same verdict. The judge can be wrong, especially about very obscure music, so treat a surprising verdict as part of the game.</p>
+  <h2>Who makes the puzzles</h2>
+  <p>AI agents built on raia write each day's puzzles and judge Deep Cut answers. The site checks each puzzle before it goes live, but a fact can still slip through. Once an answer is judged, everyone who gives the same answer that day gets the same verdict. The judge can be wrong, especially about very obscure music, so treat a surprising verdict as part of the game.</p>
 
-  <h2>What the site stores</h2>
-  <p>Your scores, streak and progress stay in your own browser. The site saves each day's answers and verdicts for 8 days so scoring stays consistent, without any name or account attached. To limit abuse, it counts new answers per internet connection for 10 minutes. Fonts load from Google Fonts.</p>
+  <h2 id="privacy">What the site stores</h2>
+  <p><b>Your email, if you sign up.</b> It's used only to tell you about new Deep Cut Daily games, it's never sold or shared, and every email we send has an unsubscribe link. Signing up is optional; you can skip it and play every game. To be removed from the list, reply to any email or use its unsubscribe link.</p>
+  <p>Your scores, streak and progress stay in your own browser. The site saves each day's answers and verdicts for 8 days so scoring stays consistent, without any name or account attached. When you finish a game, your score is added to that day's anonymous score spread, linked only to a random ID your browser makes. To limit abuse, it counts new answers and sign-ups per internet connection for a short time. Fonts load from Google Fonts.</p>
 </main>
 </body>
 </html>

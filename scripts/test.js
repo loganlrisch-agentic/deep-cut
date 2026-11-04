@@ -7,8 +7,8 @@ import { startMockRaia } from './mock-raia.js';
 import { findYearPrompts, parseExamples } from '../lib/game-rules.js';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
-const ZAPIER = 'test-zapier-secret-0123456789';
 const CRON = 'test-cron-secret-0123456789';
+const ADMIN = 'test-admin-secret-0123456789';
 let passed = 0;
 let failed = 0;
 
@@ -49,8 +49,8 @@ async function main() {
       RAIA_AGENT_KEY: 'test-key',
       RAIA_WRITER_KEY: 'writer-key',
       RAIA_API_BASE: mock.url,
-      ZAPIER_SECRET: ZAPIER,
       CRON_SECRET: CRON,
+      ADMIN_SECRET: ADMIN,
       JUDGE_PER_IP_LIMIT: '6',
       DEV_AUTOSEED: '0',
       AUTO_GENERATE: process.env.TEST_AUTO_GENERATE || '0',
@@ -72,7 +72,6 @@ async function main() {
     });
   });
   const base = `http://localhost:${port}`;
-  const zap = { 'X-DeepCut-Secret': ZAPIER };
 
   try {
     console.log('Health and empty state');
@@ -82,33 +81,11 @@ async function main() {
     check('today is not ready before a game exists', r.status === 404 && r.data.error === 'not_ready');
     const today = r.data.date;
 
-    console.log('Zapier route');
-    r = await call(base, 'GET', '/api/zapier/next');
-    check('next rejects a missing secret', r.status === 401);
-    r = await call(base, 'GET', '/api/zapier/next', { headers: { 'X-DeepCut-Secret': 'wrong' } });
-    check('next rejects a wrong secret', r.status === 401);
-    r = await call(base, 'GET', '/api/zapier/next', { headers: zap });
-    check('next targets today when today is missing', r.status === 200 && r.data.date === today, JSON.stringify(r.data));
-    check('next returns a GENERATE prompt', /^TASK: GENERATE$/m.test(String(r.data.prompt)));
-    check('next sends only the generate rules', String(r.data.prompt).includes('Rules for TASK: GENERATE') && !String(r.data.prompt).includes('Rules for TASK: JUDGE'));
-    const target = r.data.date;
-
-    // Zapier step 3: send that prompt to raia (the mock here).
-    const raia = await fetch(`${mock.url}/external/prompts`, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json', 'Agent-Secret-Key': 'test-key' },
-      body: JSON.stringify({ prompt: r.data.prompt }),
-    }).then((x) => x.json());
-
-    r = await call(base, 'POST', '/api/zapier/ingest', { headers: zap, body: { date: target, game: 'not json at all' } });
-    check('ingest rejects an unreadable game', r.status === 422 && r.data.error === 'bad_game');
-    r = await call(base, 'POST', '/api/zapier/ingest', { headers: zap, body: { date: '2020-01-01', game: raia.response } });
-    check('ingest rejects a far-off date', r.status === 400);
-    // Zapier sends the reply as a string, sometimes wrapped in a code fence.
-    r = await call(base, 'POST', '/api/zapier/ingest', { headers: zap, body: { date: target, game: '```json\n' + raia.response + '\n```' } });
-    check('ingest saves the game', r.status === 201 && r.data.prompts.length === 5, JSON.stringify(r.data));
-    r = await call(base, 'POST', '/api/zapier/ingest', { headers: zap, body: { date: target, game: raia.response } });
-    check('ingest refuses to overwrite by accident', r.status === 409);
+    console.log('Making games');
+    r = await call(base, 'GET', '/api/cron/generate');
+    check('cron rejects a missing secret', r.status === 401);
+    r = await call(base, 'GET', '/api/cron/generate', { headers: { Authorization: `Bearer ${CRON}` } });
+    check('cron makes today first', r.status === 200 && r.data.generated === today, JSON.stringify(r.data));
 
     console.log('Today');
     r = await call(base, 'GET', '/api/today');
@@ -118,20 +95,19 @@ async function main() {
     const firstPrompt = r.data.prompts[0].text;
 
     console.log('Vercel Cron backup');
-    r = await call(base, 'GET', '/api/cron/generate');
-    check('cron rejects a missing secret', r.status === 401);
     r = await call(base, 'GET', '/api/cron/generate', { headers: { Authorization: `Bearer ${CRON}` } });
     check('cron makes tomorrow', r.status === 200 && r.data.generated && r.data.generated !== today, JSON.stringify(r.data));
     check('cron avoids today\'s prompts', r.status === 200 && !r.data.prompts.includes(firstPrompt));
     r = await call(base, 'GET', '/api/cron/generate', { headers: { Authorization: `Bearer ${CRON}` } });
     check('cron does nothing when both days exist', r.status === 200 && r.data.generated === null);
-    r = await call(base, 'GET', '/api/zapier/next', { headers: zap });
-    check('next reports nothing to do', r.status === 409 && r.data.error === 'nothing_to_do');
 
     console.log('Two agents');
-    // The first GENERATE call is the test standing in for Zapier, which calls raia itself. The rest come from the site.
-    const genKeys = mock.prompts.map((p, i) => (/^TASK: GENERATE$/m.test(p) ? mock.keys[i] : null)).filter(Boolean).slice(1);
+    const genKeys = mock.prompts.map((p, i) => (/^TASK: GENERATE$/m.test(p) ? mock.keys[i] : null)).filter(Boolean);
     check('the writer agent makes the games', genKeys.length > 0 && genKeys.every((k) => k === 'writer-key'), JSON.stringify(genKeys));
+    const exIdx = mock.prompts.map((p, i) => (/^TASK: EXAMPLES$/m.test(p) ? i : -1)).filter((i) => i >= 0);
+    check('the nightly job also makes the examples', exIdx.length >= 1);
+    check('the writer agent writes the examples', exIdx.every((i) => mock.keys[i] === 'writer-key'));
+    check('examples send only the examples rules', exIdx.every((i) => mock.prompts[i].includes('Rules for TASK: EXAMPLES') && !mock.prompts[i].includes('Rules for TASK: JUDGE')));
     r = await call(base, 'GET', '/api/health');
     check('health reports a separate writer agent', r.data.checks.writerAgent === 'separate agent');
 
@@ -177,12 +153,11 @@ async function main() {
     mock.keys.length = 0;
     r = await call(base, 'POST', '/api/results', { body: { date: today, score: 335, playerId: 'playerone01' } });
     check('results returns examples for all 5 prompts', r.status === 200 && r.data.examplesStatus === 'ready' && r.data.examples.length === 5 && r.data.examples[0].length === 3, JSON.stringify(r.data).slice(0, 200));
-    check('the writer agent writes the examples', mock.keys.at(-1) === 'writer-key', mock.keys.at(-1));
-    check('examples send only the examples rules', mock.prompts.length === 1 && mock.prompts[0].includes('Rules for TASK: EXAMPLES') && !mock.prompts[0].includes('Rules for TASK: JUDGE'));
+
     check('the first score is recorded', r.data.scores.total === 1 && r.data.scores.counts['335'] === 1, JSON.stringify(r.data.scores));
     r = await call(base, 'POST', '/api/results', { body: { date: today, score: 335, playerId: 'playerone01' } });
     check('the same player is only counted once', r.data.scores.total === 1);
-    check('examples are reused, not asked for again', mock.prompts.length === 1);
+    check('examples are reused, not asked for again', mock.prompts.length === 0);
     r = await call(base, 'POST', '/api/results', { body: { date: today, score: 200, playerId: 'playertwo02' } });
     check('a second player is counted', r.data.scores.total === 2 && r.data.scores.counts['200'] === 1);
     r = await call(base, 'POST', '/api/results', { body: { date: today, score: 480, playerId: 'practice03', practice: true } });
@@ -211,9 +186,25 @@ async function main() {
       check(`examples read from ${name}`, rows && rows.length === 5 && rows.every((r) => r.length === 3) && rows[2][0].answer === 'Grail 2', JSON.stringify(rows));
     }
 
+    console.log('Email sign-up');
+    r = await call(base, 'POST', '/api/subscribe', { body: { email: 'not-an-email', consent: true } });
+    check('a bad email is refused', r.status === 400 && r.data.error === 'bad_email');
+    r = await call(base, 'POST', '/api/subscribe', { body: { email: 'fan@example.com', consent: false } });
+    check('sign-up needs the consent box', r.status === 400 && r.data.error === 'no_consent');
+    r = await call(base, 'POST', '/api/subscribe', { body: { email: 'Fan@Example.com ', consent: true, source: 'deep-cut' } });
+    check('a good email is saved', r.status === 200 && r.data.ok === true && r.data.alreadySubscribed === false);
+    r = await call(base, 'POST', '/api/subscribe', { body: { email: 'fan@example.com', consent: true } });
+    check('the same email is not added twice', r.status === 200 && r.data.alreadySubscribed === true);
+    r = await call(base, 'GET', '/api/subscribe');
+    check('the list is private without the key', r.status === 401);
+    r = await call(base, 'GET', `/api/subscribe?key=${ADMIN}`);
+    check('the list downloads as CSV with the key', r.status === 200 && String(r.data).includes('"fan@example.com"') && String(r.headers.get('content-type')).includes('text/csv'));
+
     console.log('Static site');
     r = await call(base, 'GET', '/');
-    check('home page is served', r.status === 200 && String(r.data).includes('<title>Deep Cut: Daily Music Trivia Game</title>'));
+    check('home page is the game hub', r.status === 200 && String(r.data).includes('<title>Deep Cut Daily: Free Daily Music Games</title>'));
+    r = await call(base, 'GET', '/deep-cut/');
+    check('Deep Cut has its own page', r.status === 200 && String(r.data).includes('id="view"') && String(r.data).includes('/shared.js'));
     check('security headers are set', String(r.headers.get('content-security-policy')).includes("default-src 'self'"));
     r = await call(base, 'GET', '/about.html');
     check('about page is served', r.status === 200);

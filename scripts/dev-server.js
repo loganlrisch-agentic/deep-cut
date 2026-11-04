@@ -29,7 +29,6 @@ if (!process.env.RAIA_AGENT_KEY) {
   process.env.RAIA_AGENT_KEY = 'mock-key';
   console.log(`No RAIA_AGENT_KEY set, so the mock raia at ${mock.url} does the judging.`);
 }
-process.env.ZAPIER_SECRET ||= 'dev-zapier-secret';
 process.env.CRON_SECRET ||= 'dev-cron-secret';
 
 const vercelConfig = JSON.parse(readFileSync(path.join(root, 'vercel.json'), 'utf8'));
@@ -52,7 +51,20 @@ function withGlobalHeaders(headers) {
 }
 
 async function serveStatic(res, url) {
+  // Same redirects as vercel.json (only the query-based kind this site uses).
+  for (const r of vercelConfig.redirects || []) {
+    const q = (r.has || []).every((h) => h.type === 'query' && url.searchParams.has(h.key));
+    if (url.pathname === r.source && q) {
+      res.writeHead(307, withGlobalHeaders({ Location: r.destination }));
+      return res.end();
+    }
+  }
   let rel = decodeURIComponent(url.pathname);
+  // A folder without its trailing slash goes to the slash version, as on Vercel.
+  if (!rel.endsWith('/') && !path.extname(rel) && existsSync(path.join(publicDir, rel, 'index.html'))) {
+    res.writeHead(308, withGlobalHeaders({ Location: `${rel}/${url.search}` }));
+    return res.end();
+  }
   if (rel.endsWith('/')) rel += 'index.html';
   const file = path.normalize(path.join(publicDir, rel));
   if (!file.startsWith(publicDir) || !existsSync(file)) {
