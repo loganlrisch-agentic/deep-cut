@@ -482,6 +482,9 @@ a { color: inherit; }
   };
   const adapter = window.DEEPCUT_ADAPTER || httpAdapter;
   const isPreview = adapter.mode === 'preview';
+  // Hidden practice mode (?practice): replay as often as you like without touching real progress or player stats.
+  const isPractice = !isPreview && (() => { try { return new URLSearchParams(location.search).has('practice'); } catch { return false; } })();
+  const ns = isPreview ? 'preview:' : isPractice ? 'practice:' : '';
 
   let game = null;
   let S = null;
@@ -497,8 +500,8 @@ a { color: inherit; }
 
   const view = $('#view');
   const live = $('#live');
-  const stateKey = (date) => `deepcut:v1:${isPreview ? 'preview:' : ''}${date}`;
-  const statsKey = `deepcut:v1:${isPreview ? 'preview:' : ''}stats`;
+  const stateKey = (date) => `deepcut:v1:${ns}${date}`;
+  const statsKey = `deepcut:v1:${ns}stats`;
   const save = () => { if (S) local.set(stateKey(S.date), S); };
   const announce = (msg) => { live.textContent = ''; window.setTimeout(() => { live.textContent = msg; }, 40); };
   const seconds = () => (game && game.secondsPerPrompt) || 25;
@@ -877,7 +880,7 @@ a { color: inherit; }
     save();
     judged(i);
     try {
-      a.verdict = await withRetry(() => adapter.judge({ date: S.date, index: i, answer: a.answer }));
+      a.verdict = await withRetry(() => adapter.judge({ date: S.date, index: i, answer: a.answer, ...(isPractice ? { practice: true } : {}) }));
       a.status = 'done';
     } catch (err) {
       a.status = 'error';
@@ -936,7 +939,7 @@ a { color: inherit; }
     }).join('');
     const num = game.number ? `No. ${game.number}` : 'preview';
     const lines = [`Deep Cut ${num}: ${total()}/${maxScore()}`, marks];
-    if (!isPreview && /^https?:/.test(location.origin)) lines.push(location.origin);
+    if (!isPreview && !isPractice && /^https?:/.test(location.origin)) lines.push(location.origin);
     return lines.join('\n');
   }
 
@@ -984,7 +987,22 @@ a { color: inherit; }
 
   // ---------- Start up ----------
 
+  function setupPracticeBar() {
+    const bar = $('#preview-bar');
+    bar.hidden = false;
+    bar.innerHTML = `
+      <p>Practice mode. Play today's prompts as many times as you like. Nothing here counts toward real stats.</p>
+      <button class="btn btn-quiet" type="button" id="practice-replay">Play again</button>`;
+    $('#home-link').setAttribute('href', '/?practice');
+    $('#practice-replay').addEventListener('click', () => {
+      if (game) local.del(stateKey(game.date));
+      S = null;
+      boot();
+    });
+  }
+
   function setupPreviewBar() {
+    if (isPractice) { setupPracticeBar(); return; }
     if (!isPreview) return;
     const bar = $('#preview-bar');
     bar.hidden = false;

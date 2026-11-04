@@ -1,4 +1,4 @@
-// POST /api/judge  { date, index, answer }
+// POST /api/judge  { date, index, answer, practice? }
 // Checks the verdict cache first. Only a new answer is sent to raia.
 import { getConfig } from '../lib/config.js';
 import { AppError } from '../lib/errors.js';
@@ -99,6 +99,9 @@ export async function POST(request) {
       verdict = await setOnce(store, KEYS.canon(date, index, canonNorm), verdict);
       verdict = await setOnce(store, KEYS.verdict(date, index, norm), verdict);
     }
+
+    // Practice rounds (?practice) don't count toward how many players gave each answer.
+    if (body.practice === true) return json({ ...verdict, cached, seen: null });
 
     // How many players gave this answer, for the results screen.
     const countKey = normalizeAnswer(verdict.canonical) || norm;
