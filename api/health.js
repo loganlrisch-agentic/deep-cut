@@ -9,6 +9,7 @@ export async function GET() {
   const cfg = getConfig();
   const checks = {
     raiaKey: Boolean(cfg.raiaKey),
+    writerAgent: cfg.raiaWriterKey ? 'separate agent' : 'same as judge',
     raiaRegion: cfg.raiaBase.includes('api-eu.') ? 'EU' : cfg.raiaBase === 'https://api.raia2.com' ? 'US' : 'custom',
     zapierSecret: Boolean(cfg.zapierSecret),
     cronSecret: Boolean(cfg.cronSecret),

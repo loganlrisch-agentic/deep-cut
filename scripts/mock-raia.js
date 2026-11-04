@@ -106,6 +106,7 @@ const delay = (ms) => new Promise((r) => setTimeout(r, ms));
 export function startMockRaia(port = 4010) {
   const jobs = new Map();
   const prompts = [];
+  const keys = [];
   const server = http.createServer(async (req, res) => {
     const send = (status, obj) => {
       res.writeHead(status, { 'Content-Type': 'application/json' });
@@ -122,11 +123,13 @@ export function startMockRaia(port = 4010) {
 
       if (req.method === 'POST' && url.pathname === '/external/prompts') {
         prompts.push(String(data.prompt));
+        keys.push(String(req.headers['agent-secret-key']));
         await delay(250 + Math.random() * 450);
         return send(200, reply(data.prompt));
       }
       if (req.method === 'POST' && url.pathname === '/external/prompts/async') {
         prompts.push(String(data.prompt));
+        keys.push(String(req.headers['agent-secret-key']));
         const id = `mock-${Math.random().toString(36).slice(2)}`;
         jobs.set(id, { prompt: data.prompt, readyAt: Date.now() + 1200 });
         return send(200, { promptId: id });
@@ -146,7 +149,7 @@ export function startMockRaia(port = 4010) {
   return new Promise((resolve) => {
     server.listen(port, '127.0.0.1', () => {
       const { port: actual } = server.address();
-      resolve({ server, prompts, url: `http://127.0.0.1:${actual}`, close: () => new Promise((r) => server.close(r)) });
+      resolve({ server, prompts, keys, url: `http://127.0.0.1:${actual}`, close: () => new Promise((r) => server.close(r)) });
     });
   });
 }

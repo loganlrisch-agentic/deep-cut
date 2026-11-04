@@ -47,7 +47,8 @@ To use your real agent locally, copy `.env.example` to `.env.local` and fill in 
 
 | Variable | Required | Notes |
 | --- | --- | --- |
-| `RAIA_AGENT_KEY` | Yes | Agent Secret Key from the agent's API Skill |
+| `RAIA_AGENT_KEY` | Yes | Agent Secret Key of the judge agent (from its API Skill) |
+| `RAIA_WRITER_KEY` | No | Agent Secret Key of a second agent that writes the daily prompts and example answers. Without it, the judge agent does that too |
 | `RAIA_API_BASE` | No | `https://api.raia2.com` (default) or `https://api-eu.raia2.com` |
 | `KV_REST_API_URL`, `KV_REST_API_TOKEN` | Yes on Vercel | Added by the Upstash integration. `UPSTASH_REDIS_REST_URL` and `UPSTASH_REDIS_REST_TOKEN` also work |
 | `ZAPIER_SECRET` | For Zapier | Sent by Zapier in the `X-DeepCut-Secret` header |

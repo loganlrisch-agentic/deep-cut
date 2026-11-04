@@ -47,6 +47,7 @@ async function main() {
       ...process.env,
       PORT: String(port),
       RAIA_AGENT_KEY: 'test-key',
+      RAIA_WRITER_KEY: 'writer-key',
       RAIA_API_BASE: mock.url,
       ZAPIER_SECRET: ZAPIER,
       CRON_SECRET: CRON,
@@ -127,11 +128,20 @@ async function main() {
     r = await call(base, 'GET', '/api/zapier/next', { headers: zap });
     check('next reports nothing to do', r.status === 409 && r.data.error === 'nothing_to_do');
 
+    console.log('Two agents');
+    // The first GENERATE call is the test standing in for Zapier, which calls raia itself. The rest come from the site.
+    const genKeys = mock.prompts.map((p, i) => (/^TASK: GENERATE$/m.test(p) ? mock.keys[i] : null)).filter(Boolean).slice(1);
+    check('the writer agent makes the games', genKeys.length > 0 && genKeys.every((k) => k === 'writer-key'), JSON.stringify(genKeys));
+    r = await call(base, 'GET', '/api/health');
+    check('health reports a separate writer agent', r.data.checks.writerAgent === 'separate agent');
+
     console.log('Judging');
     mock.prompts.length = 0;
+    mock.keys.length = 0;
     r = await call(base, 'POST', '/api/judge', { body: { date: today, index: 0, answer: 'Stereolab' } });
     check('judge returns a verdict', r.status === 200 && typeof r.data.points === 'number' && r.data.cached === false, JSON.stringify(r.data));
     const first = r.data;
+    check('the judge agent judges', mock.keys[0] === 'test-key', mock.keys[0]);
     check('judge sends only the judge rules', mock.prompts.length === 1 && mock.prompts[0].includes('Rules for TASK: JUDGE') && !mock.prompts[0].includes('Rules for TASK: GENERATE'));
     r = await call(base, 'POST', '/api/judge', { body: { date: today, index: 0, answer: 'stereolab!' } });
     check('the same answer is served from the cache', r.status === 200 && r.data.cached === true && r.data.tier === first.tier);
@@ -164,8 +174,10 @@ async function main() {
 
     console.log('Results: score spread and examples');
     mock.prompts.length = 0;
+    mock.keys.length = 0;
     r = await call(base, 'POST', '/api/results', { body: { date: today, score: 335, playerId: 'playerone01' } });
     check('results returns examples for all 5 prompts', r.status === 200 && r.data.examplesStatus === 'ready' && r.data.examples.length === 5 && r.data.examples[0].length === 3, JSON.stringify(r.data).slice(0, 200));
+    check('the writer agent writes the examples', mock.keys.at(-1) === 'writer-key', mock.keys.at(-1));
     check('examples send only the examples rules', mock.prompts.length === 1 && mock.prompts[0].includes('Rules for TASK: EXAMPLES') && !mock.prompts[0].includes('Rules for TASK: JUDGE'));
     check('the first score is recorded', r.data.scores.total === 1 && r.data.scores.counts['335'] === 1, JSON.stringify(r.data.scores));
     r = await call(base, 'POST', '/api/results', { body: { date: today, score: 335, playerId: 'playerone01' } });
