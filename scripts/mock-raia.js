@@ -58,7 +58,7 @@ function generate(prompt) {
     if (!avoid.has(norm(text))) picks.push({ text, category });
   }
   for (let i = 0; picks.length < 5; i++) {
-    const text = `Name a song released in ${1960 + ((hash(date) + i * 7) % 60)}`;
+    const text = `Name a song from the ${1960 + 10 * ((hash(date) + i) % 6)}s`;
     if (!avoid.has(norm(text)) && !picks.some((p) => p.text === text)) picks.push({ text, category: 'songs' });
   }
   return JSON.stringify({ prompts: picks });

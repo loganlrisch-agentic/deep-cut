@@ -4,7 +4,7 @@ import { spawn } from 'node:child_process';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { startMockRaia } from './mock-raia.js';
-import { parseExamples } from '../lib/game-rules.js';
+import { findYearPrompts, parseExamples } from '../lib/game-rules.js';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const ZAPIER = 'test-zapier-secret-0123456789';
@@ -191,6 +191,10 @@ async function main() {
     check('an impossible score is refused', r.status === 400 && r.data.error === 'bad_score');
     r = await call(base, 'POST', '/api/results', { body: { date: '2020-01-01', score: 100, playerId: 'playerone01' } });
     check('results for an old date are refused', r.status === 400);
+
+    console.log('Decades, not years');
+    const flagged = findYearPrompts(['Name a band from the 1990s', 'Name a song from the 80s', 'Name a song from 1987', "Name a hit from '87", 'Name a band from the early 80s', 'Name a rapper from the 2000s'].map((text) => ({ text })));
+    check('prompts with a year are caught', flagged.length === 3 && flagged.every((t) => /1987|'87|early/.test(t)), JSON.stringify(flagged));
 
     console.log('Example answer replies in other shapes');
     const five = (f) => JSON.stringify(Array.from({ length: 5 }, (_, i) => f(i)));
