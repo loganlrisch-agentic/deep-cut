@@ -4,7 +4,7 @@ import { spawn } from 'node:child_process';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { startMockRaia } from './mock-raia.js';
-import { findYearPrompts, parseExamples } from '../lib/game-rules.js';
+import { findYearPrompts, parseExamples, parseVerdict } from '../lib/game-rules.js';
 import { lengthFor } from '../lib/puzzles/riffle.js';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
@@ -193,6 +193,20 @@ async function main() {
     check('an impossible score is refused', r.status === 400 && r.data.error === 'bad_score');
     r = await call(base, 'POST', '/api/results', { body: { date: '2020-01-01', score: 100, playerId: 'playerone01' } });
     check('results for an old date are refused', r.status === 400);
+
+    console.log('Rarity: the judge estimates popularity, the site sets the points');
+    const v = (o) => parseVerdict(JSON.stringify(o));
+    check('a hurdy-gurdy is a Holy Grail', v({ fits: 'yes', popularity: 0.2, canonical: 'Hurdy-gurdy' }).tier === 'HOLY_GRAIL');
+    check('a sitar is a Crate Find', v({ fits: 'yes', popularity: 1, canonical: 'Sitar' }).tier === 'DEEP_CUT');
+    check('a mandolin is a B-Side', v({ fits: 'yes', popularity: 1.5, canonical: 'Mandolin' }).tier === 'B_SIDE');
+    check('a cello is a Fan Favorite', v({ fits: 'yes', popularity: 5, canonical: 'Cello' }).tier === 'FAN_FAVORITE');
+    check('a violin is an Open Secret', v({ fits: 'yes', popularity: 15, canonical: 'Violin' }).tier === 'OPEN_SECRET');
+    check('a guitar is a Radio Hit', v({ fits: 'yes', popularity: 50, canonical: 'Guitar' }).tier === 'RADIO_HIT');
+    check('a percent sign is fine', v({ fits: 'yes', popularity: '0.3%', canonical: 'Dulcimer' }).tier === 'HOLY_GRAIL');
+    const close = v({ fits: 'close', canonical: 'The Beatles', reason: 'mostly a 1960s band.' });
+    check('a close answer gets 10 points and says so', close.points === 10 && /^Close enough/.test(close.reason), JSON.stringify(close));
+    check('a non-answer gets 0', v({ fits: 'no', canonical: 'x' }).points === 0);
+    check('the old tier format still reads', v({ valid: true, tier: 'B_SIDE', canonical: 'X' }).tier === 'B_SIDE');
 
     console.log('Decades, not years');
     const flagged = findYearPrompts(['Name a band from the 1990s', 'Name a song from the 80s', 'Name a song from 1987', "Name a hit from '87", 'Name a band from the early 80s', 'Name a rapper from the 2000s'].map((text) => ({ text })));

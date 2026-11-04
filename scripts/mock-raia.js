@@ -28,7 +28,6 @@ const FAMOUS = new Set([
   'madonna', 'elvis presley', 'deep purple', 'pink floyd', 'red hot chili peppers', 'black sabbath', 'maroon 5',
 ]);
 
-const ORDER = ['FAN_FAVORITE', 'B_SIDE', 'OPEN_SECRET', 'DEEP_CUT', 'FAN_FAVORITE', 'B_SIDE', 'DEEP_CUT', 'HOLY_GRAIL', 'RADIO_HIT', 'B_SIDE'];
 
 const norm = (s) =>
   String(s ?? '')
@@ -74,10 +73,11 @@ function judge(prompt) {
   }
   const n = norm(answer);
   if (n.length < 2 || /(asdf|qwer|ignore|lol|xxx)/.test(n) || !/[aeiouy0-9]/.test(n)) {
-    return JSON.stringify({ valid: false, tier: 'NEEDLE_SCRATCH', canonical: answer, reason: 'Mock judge: that does not look like a real answer.' });
+    return JSON.stringify({ fits: 'no', canonical: answer, reason: 'Mock judge: that does not look like a real answer.' });
   }
-  const tier = FAMOUS.has(n) ? 'RADIO_HIT' : ORDER[hash(n) % ORDER.length];
-  return JSON.stringify({ valid: true, tier, canonical: titleCase(answer), reason: 'Mock judge: accepted so you can test the site.' });
+  // Same reply format as the real judge: a popularity estimate the site turns into points.
+  const pct = FAMOUS.has(n) ? 30 : [0.2, 1, 2.5, 6, 12, 0.3, 3, 0.8][hash(n) % 8];
+  return JSON.stringify({ fits: 'yes', popularity: pct, canonical: titleCase(answer), reason: 'Mock judge: accepted so you can test the site.' });
 }
 
 function examples(prompt) {
