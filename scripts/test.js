@@ -105,7 +105,8 @@ async function main() {
     console.log('Two agents');
     const genKeys = mock.prompts.map((p, i) => (/^TASK: GENERATE$/m.test(p) ? mock.keys[i] : null)).filter(Boolean);
     check('the writer agent makes the games', genKeys.length > 0 && genKeys.every((k) => k === 'writer-key'), JSON.stringify(genKeys));
-    const puzzleCalls = mock.prompts.map((p, i) => (/^TASK: (RIFFLE|CROWD)$/m.test(p) ? i : -1)).filter((i) => i >= 0);
+    const puzzleCalls = mock.prompts.map((p, i) => (/^TASK: (RIFFLE|CROWD|FOUR|REVIEW)$/m.test(p) ? i : -1)).filter((i) => i >= 0);
+    check('Four on the Floor gets a fact-check pass', mock.prompts.some((p) => /^TASK: REVIEW$/m.test(p) && p.includes('Rules for TASK: REVIEW')));
     check('the writer agent makes the puzzle games', puzzleCalls.length >= 1 && puzzleCalls.every((i) => mock.keys[i] === 'writer-key'));
     const exIdx = mock.prompts.map((p, i) => (/^TASK: EXAMPLES$/m.test(p) ? i : -1)).filter((i) => i >= 0);
     check('the nightly job also makes the examples', exIdx.length >= 1);
@@ -227,6 +228,20 @@ async function main() {
     r = await call(base, 'GET', '/api/puzzle?game=chess');
     check('an unknown game is refused', r.status === 404 && r.data.error === 'unknown_game');
     check('Riffle lengths run 4 to 8', [...Array(14)].map((_, i) => lengthFor(`2026-11-${String(i + 1).padStart(2, '0')}`)).every((n) => n >= 4 && n <= 8));
+
+    console.log('Four on the Floor');
+    r = await call(base, 'GET', '/api/puzzle?game=four');
+    const groups = r.data.puzzle && r.data.puzzle.groups;
+    check('the nightly job made today\'s Four on the Floor', r.status === 200 && groups.length === 4 && groups.every((g) => g.items.length === 4), JSON.stringify(r.data).slice(0, 160));
+    check('groups run from level 1 to 4', groups.map((g) => g.level).join() === '1,2,3,4');
+    r = await call(base, 'POST', '/api/puzzle', { body: { game: 'four', date: today, score: 1, playerId: 'fourplayer01' } });
+    check('a Four on the Floor score is recorded', r.status === 200 && r.data.scores.counts['1'] === 1);
+    {
+      const four = (await import('../lib/puzzles/four.js')).default;
+      let msg = '';
+      try { four.parse({ groups: [{ name: 'A', items: ['x', 'y', 'z', 'w'] }, { name: 'B', items: ['x', 'b', 'c', 'd'] }, { name: 'C', items: ['e', 'f', 'g', 'h'] }, { name: 'D', items: ['i', 'j', 'k', 'l'] }] }); } catch (e) { msg = e.message; }
+      check('a repeated tile is caught', /more than once/.test(msg), msg);
+    }
 
     console.log('Email sign-up');
     r = await call(base, 'POST', '/api/subscribe', { body: { email: 'not-an-email', consent: true } });

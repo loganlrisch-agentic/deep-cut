@@ -135,6 +135,17 @@ function crowdJudge(prompt) {
   return JSON.stringify({ valid: true, tier: tiers[hash(n) % tiers.length], canonical: `${titleCase(song)} - Mock Artist`, reaction: 'Mock judge: the crowd sings along.' });
 }
 
+function four(prompt) {
+  const date = (prompt.match(/Date: (\S+)/) || [])[1] || '';
+  const tag = date.slice(5);
+  return JSON.stringify({ groups: [
+    { name: `Instruments you blow into ${tag}`, level: 1, items: ['Trumpet', 'Flute', 'Saxophone', 'Harmonica'] },
+    { name: `Bands named after places ${tag}`, level: 2, items: ['Boston', 'Chicago', 'Kansas', 'Alabama'] },
+    { name: `Songs with a color in the title ${tag}`, level: 3, items: ['Purple Rain', 'Yellow', 'Back in Black', 'Blue Monday'] },
+    { name: `Artists known by one name ${tag}`, level: 4, items: ['Adele', 'Prince', 'Shakira', 'Usher'] },
+  ] });
+}
+
 function reply(prompt) {
   const text = String(prompt || '');
   let response = '{"error":"unknown task"}';
@@ -142,6 +153,8 @@ function reply(prompt) {
   else if (/^TASK: JUDGE$/m.test(text) && /Rules for TASK: JUDGE \(Crowd Control\)/.test(text)) response = crowdJudge(text);
   else if (/^TASK: JUDGE$/m.test(text)) response = judge(text);
   else if (/^TASK: CROWD$/m.test(text)) response = crowd(text);
+  else if (/^TASK: FOUR$/m.test(text)) response = four(text);
+  else if (/^TASK: REVIEW$/m.test(text)) response = /REJECT/.test(text) ? '{"ok":false,"problems":["mock problem"]}' : '{"ok":true}';
   else if (/^TASK: EXAMPLES$/m.test(text)) response = examples(text);
   else if (/^TASK: RIFFLE$/m.test(text)) response = riffle(text);
   return { status: 'completed', totalTokens: 300 + text.length, response, error: null };
