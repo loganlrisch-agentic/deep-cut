@@ -410,7 +410,29 @@ a { color: inherit; }
 .message-title { margin: 0; font-family: var(--display); font-weight: 800; font-variation-settings: "wdth" 80; font-size: clamp(28px, 4.4vw, 40px); line-height: 1.05; max-width: 20ch; text-wrap: balance; }
 .message-body { margin: 0; max-width: 50ch; }
 
-.foot { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 6px 18px; padding-top: 12px; border-top: 1.5px solid var(--line); font-size: 14px; color: var(--ink-soft); }
+.foot { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 22px; padding-top: 12px; border-top: 1.5px solid var(--line); font-size: 14px; color: var(--ink-soft); }
+@media (min-width: 880px) { .foot > span:last-child { margin-left: auto; } }
+
+/* End screen. Phones: one column. Laptops: a centered summary card, then the answers, then the buttons. */
+.results { display: grid; grid-template-columns: minmax(0, 1fr); gap: 22px; }
+.results > * { min-width: 0; }
+.results-hero { display: grid; grid-template-columns: minmax(0, 1fr); gap: 18px; }
+.hero-score { display: flex; flex-direction: column; align-items: flex-start; gap: 10px; }
+.results-hero .curve { margin: 0; max-width: none; }
+.tracks-title { margin: 0 0 6px; font-family: var(--display); font-weight: 800; font-variation-settings: "wdth" 90; font-size: 20px; }
+.results-tracks .tracklist { max-width: none; }
+.results-actions { display: flex; flex-direction: column; align-items: flex-start; gap: 12px; }
+@media (min-width: 880px) {
+  .results { max-width: 900px; width: 100%; margin: 0 auto; gap: 28px; }
+  .results-hero { grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr); align-items: center; gap: 40px; padding: 28px 32px; border-radius: 22px; background: var(--card); box-shadow: 0 1px 0 rgba(255, 255, 255, 0.35) inset, 0 10px 30px rgba(0, 0, 0, 0.12); }
+  .hero-score .crate { justify-content: flex-start; padding: 0 0 4px; }
+  .hero-score .crate .disc { --size: 76px; }
+  .hero-score .results-title { font-size: 32px; white-space: nowrap; }
+  .results-tracks .track { grid-template-columns: 38px minmax(0, 1fr) auto; padding: 16px 4px; }
+  .results-actions { align-items: center; text-align: center; padding-top: 4px; }
+  .results-actions .share-row { justify-content: center; }
+  .results-actions .replay-note { max-width: 52ch; margin: 0; }
+}
 
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none !important; transition: none !important; }
@@ -820,19 +842,26 @@ a { color: inherit; }
     }).join('');
     const stats = local.get(statsKey);
     view.innerHTML = `
-      <div class="layout layout-tall">
-        <div class="crate" aria-hidden="true">${discs}</div>
-        <section class="panel">
-          <h2 class="results-title">Today's pressings</h2>
-          <p class="total"><span class="total-num">${score}</span><span class="total-of">of ${maxScore()}${pending ? ', still judging' : ''}</span></p>
-          <p class="rank">${esc(rankFor(score))}</p>
+      <div class="results">
+        <section class="results-hero">
+          <div class="hero-score">
+            <div class="crate" aria-hidden="true">${discs}</div>
+            <h2 class="results-title">Today's pressings</h2>
+            <p class="total"><span class="total-num">${score}</span><span class="total-of">of ${maxScore()}${pending ? ', still judging' : ''}</span></p>
+            <p class="rank">${esc(rankFor(score))}</p>
+            ${stats && stats.played ? `<dl class="stats"><dt>Played</dt><dd>${stats.played}</dd><dt>Streak</dt><dd>${stats.streak}</dd><dt>Best</dt><dd>${stats.best}</dd></dl>` : ''}
+          </div>
           <section class="curve" id="curve" aria-live="polite" ${pending ? 'hidden' : ''}></section>
+        </section>
+        <section class="results-tracks">
+          <h3 class="tracks-title">Your answers</h3>
           <p class="ex-status" id="ex-status" hidden></p>
           <ol class="tracklist">${rows}</ol>
+        </section>
+        <section class="results-actions">
           <div class="share-row"><button class="btn" type="button" id="copy">Copy results</button><button class="btn btn-quiet" type="button" id="play-again">${isPractice ? 'Play again' : 'Play again for practice'}</button><span class="copied" id="copied" role="status"></span></div>
           ${isPractice ? '' : '<p class="replay-note">Today\'s score is locked in. Practice rounds use the same prompts and don\'t count toward your score or the curve.</p>'}
           <p class="countdown" id="countdown-line">Next game in <b id="countdown">--:--:--</b></p>
-          ${stats && stats.played ? `<dl class="stats"><dt>Played</dt><dd>${stats.played}</dd><dt>Streak</dt><dd>${stats.streak}</dd><dt>Best</dt><dd>${stats.best}</dd></dl>` : ''}
         </section>
       </div>`;
     renderStatus();
