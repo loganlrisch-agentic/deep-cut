@@ -19,7 +19,7 @@ import { clientIp, fail, json, readJson } from '../lib/http.js';
 import { taskRules } from '../lib/task-rules.js';
 import { extractJson } from '../lib/game-rules.js';
 import { getPuzzle } from '../lib/puzzles/engine.js';
-import { buildCrowdJudgePrompt, crowdVerdict, parseCrowdVerdict, REQUESTS_PER_NIGHT } from '../lib/puzzles/crowd.js';
+import { buildCrowdJudgePrompt, crowdVerdict, parseCrowdVerdict, REQUESTS_PER_NIGHT, ENCORE } from '../lib/puzzles/crowd.js';
 
 async function judgeWithRaia(promptText, answer) {
   const prompt = buildJudgePrompt(promptText, answer, taskRules('judge'));
@@ -61,15 +61,16 @@ async function spendJudgeCall(store, cfg, request, date) {
 
 async function judgeCrowd(store, cfg, request, body, date) {
   const index = Number(body.index);
-  if (!Number.isInteger(index) || index < 0 || index >= REQUESTS_PER_NIGHT) {
-    throw new AppError('bad_index', 400, `index must be a whole number from 0 to ${REQUESTS_PER_NIGHT - 1}.`);
+  // Index REQUESTS_PER_NIGHT is the encore.
+  if (!Number.isInteger(index) || index < 0 || index > REQUESTS_PER_NIGHT) {
+    throw new AppError('bad_index', 400, `index must be a whole number from 0 to ${REQUESTS_PER_NIGHT}.`);
   }
   const answer = sanitizeAnswer(body.answer);
   const norm = normalizeAnswer(answer);
   if (!norm) return json({ ...crowdVerdict('CLEARED_THE_FLOOR', '', answer ? "That doesn't look like a song." : 'Dead air. The crowd wanders to the bar.'), cached: true });
 
   const record = await getPuzzle(store, 'crowd', date);
-  const req = record?.puzzle?.requests?.[index];
+  const req = index === REQUESTS_PER_NIGHT ? record?.puzzle && (record.puzzle.encore || ENCORE) : record?.puzzle?.requests?.[index];
   if (!req) throw new AppError('not_ready', 404, "Tonight's requests aren't available.");
   const key = `cd:ccv2:${date}:${index}:${norm}`;
   const saved = await store.cmd('GET', key);

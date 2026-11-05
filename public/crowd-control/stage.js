@@ -398,6 +398,45 @@
     return `<rect width="160" height="42" fill="#1b2440"/>${houses}${truck}${stringLights(5, 6, '#ffe08a')}
       <rect y="40" width="160" height="2.4" fill="#b8b2a8"/>${ground('#38383e', '#3f3f46', `${chalk}<path d="M0 98 H160" stroke="#f2c14e" stroke-width="0.6" stroke-dasharray="4 3" opacity="0.6"/>`)}`;
   }
+
+  // ---- VIPs: one larger-than-life character per room, with their own entrance. ----
+  const VIPS = {
+    ballroom: { name: 'Great-Grandma Rosalind', ride: 'throne', line: 'Make an old lady dance!', skin: '#f3d2b3', hair: '#ececec', clothes: '#6a3d8f' },
+    backyard: { name: 'Uncle Gary', ride: 'mower', line: 'Burgers are done. Now PLAY!', skin: '#e8b48e', hair: '#6b4423', clothes: '#f4f1ea' },
+    rooftop: { name: 'Valentina Vane', ride: 'helicopter', line: "Hi besties! We're LIVE!", skin: '#f6dcc6', hair: '#e2c071', clothes: '#ff8fc7' },
+    club: { name: 'Mr. Midnight', ride: 'smoke', line: 'Impress me.', skin: '#a86b43', hair: '#151515', clothes: '#f4f4f0' },
+    beach: { name: 'Captain Sandy', ride: 'surf', line: 'Cowabunga, DJ!', skin: '#c98d62', hair: '#e2c071', clothes: '#151515' },
+    gym: { name: 'Principal Pemberton', ride: 'scooter', line: 'No running! Except to the dance floor.', skin: '#e8b48e', hair: '#e8b48e', clothes: '#7a5a3a' },
+    barn: { name: 'Big Earl', ride: 'horse', line: "Yeehaw! Gimme somethin' good!", skin: '#c98d62', hair: '#3a2516', clothes: '#8b2f2f' },
+    warehouse: { name: 'VOLTA', ride: 'platform', line: '. . .', skin: '#7b4a2c', hair: '#151515', clothes: '#111111' },
+    boat: { name: 'Commodore Pearl', ride: 'zipline', line: 'My yacht, my rules!', skin: '#f3d2b3', hair: '#9a9a9a', clothes: '#1d3b6e' },
+    house: { name: 'Dennis', ride: 'door', line: 'So. This is a party?', skin: '#f3d2b3', hair: '#6b4423', clothes: '#5a6b8c' },
+    space: { name: 'Commander Nova', ride: 'airlock', line: 'Houston, we have a party.', skin: '#a86b43', hair: '#151515', clothes: '#d4af37' },
+    haunted: { name: 'Count Vlador', ride: 'coffin', line: 'I vant to DANCE!', skin: '#e9e4ee', hair: '#111111', clothes: '#111111' },
+    aquarium: { name: 'Coral', ride: 'splash', line: 'Splish splash, DJ!', skin: '#f6dcc6', hair: '#d62828', clothes: '#7bdff2' },
+    ski: { name: 'Sven', ride: 'skijump', line: 'Perfect landing! Now a perfect song.', skin: '#f6dcc6', hair: '#e2c071', clothes: '#c8102e' },
+    desert: { name: 'Solstice', ride: 'balloon', line: 'Hello, festival!', skin: '#c98d62', hair: '#3a2516', clothes: '#f4efe6' },
+    rink: { name: 'Roller Queen Dolores', ride: 'skates', line: 'Still undefeated, baby!', skin: '#7b4a2c', hair: '#1b1410', clothes: '#ff6f91' },
+    subway: { name: 'Conductor Lou', ride: 'train', line: 'All aboard the dance floor!', skin: '#a86b43', hair: '#9a9a9a', clothes: '#1d3b6e' },
+    arcade: { name: 'PIXEL', ride: 'teleport', line: 'PLAYER 1 HAS ENTERED.', skin: '#e8b48e', hair: '#151515', clothes: '#a855f7' },
+    volcano: { name: 'Ember', ride: 'lava', line: 'Things are about to heat up!', skin: '#a86b43', hair: '#1b1410', clothes: '#ff7a1e' },
+    block: { name: 'Mrs. Delgado', ride: 'stoop', line: 'Play one for the whole block, sweetheart!', skin: '#c98d62', hair: '#d8d8d8', clothes: '#2e7dd8' },
+  };
+  // How long a VIP entrance takes, so the page can hold the clock until the VIP is at the booth.
+  const VIP_ENTRANCE_MS = 5600;
+  // Vehicles that travel with the VIP, drawn under or around them.
+  const VEHICLES = {
+    throne: '<i class="veh throne"><b></b></i>',
+    mower: '<svg class="veh mower" viewBox="0 0 40 20"><rect x="4" y="6" width="26" height="9" rx="3" fill="#2f8f3a"/><rect x="26" y="2" width="3" height="8" fill="#222"/><rect x="2" y="12" width="32" height="3" fill="#1f6b2a"/><circle cx="9" cy="16" r="3.4" fill="#222"/><circle cx="29" cy="16" r="3.4" fill="#222"/><circle class="puff" cx="1" cy="9" r="2" fill="#bbb"/></svg>',
+    surf: '<svg class="veh surf" viewBox="0 0 60 30"><path class="wavecrest" d="M0 30 Q6 6 26 4 Q44 2 52 14 Q40 8 34 16 Q30 24 40 30Z" fill="#2b8fd9"/><path d="M8 26 Q20 20 34 22" stroke="#fff" stroke-width="2" fill="none"/><ellipse cx="30" cy="25" rx="16" ry="2.4" fill="#ffd166" stroke="#c8102e" stroke-width="0.8"/></svg>',
+    scooter: '<svg class="veh scooter" viewBox="0 0 30 20"><rect x="4" y="15" width="20" height="2" fill="#c8102e"/><rect x="22" y="2" width="2" height="14" fill="#555"/><rect x="18" y="2" width="8" height="1.6" fill="#555"/><circle cx="6" cy="17.5" r="2.4" fill="#222"/><circle cx="23" cy="17.5" r="2.4" fill="#222"/></svg>',
+    horse: '<svg class="veh horse" viewBox="0 0 50 34"><path d="M8 12 Q24 6 38 12 L44 4 Q48 2 48 8 L46 14 Q42 16 40 16 L38 20 Q24 24 10 20 Q4 18 4 14 L0 22 L2 12Z" fill="#7a4a22"/><path d="M42 4 Q38 2 36 8 L40 8Z" fill="#2a180c"/><circle cx="45" cy="7" r="0.8" fill="#111"/><g class="gallop"><rect x="10" y="19" width="3" height="14" fill="#5e3818"/><rect x="16" y="19" width="3" height="14" fill="#5e3818"/><rect x="30" y="19" width="3" height="14" fill="#5e3818"/><rect x="36" y="18" width="3" height="14" fill="#5e3818"/></g></svg>',
+    platform: '<i class="veh platform"></i>',
+    balloon: '<svg class="veh balloon" viewBox="0 0 40 60"><path d="M20 2 C4 2 2 18 8 28 C12 34 16 36 17 40 L23 40 C24 36 28 34 32 28 C38 18 36 2 20 2Z" fill="#ff7a1e"/><path d="M20 2 C14 2 12 18 15 28 C16 34 18 38 18.5 40 L21.5 40 C22 38 24 34 25 28 C28 18 26 2 20 2Z" fill="#ffd23f"/><path d="M17 40 L14 50 M23 40 L26 50" stroke="#5a3a20" stroke-width="0.6"/><rect x="13" y="49" width="14" height="9" rx="1" fill="#8b5a2b"/></svg>',
+    skis: '<i class="veh skis"></i>',
+    skates: '<i class="veh skates"></i>',
+  };
+
   // ---- Where people stand. ----
   const edgeAt = (y) => 13.75 * (100 - y) / 58;
   function danceSpots(r) {
@@ -782,6 +821,8 @@
         };
       },
     };
+    // Pyro on each side of the booth, lit during a hot streak.
+    overlay('pyro l'); overlay('pyro r');
     const kit = (kits[sceneId] && kits[sceneId]()) || {};
 
     function setEnergy(e, { instant = false } = {}) {
@@ -790,6 +831,7 @@
       venue.classList.toggle('hype', energy >= 75);
       const mood = energy >= 90 ? 4 : energy >= 70 ? 3 : energy >= 45 ? 2 : energy >= 20 ? 1 : 0;
       for (let m = 0; m <= 4; m += 1) venue.classList.toggle(`mood-${m}`, m === mood);
+      snd('tempo', BEATS[mood], energy);
       venue.classList.toggle('dead', energy < 20);
       const dancers = Math.round((energy / 100) * POOL);
       const hangers = Math.min(POOL - dancers, energy < 15 ? 2 : 7);
@@ -847,11 +889,162 @@
       if (animate) move(p, to.x, to.y, { ...opts, then: state }); else { place(p, to.x, to.y); setState(p, state); }
     }
 
+    // Sound is optional and lives in sound.js; the venue works the same without it.
+    const snd = (name, ...args) => { try { if (window.CCSound && window.CCSound[name]) window.CCSound[name](...args); } catch { /* no sound */ } };
+    const BEATS = [0.66, 0.54, 0.46, 0.4, 0.34];
+
+    const vip = VIPS[sceneId] || VIPS.club;
+    function vipPerson(i) {
+      const p = person({ clothes: vip.clothes, skin: vip.skin, hair: vip.hair, extra: `req vip vip-${sceneId in VIPS ? sceneId : 'club'}` });
+      p.el.classList.remove('v0', 'v1', 'v2', 'v3', 'v4');
+      const tag = document.createElement('span');
+      tag.className = 'nm';
+      tag.innerHTML = `<b>VIP</b> ${vip.name}`;
+      p.el.appendChild(tag);
+      p.isReq = true;
+      reqs.set(i, p);
+      return p;
+    }
+    function addVehicle(p) {
+      const html = VEHICLES[vip.ride === 'skijump' ? 'skis' : vip.ride];
+      if (!html) return null;
+      p.el.querySelector('.pb').insertAdjacentHTML('afterbegin', html);
+      return p.el.querySelector('.veh');
+    }
+    function flyTo(p, path, ms) {
+      const frames = path.map(([x, y]) => ({ left: `${x}%`, top: `${y}%` }));
+      const end = path[path.length - 1];
+      p.el.style.setProperty('--t', '0s');
+      p.el.style.zIndex = '520';
+      const a = p.el.animate(frames, { duration: ms, easing: 'ease-in-out' });
+      a.onfinish = () => place(p, end[0], end[1]);
+    }
+    function cameraFlashes(n = 10) {
+      for (let k = 0; k < n; k += 1) later(() => burst('📸', 12 + r() * 76, 56 + r() * 34), 200 + k * 260);
+    }
+    // The crowd steps aside to clear a path down the middle, then fills back in.
+    function partCrowd(on) {
+      crowd.forEach((c) => {
+        if (c.where !== 'floor') return;
+        if (on && Math.abs(c.home.x - 50) < 15) move(c, c.home.x < 50 ? c.home.x - 14 : c.home.x + 14, c.home.y, { speed: 30, then: 'dance' });
+        if (!on && Math.abs(c.home.x - 50) < 15) move(c, c.home.x, c.home.y, { speed: 24, then: 'dance' });
+      });
+    }
+
+    // The big entrance. Every VIP gets the spotlight, a red carpet, flashing cameras and the crowd parting,
+    // then arrives in their own style.
+    function vipEntrance(i) {
+      const p = vipPerson(i);
+      p.el.classList.add('current', 'arriving');
+      venue.classList.add('vip-on');
+      snd('fanfare');
+      stamp('VIP ARRIVING', 'vip', 2600);
+      const carpet = prop('carpet', 50, 99);
+      partCrowd(true);
+      crowd.filter((c) => c.where !== 'gone').slice(0, 6).forEach((c, k) => later(() => say(c, pick(r, ['OMG!', 'IS THAT…', 'No way!', '😱', 'VIP!!']), 1600), 300 + k * 180));
+      cameraFlashes();
+      const veh = addVehicle(p);
+      const T = 700; // the ride starts once the carpet is down
+      const ride = vip.ride;
+      const arrive = (at) => {
+        later(() => {
+          p.el.classList.remove('arriving');
+          if (veh) veh.classList.add('gone');
+          setState(p, 'idle');
+          say(p, vip.line, 3200);
+          confetti(50, ['#ffd23f', '#f4d27a', '#fff6c4', '#ff4d14']);
+          snd('cheer', 1);
+          crowd.filter((c) => c.where === 'floor').slice(0, 5).forEach((c, k) => later(() => say(c, pick(r, ['WOOO!', '👑', 'LEGEND!', '🙌']), 1500), 200 + k * 150));
+        }, at);
+        later(() => {
+          venue.classList.remove('vip-on', 'freeze', 'coffin-open', 'erupt', 'boarding', 'departing');
+          carpet.remove();
+          over.querySelectorAll('.vipfx').forEach((el) => el.remove());
+          partCrowd(false);
+          if (veh) veh.remove();
+        }, at + 1500);
+      };
+      const end = [BOOTH_FRONT.x, BOOTH_FRONT.y];
+      if (calm()) { place(p, ...end); arrive(0); return; }
+      switch (ride) {
+        case 'throne': place(p, 50, 112); later(() => move(p, 50, 52, { speed: 11, then: 'walk' }), T); later(() => move(p, ...end, { speed: 10, then: 'idle' }), T + 3300); arrive(T + 3700); break;
+        case 'mower': place(p, -10, 80); later(() => move(p, 50, 50, { speed: 26, then: 'idle' }), T); arrive(T + 2700); break;
+        case 'scooter': place(p, 110, 76); later(() => move(p, 50, 50, { speed: 30, then: 'idle' }), T); arrive(T + 2400); break;
+        case 'horse': place(p, -12, 78); later(() => move(p, 50, 52, { speed: 30, run: true, then: 'idle' }), T); later(() => burst('💨', 30, 70), T + 900); arrive(T + 2500); break;
+        case 'skates': place(p, -10, 72); later(() => { p.el.classList.add('spinning'); move(p, 50, 50, { speed: 34, then: 'idle' }); }, T); later(() => p.el.classList.remove('spinning'), T + 2300); arrive(T + 2300); break;
+        case 'stoop': place(p, -8, 60); later(() => { venue.classList.add('filler'); move(p, ...end, { speed: 15, then: 'idle' }); }, T); later(() => venue.classList.remove('filler'), T + 3600); arrive(T + 3800); break;
+        case 'door': place(p, 108, 66); venue.classList.add('freeze'); snd('scratch'); later(() => move(p, ...end, { speed: 13, then: 'idle' }), T); arrive(T + 4000); break;
+        case 'surf': place(p, -12, 72); later(() => move(p, 50, 50, { speed: 32, then: 'idle' }), T); later(() => burst('🌊', 50, 50), T + 2200); arrive(T + 2300); break;
+        case 'airlock': place(p, 104, 26); p.el.classList.add('tumbling'); later(() => move(p, ...end, { speed: 15, then: 'idle' }), T); later(() => p.el.classList.remove('tumbling'), T + 3600); arrive(T + 3700); break;
+        case 'helicopter': {
+          overlay('vipfx heli', '<svg viewBox="0 0 60 60" overflow="visible"><rect class="rotor" x="2" y="1" width="56" height="1.6" rx="0.8" fill="#222"/><rect x="29" y="1.5" width="2" height="5" fill="#333"/><polygon points="26,20 34,20 52,60 8,60" fill="#fff6c4" opacity="0.35"/><path d="M12 8 Q12 6 18 6 L38 6 Q46 6 46 14 Q46 20 38 20 L18 20 Q12 20 12 14Z" fill="#f4f1ea"/><rect x="12" y="13" width="34" height="2.4" fill="#c8102e"/><path d="M38 9 Q44 9 44 14 L38 14Z" fill="#2a3a5a"/><rect x="46" y="11" width="12" height="2" fill="#f4f1ea"/><circle class="blink" cx="58" cy="12" r="1.2" fill="#ff3b3b"/><path d="M16 24 L40 24" stroke="#333" stroke-width="1.4"/></svg>');
+          overlay('vipfx ladder');
+          venue.classList.add('train-pass');
+          place(p, 50, 18);
+          later(() => move(p, ...end, { speed: 9, then: 'idle' }), T + 400);
+          later(() => venue.classList.remove('train-pass'), T + 3500);
+          arrive(T + 3800);
+          break;
+        }
+        case 'platform': overlay('vipfx beam'); place(p, 50, 10); later(() => move(p, ...end, { speed: 10, then: 'idle' }), T); venue.classList.add('hype'); arrive(T + 3800); break;
+        case 'balloon': place(p, 50, -14); later(() => move(p, ...end, { speed: 10, then: 'idle' }), T); arrive(T + 4400); break;
+        case 'zipline': overlay('vipfx zip'); place(p, 8, 10); later(() => flyTo(p, [[8, 10], [30, 28], end], 1600), T); arrive(T + 1700); break;
+        case 'skijump': place(p, 18, 18); later(() => flyTo(p, [[18, 18], [30, 2], [42, 20], end], 1500), T); later(() => burst('❄️', 50, 46), T + 1500); arrive(T + 1600); break;
+        case 'splash': place(p, 50, 24); p.el.classList.add('hidden-in'); later(() => { p.el.classList.remove('hidden-in'); burst('💦', 50, 22); flyTo(p, [[50, 24], [56, 6], end], 1300); }, T + 300); arrive(T + 1700); break;
+        case 'coffin': place(p, 93, 32); p.el.classList.add('hidden-in'); venue.classList.add('coffin-open', 'lightning'); later(() => venue.classList.remove('lightning'), 700); later(() => { p.el.classList.remove('hidden-in'); batSwarmFrom(93, 30); flyTo(p, [[93, 32], [72, 12], end], 1500); }, T + 300); arrive(T + 1900); break;
+        case 'smoke': {
+          overlay('vipfx smoke-burst');
+          place(p, ...end);
+          p.el.classList.add('hidden-in');
+          const guards = [extra('bouncer crossed guard', 41, 52, { clothes: '#111' }), extra('bouncer crossed guard', 59, 52, { clothes: '#111' })];
+          guards.forEach((g) => g.el.classList.add('hidden-in'));
+          later(() => { p.el.classList.remove('hidden-in'); guards.forEach((g) => g.el.classList.remove('hidden-in')); }, T + 900);
+          later(() => guards.forEach((g) => move(g, g.x < 50 ? -10 : 110, 60, { speed: 20, then: 'idle' })), T + 4200);
+          later(() => guards.forEach((g) => g.el.remove()), T + 7000);
+          arrive(T + 1200);
+          break;
+        }
+        case 'train': venue.classList.add('boarding'); place(p, 50, 44); p.el.classList.add('hidden-in'); later(() => { p.el.classList.remove('hidden-in'); move(p, ...end, { speed: 8, then: 'idle' }); }, T + 1300); later(() => venue.classList.add('departing'), T + 2600); arrive(T + 2000); break;
+        case 'teleport': place(p, ...end); p.el.classList.add('hidden-in'); later(() => { for (let k = 0; k < 14; k += 1) burst(pick(r, ['🟪', '🟦', '🟩', '🟨']), 44 + r() * 12, 26 + r() * 22); }, T); later(() => { p.el.classList.remove('hidden-in'); p.el.classList.add('pixel-in'); }, T + 600); arrive(T + 1400); break;
+        case 'lava': place(p, ...end); p.el.classList.add('hidden-in'); venue.classList.add('erupt'); later(() => { p.el.classList.remove('hidden-in'); p.el.classList.add('rise-up'); for (let k = 0; k < 8; k += 1) burst('🔥', 44 + r() * 12, 36 + r() * 14); }, T + 500); arrive(T + 1600); break;
+        default: place(p, 50, 108); later(() => move(p, ...end, { speed: 20, then: 'idle' }), T); arrive(T + 3000);
+      }
+    }
+    function batSwarmFrom(x, y) {
+      for (let k = 0; k < 14; k += 1) {
+        const b = document.createElement('span');
+        b.className = 'swarm';
+        b.textContent = '🦇';
+        fx.appendChild(b);
+        b.animate([{ left: `${x}%`, top: `${y}%`, transform: 'scale(0.4)' }, { left: `${20 + r() * 60}%`, top: `${r() * 30}%`, transform: 'scale(1)' }, { left: `${r() > 0.5 ? 110 : -10}%`, top: `${r() * 40}%`, transform: 'scale(0.7)' }], { duration: 1500 + r() * 500, delay: k * 40, easing: 'ease-out', fill: 'both' }).onfinish = () => b.remove();
+      }
+    }
+
+    // Hot streak: back-to-back floor fillers turn the room up. Level 1 is x1.5, level 2 is x2.
+    let streakLevel = 0;
+    let surfTimer = null;
+    function setStreak(level, { announce = true } = {}) {
+      const was = streakLevel;
+      streakLevel = level;
+      venue.classList.toggle('streak-1', level >= 1);
+      venue.classList.toggle('streak-2', level >= 2);
+      if (level >= 2 && !surfTimer && !calm()) surfTimer = setInterval(() => { if (!document.hidden) surfer(); }, 4200);
+      if (level < 2 && surfTimer) { clearInterval(surfTimer); surfTimer = null; }
+      if (announce && level > was) {
+        later(() => {
+          callout(level >= 2 ? 'ON FIRE ×2' : 'HOT STREAK ×1.5', 50, 8, 2600);
+          snd('riser');
+          for (let k = 0; k < 6; k += 1) later(() => burst('🔥', 30 + r() * 40, 36 + r() * 10), k * 120);
+        }, 900);
+      }
+    }
+
     // ---- What the page calls. ----
     return {
       // Puts the room in the state it should be in, with no animation (first load or a reload).
-      sync({ energy: e, picks = [], current = -1, names = [] }) {
+      sync({ energy: e, picks = [], current = -1, names = [], vip: vipIndex = -1, streak = 0 }) {
         flush();
+        setStreak(streak, { announce: false });
         const rioted = picks.some((pk) => pk && pk.verdict && pk.verdict.tier === 'RIOT');
         riotAnims.forEach((a) => a.cancel());
         riotAnims = [];
@@ -862,13 +1055,13 @@
         reqs.forEach((p) => p.el.remove());
         reqs.clear();
         picks.forEach((pk, i) => {
-          if (!pk || !pk.verdict || i === current) return;
-          const p = requester(i, names[i] || '');
+          if (!pk || !pk.verdict || i === current || i >= 5) return;
+          const p = i === vipIndex ? vipPerson(i) : requester(i, names[i] || '');
           settleRequester(p, i, pk.verdict.tier, false);
         });
         dj.el.classList.toggle('stained', picks.some((pk) => pk && pk.verdict && pk.verdict.tier === 'TRAINWRECK'));
-        if (current >= 0 && !reqs.has(current)) {
-          const p = requester(current, names[current] || '');
+        if (current >= 0 && current < 5 && !reqs.has(current)) {
+          const p = current === vipIndex ? vipPerson(current) : requester(current, names[current] || '');
           p.el.classList.add('current');
           place(p, BOOTH_FRONT.x, BOOTH_FRONT.y);
           setState(p, 'idle');
@@ -876,9 +1069,11 @@
       },
 
       // Someone walks up to the booth with a request.
-      arrive(i, name) {
+      arrive(i, name, { vip: isVip = false, encore = false } = {}) {
         flush();
         if (reqs.has(i)) return;
+        if (encore) return this.encore();
+        if (isVip) return vipEntrance(i);
         const p = requester(i, name);
         p.el.classList.add('current');
         place(p, 50 + (i % 2 ? 12 : -12), 108);
@@ -896,6 +1091,7 @@
       // The crowd's reaction to request i. newEnergy is the energy after this pick.
       react(i, tier, newEnergy) {
         venue.classList.remove('scratch');
+        snd('reaction', tier);
         const p = reqs.get(i);
         if (tier === 'TRAINWRECK') return this.trainwreck(p, i, newEnergy);
         if (tier === 'RIOT') return this.riot(p, i);
@@ -1028,6 +1224,21 @@
         }, 6800);
       },
 
+      streak(level) { setStreak(level); },
+
+      // The floor is packed after the last request: the whole room chants for one more.
+      encore() {
+        venue.classList.add('encore-chant');
+        stamp('ENCORE!', 'vip', 3000);
+        snd('chant');
+        const chants = ['ONE MORE SONG!', 'ONE MORE!', 'ENCORE!', 'ONE MORE SONG!'];
+        const chanters = crowd.filter((c) => c.where !== 'gone');
+        const some = () => chanters.filter(() => r() < 0.3).slice(0, 7);
+        some().forEach((c, k) => later(() => say(c, pick(r, chants), 1600), k * 160));
+        later(() => some().forEach((c, k) => later(() => say(c, pick(r, chants), 1400), k * 160)), 2000);
+        later(() => venue.classList.remove('encore-chant'), 4600);
+      },
+
       // The score shows on the gym scoreboard and the arcade's high score.
       score(n) {
         venue.querySelectorAll('.score-text').forEach((t) => {
@@ -1071,9 +1282,9 @@
         later(() => splat.remove(), 500);
       };
     }
-    function confetti(n = 36) {
+    function confetti(n = 36, palette) {
       if (calm()) return;
-      const colors = [scene.beams[0], scene.beams[1], '#ff4d14', '#ffffff', '#5bb381'];
+      const colors = palette || [scene.beams[0], scene.beams[1], '#ff4d14', '#ffffff', '#5bb381'];
       for (let k = 0; k < n; k += 1) {
         const c = document.createElement('i');
         c.className = 'confetti';
@@ -1107,5 +1318,5 @@
     }
   }
 
-  window.CrowdStage = { create, SCENES: Object.keys(SCENES) };
+  window.CrowdStage = { create, SCENES: Object.keys(SCENES), VIPS, VIP_ENTRANCE_MS };
 })();

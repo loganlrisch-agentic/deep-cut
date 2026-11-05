@@ -100,6 +100,20 @@
 .verdict.wreck .verdict-top { color: #b3121f; }
 .pts.neg { color: #b3121f; }
 .setlist li.cut { opacity: 0.55; }
+.streak-chip { display: inline-block; margin-left: 6px; padding: 1px 8px; border-radius: 99px; background: #ff4d14; color: #1a0802; font-size: 13px; font-weight: 700; }
+.request.vip { border: 2px solid #d4a514; background: #fff6d6; }
+.request.vip .avatar { background: #ffd23f; color: #2a1600; }
+.request.encore { border: 2px solid #ff4d14; }
+.request.encore .avatar { background: #151515; color: #ffd23f; }
+.vip-badge { margin: 0 0 2px; font-size: 12px; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; color: #9a6b00; }
+.request.encore .vip-badge { color: #c2410c; }
+.vip-note { margin: 0; padding: 10px 14px; border-radius: 12px; background: #fff6d6; border: 2px solid #d4a514; color: #2a1600; }
+.bonus { display: flex; flex-wrap: wrap; gap: 6px; margin: 0; }
+.bonus span { padding: 2px 9px; border-radius: 99px; background: #151515; color: #ffd23f; font-size: 13px; font-weight: 700; }
+.tag-vip { display: inline-block; padding: 0 6px; border-radius: 6px; background: #ffd23f; color: #2a1600; font-size: 12px; font-weight: 700; }
+.sound-btn { position: absolute; right: 2cqw; top: 2cqw; z-index: 9; display: inline-flex; align-items: center; gap: 6px; padding: 5px 10px; border: 0; border-radius: 99px; background: rgba(0, 0, 0, 0.6); color: #efeee9; font: 700 12px/1 var(--body); cursor: pointer; }
+.sound-btn svg { width: 16px; height: 16px; }
+.sound-btn:focus-visible { outline: 3px solid #ffd23f; outline-offset: 2px; }
 .setlist li.cut .pick { font-weight: 400; font-style: italic; }
 </style>
 </head>
@@ -122,6 +136,7 @@
 <p class="sr-only" id="live" aria-live="polite"></p>
 <script src="/shared.js"></script>
 <script src="/crowd-control/stage.js"></script>
+<script src="/crowd-control/sound.js"></script>
 <script>
 (function () {
   'use strict';
@@ -145,6 +160,7 @@
   // The request where a riot ended the night, or -1.
   const endedAt = () => S.picks.findIndex((p) => p && p.verdict && (TIERS[p.verdict.tier] || {}).endsNight);
   const RATINGS = [
+    { key: 'r5', min: 700, name: 'Headliner', short: 'Headliner' },
     { key: 'r4', min: 450, name: 'Legendary set', short: 'Legendary' },
     { key: 'r3', min: 350, name: 'Packed dance floor', short: 'Packed' },
     { key: 'r2', min: 250, name: 'Solid night', short: 'Solid' },
@@ -169,16 +185,36 @@
     if (!stage) return;
     const current = S.phase === 'round' && !S.picks[S.index] ? S.index : -1;
     stageAt = current;
-    stage.sync({ energy: energy(), picks: S.picks, current, names: reqs().map((r) => r.name) });
+    stage.sync({ energy: energy(), picks: S.picks, current, names: reqs().map((r) => r.name), vip: vipIndex(), streak: streakLevel() });
     stage.score(total());
   }
 
   const save = () => DC.local.set(key(S.date), S);
   const say = (msg) => { live.textContent = ''; setTimeout(() => { live.textContent = msg; }, 40); };
-  const reqs = () => data.puzzle.requests;
+  const BASE = () => data.puzzle.requests.length;
+  const encoreReq = () => ({ encore: true, ...(data.puzzle.encore || { name: 'The whole crowd', who: 'Chanting for one more song', text: 'ONE MORE SONG! Close the night with the biggest song you\'ve got!' }) });
+  // Tonight's requests, plus the encore once the crowd has earned it.
+  const reqs = () => (S && S.encore ? [...data.puzzle.requests, encoreReq()] : data.puzzle.requests);
+  // The VIP request (the last of the night on a VIP night). Practice mode can force one with ?vip to try it.
+  const forceVip = DC.isPractice && new URLSearchParams(location.search).has('vip');
+  const vipIndex = () => (Number.isInteger(data.puzzle.vip) ? data.puzzle.vip : forceVip ? BASE() - 1 : -1);
+  // Back-to-back floor fillers up to and including request i.
+  const streakAt = (i) => { let n = 0; for (let k = i; k >= 0; k -= 1) { const v = S.picks[k] && S.picks[k].verdict; if (v && v.tier === 'FLOOR_FILLER') n += 1; else break; } return n; };
+  const streakMult = (n) => (n >= 3 ? 2 : n === 2 ? 1.5 : 1);
+  // Points for request i: the tier's points, times 1.5 or 2 on a hot streak (floor fillers only), times 2 for the VIP.
+  const pointsFor = (i) => {
+    const v = S.picks[i] && S.picks[i].verdict;
+    if (!v) return 0;
+    const base = (TIERS[v.tier] || TIERS.CLEARED_THE_FLOOR).points;
+    const hot = v.tier === 'FLOOR_FILLER' ? streakMult(streakAt(i)) : 1;
+    return Math.round(base * hot * (i === vipIndex() ? 2 : 1));
+  };
+  // The streak level the room is showing now: 1 for x1.5, 2 for x2.
+  const streakLevel = () => { const last = S.picks.length - 1; const n = last >= 0 ? streakAt(last) : 0; return n >= 3 ? 2 : n === 2 ? 1 : 0; };
+  const ENCORE_ENERGY = 85;
   const secs = () => data.puzzle.seconds || 25;
   const now = () => Date.now() + clockOffset;
-  const total = () => S.picks.reduce((sum, p) => sum + (p && p.verdict ? p.verdict.points : 0), 0);
+  const total = () => S.picks.reduce((sum, p, i) => sum + pointsFor(i), 0);
   // The crowd's energy after the first n picks (all of them by default), kept between 0 and 100 at every step.
   const energy = (n = S.picks.length) => S.picks.slice(0, n).reduce((e, p) => Math.max(0, Math.min(100, e + (p && p.verdict ? (TIERS[p.verdict.tier] || TIERS.CLEARED_THE_FLOOR).energy : 0))), 50);
   const signed = (n) => (n < 0 ? `−${Math.abs(n)}` : `+${n}`);
@@ -189,7 +225,7 @@
     const e = energy();
     const label = e >= 80 ? 'On fire' : e >= 60 ? 'Dancing' : e >= 40 ? 'Warming up' : e >= 20 ? 'Drifting off' : 'Empty floor';
     return `<div class="meter" aria-label="Dance floor energy ${e} out of 100">
-      <div class="meter-top"><span>${S.phase === 'round' ? `${S.index + 1}/${reqs().length} · ` : ''}Dance floor: <b>${label}</b></span><span><b>${total() < 0 ? `−${Math.abs(total())}` : total()}</b> points</span></div>
+      <div class="meter-top"><span>${S.phase === 'round' ? (reqs()[S.index] && reqs()[S.index].encore ? 'Encore · ' : `${S.index + 1}/${BASE()} · `) : ''}Dance floor: <b>${label}</b>${streakLevel() ? ` <span class="streak-chip">${streakLevel() >= 2 ? 'On fire ×2' : 'Hot streak ×1.5'}</span>` : ''}</span><span><b>${total() < 0 ? `−${Math.abs(total())}` : total()}</b> points</span></div>
       <div class="meter-track"><div class="meter-fill" style="width:${e}%"></div></div>
     </div>`;
   }
@@ -214,16 +250,18 @@
       <div class="stack">
         <div class="game-head"><h2>Crowd Control</h2><span class="muted">No. ${data.number}</span></div>
         <div class="gig"><span class="gig-label">Tonight's gig</span><p class="gig-name">${esc(data.puzzle.event)}</p></div>
-        <p class="lede">You're the DJ. Five people will come up to the booth with requests. You get <b>${secs()} seconds</b> to name a song for each one. Fit the request and the room, and keep the dance floor full.</p>
+        <p class="lede">You're the DJ. Five people will come up to the booth with requests. You get <b>${secs()} seconds</b> to name a song for each one. Fit the request and the room, and keep the dance floor full. Back-to-back floor fillers start a hot streak, and if the floor is packed at the end, the crowd might want an encore.</p>
+        ${vipIndex() >= 0 ? '<p class="vip-note"><b>VIP night.</b> Someone very important is coming tonight, and their request counts double.</p>' : ''}
         <div class="row"><button class="btn" type="button" id="start">Start the set</button></div>
       </div>`;
     $('#start').addEventListener('click', () => DC.gate(begin, 'crowd'));
   }
 
   function begin() {
+    if (window.CCSound) window.CCSound.wake();
     S.phase = 'round';
     S.index = 0;
-    S.startedAt = now();
+    S.startedAt = now() + (vipIndex() === 0 && window.CrowdStage ? window.CrowdStage.VIP_ENTRANCE_MS : 0);
     save();
     render();
     toRoom();
@@ -234,13 +272,16 @@
     const r = reqs()[i];
     const pick = S.picks[i];
     const last = i === reqs().length - 1 || (endedAt() >= 0 && endedAt() <= i);
+    const isVip = i === vipIndex();
+    const isEncore = Boolean(r.encore);
     view.innerHTML = `
       <div class="stack">
         ${meterHTML()}
-        <p class="muted round-count" style="margin:0">Request ${i + 1} of ${reqs().length}</p>
-        <article class="request" aria-labelledby="req-text">
-          <span class="avatar" aria-hidden="true">${esc(initials(r.name))}</span>
+        <p class="muted round-count" style="margin:0">${isEncore ? 'Encore' : `Request ${i + 1} of ${BASE()}`}</p>
+        <article class="request${isVip ? ' vip' : ''}${isEncore ? ' encore' : ''}" aria-labelledby="req-text">
+          <span class="avatar" aria-hidden="true">${isEncore ? '★' : esc(initials(r.name))}</span>
           <div>
+            ${isVip ? '<p class="vip-badge">VIP request · counts double</p>' : ''}${isEncore ? '<p class="vip-badge">Encore · one more song</p>' : ''}
             <p class="req-who"><b>${esc(r.name)}</b> · ${esc(r.who)}</p>
             <p class="req-text" id="req-text">“${esc(r.text)}”</p>
           </div>
@@ -255,9 +296,9 @@
           </form>
         </div>`}
         <div id="verdict"></div>
-        <div ${pick ? '' : 'hidden'} id="next-row"><button class="btn" type="button" id="next">${endedAt() >= 0 ? 'See the damage' : last ? 'See your set' : 'Next request'}</button></div>
+        <div ${pick ? '' : 'hidden'} id="next-row"><button class="btn" type="button" id="next">${nextLabel(i)}</button></div>
       </div>`;
-    if (!pick && stageAt !== i) { stageAt = i; stage.arrive(i, r.name); }
+    if (!pick && stageAt !== i) { stageAt = i; stage.arrive(i, r.name, { vip: isVip, encore: isEncore }); }
     if (pick) {
       paintVerdict(i);
     } else {
@@ -273,11 +314,12 @@
   function runClock() {
     const deadline = S.startedAt + secs() * 1000;
     const paint = () => {
-      const left = Math.max(0, deadline - now());
+      // A VIP entrance holds the clock until the VIP reaches the booth.
+      const left = Math.min(secs() * 1000, Math.max(0, deadline - now()));
       const bar = $('#bar');
       const clock = $('#clock');
       if (bar) bar.style.transform = `scaleX(${left / (secs() * 1000)})`;
-      if (clock) clock.textContent = `${Math.ceil(left / 1000)} seconds left`;
+      if (clock) clock.textContent = deadline - now() > secs() * 1000 ? (reqs()[S.index] && reqs()[S.index].encore ? 'The crowd is chanting…' : 'The VIP is making an entrance…') : `${Math.ceil(left / 1000)} seconds left`;
       if (left <= 0) { stopClock(); submit(($('#song') && $('#song').value) || '', true); }
     };
     paint();
@@ -312,6 +354,7 @@
       p.verdict = v;
       p.status = 'done';
       stage.react(i, v.tier, energy(i + 1));
+      stage.streak(streakLevel());
       stage.score(total());
     } catch (err) {
       p.status = 'error';
@@ -330,7 +373,7 @@
     // The next request waits for the judge, so a riot can end the night before anyone else walks up.
     $('#next-row').hidden = p.status === 'pending';
     const nextBtn = $('#next');
-    if (nextBtn) nextBtn.textContent = endedAt() >= 0 ? 'See the damage' : i === reqs().length - 1 ? 'See your set' : 'Next request';
+    if (nextBtn) nextBtn.textContent = nextLabel(i);
     if (p.status === 'pending') {
       box.innerHTML = `<div class="verdict"><p class="spinning" style="margin:0">${p.answer ? `Dropping the needle on “${esc(p.answer)}”…` : 'Dead air…'}</p></div>`;
       return;
@@ -342,17 +385,39 @@
     }
     const v = p.verdict;
     const t = TIERS[v.tier] || TIERS.CLEARED_THE_FLOOR;
+    const pts = pointsFor(i);
+    const bonuses = [];
+    if (v.tier === 'FLOOR_FILLER' && streakAt(i) >= 2) bonuses.push(streakAt(i) >= 3 ? 'On fire ×2' : 'Hot streak ×1.5');
+    if (i === vipIndex()) bonuses.push('VIP ×2');
     box.innerHTML = `<div class="verdict${v.tier === 'TRAINWRECK' || v.tier === 'RIOT' ? ' wreck' : ''}">
-      <div class="verdict-top"><span>${t.emoji}</span><span>${esc(t.name)}</span><span class="pts">${signed(t.points)}</span></div>
+      <div class="verdict-top"><span>${t.emoji}</span><span>${esc(t.name)}</span><span class="pts">${signed(pts)}</span></div>
+      ${bonuses.length ? `<p class="bonus">${bonuses.map((b) => `<span>${b}</span>`).join('')}</p>` : ''}
       ${v.tier === 'RIOT' ? '<p class="verdict-song">🚫 Song removed. The crowd stormed the booth and the venue shut the night down.</p>' : v.canonical ? `<p class="verdict-song">▶ ${esc(v.canonical)}</p>` : (p.timedOut && !p.answer ? '<p class="verdict-song">Time ran out.</p>' : '')}
       ${v.reaction ? `<p class="verdict-reaction">${esc(v.reaction)}</p>` : ''}
     </div>`;
   }
 
+  // The encore is earned when the last request is done, nothing ended the night, and the floor is packed.
+  const encoreEarned = () => !S.encore && S.picks.length === BASE() && S.picks.every((p) => p && p.verdict) && endedAt() < 0 && energy(BASE()) >= ENCORE_ENERGY;
+  function nextLabel(i) {
+    if (endedAt() >= 0) return 'See the damage';
+    if (i === BASE() - 1 && encoreEarned()) return 'The crowd wants more…';
+    return i >= reqs().length - 1 ? 'See your set' : 'Next request';
+  }
+
   function next() {
+    if (S.index === BASE() - 1 && encoreEarned()) {
+      S.encore = true;
+      S.index += 1;
+      S.startedAt = now() + 4200; // the chant plays before the clock starts
+      save();
+      render();
+      if (phoneLayout()) toRoom(); else window.scrollTo({ top: 0 });
+      return;
+    }
     if (S.index < reqs().length - 1 && endedAt() < 0) {
       S.index += 1;
-      S.startedAt = now();
+      S.startedAt = now() + (S.index === vipIndex() && window.CrowdStage ? window.CrowdStage.VIP_ENTRANCE_MS : 0);
       save();
       render();
       if (phoneLayout()) { toRoom(); return; }
@@ -379,8 +444,8 @@
       const v = p.verdict;
       const t = v ? TIERS[v.tier] || TIERS.CLEARED_THE_FLOOR : null;
       return `<li>
-        <div><p class="who">${esc(r.name)}: “${esc(r.text)}”</p><p class="pick">${t ? `${t.emoji} ` : ''}${v && v.tier === 'RIOT' ? 'Song removed' : esc(v && v.canonical ? v.canonical : p.answer || 'Dead air')}</p></div>
-        <span class="pts${v && v.points < 0 ? ' neg' : ''}">${v ? (v.points < 0 ? `−${Math.abs(v.points)}` : v.points) : p.status === 'error' ? '–' : '…'}</span>
+        <div><p class="who">${i === vipIndex() ? '<span class="tag-vip">VIP</span> ' : ''}${r.encore ? '<span class="tag-vip">Encore</span> ' : ''}${esc(r.name)}: “${esc(r.text)}”</p><p class="pick">${t ? `${t.emoji} ` : ''}${v && v.tier === 'RIOT' ? 'Song removed' : esc(v && v.canonical ? v.canonical : p.answer || 'Dead air')}</p></div>
+        <span class="pts${v && pointsFor(i) < 0 ? ' neg' : ''}">${v ? (pointsFor(i) < 0 ? `−${Math.abs(pointsFor(i))}` : pointsFor(i)) : p.status === 'error' ? '–' : '…'}</span>
         ${v && v.reaction ? `<p class="react">${esc(v.reaction)}</p>` : p.status === 'error' ? `<p class="react">${esc(p.error)} <button class="btn btn-quiet btn-small" type="button" data-retry="${i}">Try again</button></p>` : ''}
       </li>`;
     }).join('');
@@ -388,7 +453,7 @@
       <div class="stack">
         <div class="game-head"><h2>Your set</h2><span class="muted">No. ${data.number}</span></div>
         ${meterHTML()}
-        <p class="total">${score < 0 ? `−${Math.abs(score)}` : score} <small>of ${reqs().length * 100}${pending ? ', still judging' : ''}</small></p>
+        <p class="total">${score < 0 ? `−${Math.abs(score)}` : score} <small>points${pending ? ', still judging' : ''}</small></p>
         <p class="rating">${esc(rating.name)}</p>
         <ol class="setlist">${rows}</ol>
         <div class="row"><button class="btn" type="button" id="copy">Copy results</button><button class="btn btn-quiet" type="button" id="again">${DC.isPractice ? 'Play again' : 'Play again for practice'}</button><span class="copied" id="copied" role="status"></span></div>
@@ -425,7 +490,7 @@
   function shareText() {
     const ended = endedAt();
     const marks = reqs().map((_, i) => { const v = S.picks[i] && S.picks[i].verdict; return v ? (TIERS[v.tier] || TIERS.CLEARED_THE_FLOOR).emoji : ended >= 0 ? '⬛' : '⬜'; }).join('');
-    return [`Crowd Control No. ${data.number} · ${total()}/${reqs().length * 100}`, marks, ended >= 0 ? 'Banned for life' : ratingFor(total()).name, DC.isPractice ? '' : `${location.origin}/crowd-control/`].filter(Boolean).join('\n');
+    return [`Crowd Control No. ${data.number} · ${total()} points${S.encore ? ' + encore' : ''}`, marks, ended >= 0 ? 'Banned for life' : ratingFor(total()).name, DC.isPractice ? '' : `${location.origin}/crowd-control/`].filter(Boolean).join('\n');
   }
 
   function playAgain() {
@@ -447,6 +512,11 @@
       }
       return;
     }
+    if (forceVip && !Number.isInteger(data.puzzle.vip) && window.CrowdStage && window.CrowdStage.VIPS) {
+      const v = window.CrowdStage.VIPS[data.puzzle.scene] || window.CrowdStage.VIPS.club;
+      const last = data.puzzle.requests.length - 1;
+      data.puzzle.requests[last] = { ...data.puzzle.requests[last], name: v.name, who: 'Tonight\'s VIP' };
+    }
     const sn = Date.parse(data.serverNow || '');
     clockOffset = Number.isNaN(sn) ? 0 : sn - Date.now();
     const saved = DC.local.get(key(data.date));
@@ -454,6 +524,17 @@
     try {
       stage = window.CrowdStage.create($('#stage'), { scene: data.puzzle.scene, seed: data.date });
       $('#stage .venue').insertAdjacentHTML('beforeend', `<span class="venue-chip">${esc(data.puzzle.event)}</span>`);
+      if (window.CCSound) {
+        const icon = (onNow) => `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9h4l5-4v14l-5-4H4z" fill="currentColor"/>${onNow ? '<path d="M16 8.5a5 5 0 0 1 0 7M18.5 6a8.5 8.5 0 0 1 0 12" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round"/>' : '<path d="M16 9l5 6M21 9l-5 6" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>'}</svg>`;
+        const paintBtn = (b) => { const o = window.CCSound.on; b.innerHTML = `${icon(o)}<span>${o ? 'Sound on' : 'Sound off'}</span>`; b.setAttribute('aria-pressed', String(o)); };
+        window.CCSound.init();
+        $('#stage .venue').insertAdjacentHTML('beforeend', '<button class="sound-btn" type="button" id="sound"></button>');
+        const btn = $('#sound');
+        paintBtn(btn);
+        btn.addEventListener('click', () => { window.CCSound.toggle(); paintBtn(btn); });
+        // Browsers start audio only after a tap, so a remembered "on" kicks in at the first tap.
+        document.addEventListener('pointerdown', () => window.CCSound.wake(), { once: true });
+      }
     } catch {
       stage = quiet;
       $('#stage').innerHTML = '';

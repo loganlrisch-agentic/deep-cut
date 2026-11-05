@@ -682,3 +682,129 @@
 
 /* Keep each dancer's new moves in sync with their own offset too. */
 .p.dance[class*="mv-"] :is(.pb, .al, .arr, .lgl, .lgr, .hd) { animation-delay: var(--dl); }
+
+/* ---- VIPs ---- */
+.p.vip { width: 3.3cqw; height: 8.6cqw; scale: 1.3; }
+.p.vip .bd { width: 3.3cqw; }
+.p.vip .nm { padding: 0.25em 0.6em; background: #ffd23f; color: #2a1600; font-size: max(10px, 1.7cqw); box-shadow: 0 0 0 2px #2a1600; }
+.p.vip .nm b { margin-right: 0.3em; padding: 0 0.3em; border-radius: 0.25em; background: #2a1600; color: #ffd23f; }
+.p.vip.current .nm { opacity: 1; }
+.p.vip::before { width: 7cqw; height: 2cqw; background: radial-gradient(closest-side, rgba(255, 210, 63, 0.9), rgba(255, 210, 63, 0)); }
+.p.vip.arriving .bb { display: none; }
+.p.hidden-in { visibility: hidden; }
+.p.pixel-in { animation: pixel-in 0.8s steps(6) both; }
+@keyframes pixel-in { from { clip-path: inset(100% 0 0 0); filter: contrast(3) saturate(3); } to { clip-path: inset(0 0 0 0); filter: none; } }
+.p.rise-up { animation: rise-up 0.9s ease-out both; }
+.p.spinning .pb { animation: spin-around 0.5s linear infinite !important; }
+.p.tumbling .pb { animation: tumble 2.4s linear infinite !important; }
+
+/* Costumes, one per VIP. */
+.vip .acc { display: block !important; }
+.vip-ballroom .acc { top: -0.7cqw; width: 2cqw; height: 0.9cqw; background: #ffd23f; clip-path: polygon(0 100%, 0 30%, 20% 60%, 35% 0, 50% 55%, 65% 0, 80% 60%, 100% 30%, 100% 100%); }
+.vip-ballroom .lg { width: 3.6cqw; background: #6a3d8f; clip-path: polygon(20% 0, 80% 0, 100% 100%, 0 100%); }
+.vip-ballroom .lg i { visibility: hidden; }
+.vip-backyard .acc { top: 1.2cqw; width: 2cqw; height: 0.6cqw; border-radius: 0.25cqw; background: #111; }
+.vip-backyard .bd { background: linear-gradient(90deg, #3d8bd9 0 20%, #f4f1ea 20% 80%, #3d8bd9 80%); }
+.vip-backyard .arr::after { width: 0.6cqw; height: 1.6cqw; bottom: -1.4cqw; border-radius: 0.2cqw; background: linear-gradient(#ffb02e, #ff4d14 40%, #777 41%); }
+.vip-rooftop .acc { top: 1.1cqw; width: 2.4cqw; height: 0.8cqw; border-radius: 0.4cqw; background: #111; box-shadow: 0 0 0 0.15cqw #ffd23f; }
+.vip-rooftop .bd { box-shadow: 0 0 0 0.35cqw #ffc2e0; }
+.vip-rooftop .hd { border-top-width: 0.9cqw; box-shadow: -0.6cqw 0.6cqw 0 -0.1cqw #e2c071, 0.6cqw 0.6cqw 0 -0.1cqw #e2c071; }
+.vip-club .acc { top: 1.2cqw; width: 2cqw; height: 0.55cqw; background: #111; border-radius: 0.2cqw; }
+.vip-club .lg i { background: #f4f4f0; }
+.vip-club .bd { background: linear-gradient(90deg, #f4f4f0 0 42%, #111 42% 58%, #f4f4f0 58%); }
+.vip-beach .acc { top: 1.2cqw; width: 2cqw; height: 0.55cqw; background: #ff6f61; border-radius: 0.25cqw; }
+.vip-beach .bd { background: linear-gradient(#151515 0 60%, #ff7a1e 60% 70%, #151515 70%); }
+.vip-beach .lg i { background: #151515; }
+.vip-gym .acc { top: 1.2cqw; width: 2cqw; height: 0.6cqw; border: 0.2cqw solid #111; border-radius: 0.3cqw; background: transparent; }
+.vip-gym .bd { background: linear-gradient(90deg, #7a5a3a 0 40%, #c8102e 40% 60%, #7a5a3a 60%); }
+.vip-barn .acc { top: -1.3cqw; width: 3cqw; height: 1.6cqw; background: #f4efe6; border-radius: 0.9cqw 0.9cqw 0.15cqw 0.15cqw; }
+.vip-barn .acc::after { content: ""; position: absolute; left: -1.2cqw; right: -1.2cqw; bottom: -0.3cqw; height: 0.65cqw; border-radius: 50%; background: #e6dcc8; }
+.vip-barn .bd { box-shadow: inset 0 -0.9cqw 0 -0.5cqw #ffd23f; }
+.vip-warehouse .acc { top: -0.5cqw; width: 3cqw; height: 3cqw; border-radius: 0.4cqw; background: repeating-linear-gradient(90deg, #111 0 0.4cqw, transparent 0.4cqw 0.8cqw), linear-gradient(90deg, #b4ff3a, #2ee6ff, #ff3aa8); background-size: auto, 300% 100%; animation: led-helmet 1s linear infinite; box-shadow: 0 0 1cqw #2ee6ff; }
+@keyframes led-helmet { to { background-position: 0 0, 300% 0; } }
+.vip-boat .acc { top: -0.8cqw; width: 2.6cqw; height: 1cqw; border-radius: 0.6cqw 0.6cqw 0 0; background: linear-gradient(#f4f4f4 0 70%, #111 70%); box-shadow: inset 0 -0.6cqw 0 -0.35cqw #ffd23f; }
+.vip-boat .bd { background: linear-gradient(90deg, #1d3b6e 0 44%, #ffd23f 44% 56%, #1d3b6e 56%); }
+.vip-house .acc { top: 3.2cqw; left: 120%; width: 1.4cqw; height: 1.9cqw; background: linear-gradient(#8b5a2b 0 18%, #f4f4f4 18%); border-radius: 0.15cqw; }
+.vip-space .acc { top: -0.6cqw; width: 3.2cqw; height: 3.2cqw; border-radius: 50%; border: 0.3cqw solid #d4af37; background: radial-gradient(circle at 30% 30%, rgba(255, 255, 255, 0.6) 0 12%, rgba(212, 175, 55, 0.35) 14%); }
+.vip-space .lg i { background: #d4af37; }
+.vip-haunted .acc { top: 2cqw; width: 4.2cqw; height: 6cqw; z-index: -1; background: linear-gradient(90deg, #111 0 10%, #8b0000 10% 90%, #111 90%); border-radius: 1.8cqw 1.8cqw 0.2cqw 0.2cqw; }
+.vip-haunted .hd { border-top-color: #111; }
+.vip-aquarium .lg { width: 2.6cqw; background: #14b8a6; clip-path: polygon(15% 0, 85% 0, 70% 70%, 100% 100%, 50% 85%, 0 100%, 30% 70%); }
+.vip-aquarium .lg i { visibility: hidden; }
+.vip-aquarium .acc { top: 2.8cqw; width: 2.2cqw; height: 0.8cqw; background: radial-gradient(circle at 25% 50%, #ff8fb1 0 30%, transparent 33%), radial-gradient(circle at 75% 50%, #ff8fb1 0 30%, transparent 33%); }
+.vip-aquarium .hd { border-top-width: 0.8cqw; box-shadow: -0.5cqw 1.2cqw 0 -0.2cqw #d62828, 0.5cqw 1.2cqw 0 -0.2cqw #d62828; }
+.vip-ski .acc { top: 0.9cqw; width: 2.4cqw; height: 0.85cqw; border-radius: 0.4cqw; background: linear-gradient(90deg, #ff9f1c, #ffd23f, #2ee6ff); box-shadow: 0 0 0 0.18cqw #111; }
+.vip-ski .hd { border-top-color: #f4f4f4; border-top-width: 1cqw; }
+.vip-desert .acc { top: -0.4cqw; width: 2.6cqw; height: 0.8cqw; background: radial-gradient(circle at 15% 50%, #ff6f91 0 22%, transparent 25%), radial-gradient(circle at 50% 50%, #ffd166 0 22%, transparent 25%), radial-gradient(circle at 85% 50%, #06d6a0 0 22%, transparent 25%); }
+.vip-rink .hd { border-top-width: 1.2cqw; box-shadow: 0 -0.6cqw 0 0.4cqw #1b1410; }
+.vip-rink .acc { top: 0.15cqw; width: 2.4cqw; height: 0.45cqw; background: #ffd23f; }
+.vip-rink .lg i::after { box-shadow: 0.2cqw 0.35cqw 0 -0.1cqw #ff2e88, 0.8cqw 0.35cqw 0 -0.1cqw #ff2e88; }
+.vip-subway .acc { top: -0.5cqw; width: 2.4cqw; height: 1cqw; border-radius: 0.3cqw 0.3cqw 0 0; background: linear-gradient(#1d3b6e 0 70%, #111 70%); }
+.vip-subway .bd { box-shadow: inset 0 0.6cqw 0 -0.3cqw #ffd23f; }
+.vip-arcade .acc { top: 1.1cqw; width: 2.3cqw; height: 0.7cqw; background: #111; clip-path: polygon(0 0, 100% 0, 100% 50%, 85% 50%, 85% 100%, 55% 100%, 55% 50%, 45% 50%, 45% 100%, 15% 100%, 15% 50%, 0 50%); }
+.vip-volcano .ar::after { width: 1cqw; height: 1.4cqw; bottom: -1cqw; border-radius: 50% 50% 40% 40%; background: radial-gradient(circle at 50% 70%, #ffd23f 0 30%, #ff7a1e 32% 60%, transparent 62%); animation: flame 0.25s ease-in-out infinite alternate; }
+.vip-volcano .acc { top: 2.6cqw; width: 2.9cqw; height: 0.8cqw; border-radius: 0 0 1.4cqw 1.4cqw; background: repeating-linear-gradient(90deg, #ff6f61 0 0.5cqw, #ffd166 0.5cqw 1cqw); }
+.vip-block .acc { top: -0.3cqw; width: 2.2cqw; height: 0.8cqw; background: radial-gradient(circle at 20% 50%, #ff8fb1 0 28%, transparent 31%), radial-gradient(circle at 50% 50%, #7ad7ff 0 28%, transparent 31%), radial-gradient(circle at 80% 50%, #ffd23f 0 28%, transparent 31%); }
+.vip-block .bd { background: radial-gradient(circle at 30% 30%, #ffd23f 0 12%, transparent 14%), radial-gradient(circle at 70% 65%, #ff6f91 0 12%, transparent 14%), #2e7dd8; background-size: 1.4cqw 1.4cqw; }
+
+/* Vehicles travel with the VIP. */
+.veh { position: absolute; left: 50%; z-index: -1; pointer-events: none; transition: opacity 0.6s; }
+.veh.gone { opacity: 0; }
+.veh.throne { bottom: 0.6cqw; width: 5cqw; height: 7.4cqw; transform: translateX(-50%); border-radius: 2.4cqw 2.4cqw 0.3cqw 0.3cqw; background: #d4af37; box-shadow: inset 0 0 0 0.5cqw #8b1e3f; }
+.veh.throne b { position: absolute; left: -4cqw; right: -4cqw; bottom: 0; height: 0.6cqw; border-radius: 0.3cqw; background: #6b4423; }
+.veh.mower { bottom: -1.2cqw; width: 8cqw; height: 4cqw; transform: translateX(-50%); }
+.veh.mower .puff { animation: grillsmoke 0.8s ease-out infinite; transform-box: fill-box; }
+.veh.surf { bottom: -2cqw; width: 12cqw; height: 6cqw; transform: translateX(-60%); }
+.veh.scooter { bottom: -1cqw; width: 6cqw; height: 4cqw; transform: translateX(-50%); }
+.veh.horse { bottom: -5.6cqw; width: 10cqw; height: 6.8cqw; transform: translateX(-52%); }
+.veh.horse .gallop { transform-box: fill-box; transform-origin: 50% 0; animation: gallop 0.22s linear infinite alternate; }
+@keyframes gallop { from { transform: skewX(-14deg); } to { transform: skewX(14deg); } }
+.veh.platform { bottom: -0.8cqw; width: 8cqw; height: 0.9cqw; transform: translateX(-50%); border-radius: 0.3cqw; background: linear-gradient(90deg, #b4ff3a, #2ee6ff, #ff3aa8); box-shadow: 0 0 1.4cqw #2ee6ff, 0 2cqw 3cqw rgba(46, 230, 255, 0.4); }
+.veh.balloon { bottom: -1cqw; width: 9cqw; height: 15cqw; transform: translateX(-50%); }
+.veh.skis { bottom: -0.4cqw; width: 6cqw; height: 0.5cqw; transform: translateX(-50%) rotate(-8deg); border-radius: 0.3cqw; background: #2ee6ff; box-shadow: 0 0.5cqw 0 #ff4d14; }
+.veh.skates { bottom: -0.6cqw; width: 2.6cqw; height: 0.6cqw; transform: translateX(-50%); background: radial-gradient(circle, #ff2e88 0 40%, transparent 45%) 0 0 / 0.65cqw 0.6cqw repeat-x; }
+
+/* The entrance: a red carpet, sweeping spotlights, the room holds its breath. */
+.prop.carpet { width: 9cqw; height: 32cqw; transform: translate(-50%, -100%) scale(1); transform-origin: 50% 100%; z-index: 300 !important; background: linear-gradient(90deg, #ffd23f 0 4%, #c8102e 4% 96%, #ffd23f 96%); clip-path: polygon(30% 0, 70% 0, 100% 100%, 0 100%); opacity: 0.92; animation: unroll 0.7s ease-out both; }
+@keyframes unroll { from { clip-path: polygon(0 100%, 100% 100%, 100% 100%, 0 100%); } to { clip-path: polygon(30% 0, 70% 0, 100% 100%, 0 100%); } }
+.venue.vip-on .v-dim { opacity: 0.45; }
+.venue.vip-on .v-over::before, .venue.vip-on .v-over::after { content: ""; position: absolute; top: -10%; width: 22%; height: 120%; background: linear-gradient(to bottom, rgba(255, 236, 170, 0.75), rgba(255, 236, 170, 0) 85%); clip-path: polygon(46% 0, 54% 0, 100% 100%, 0 100%); transform-origin: 50% 0; mix-blend-mode: screen; }
+.venue.vip-on .v-over::before { left: 8%; animation: vip-spot-l 1.6s ease-in-out infinite alternate; }
+.venue.vip-on .v-over::after { right: 8%; animation: vip-spot-r 1.6s ease-in-out infinite alternate; }
+@keyframes vip-spot-l { from { transform: rotate(-30deg); } to { transform: rotate(-5deg); } }
+@keyframes vip-spot-r { from { transform: rotate(30deg); } to { transform: rotate(5deg); } }
+.stamp.vip { color: #ffd23f; background: rgba(0, 0, 0, 0.6); top: 74%; }
+.venue.freeze .p:not(.vip) *, .venue.freeze .p:not(.vip) { animation-play-state: paused !important; }
+.vipfx { position: absolute; pointer-events: none; }
+.vipfx.heli { left: 50%; top: 1%; width: 20cqw; height: 20cqw; transform: translateX(-50%); animation: heli-in 1s ease-out both, hover 0.5s ease-in-out 1s infinite alternate; }
+.vipfx.heli svg { width: 100%; height: 100%; }
+.vipfx.heli .rotor { transform-box: fill-box; transform-origin: center; animation: rotor 0.12s linear infinite; }
+@keyframes heli-in { from { transform: translate(60cqw, -10cqw); } to { transform: translateX(-50%); } }
+@keyframes hover { from { margin-top: 0; } to { margin-top: 0.6cqw; } }
+@keyframes rotor { from { transform: scaleX(1); } 50% { transform: scaleX(0.2); } to { transform: scaleX(1); } }
+.vipfx.ladder { left: 50%; top: 9%; width: 0.4cqw; height: 38%; background: repeating-linear-gradient(#8b5a2b 0 0.4cqw, transparent 0.4cqw 1.4cqw); border-left: 0.15cqw solid #8b5a2b; border-right: 0.15cqw solid #8b5a2b; animation: unroll-down 0.6s 0.6s ease-out both; transform-origin: 50% 0; }
+@keyframes unroll-down { from { transform: scaleY(0); } to { transform: scaleY(1); } }
+.vipfx.beam { left: 50%; top: 0; width: 12cqw; height: 50%; transform: translateX(-50%); background: linear-gradient(to bottom, rgba(46, 230, 255, 0.5), rgba(180, 255, 58, 0.15)); clip-path: polygon(35% 0, 65% 0, 100% 100%, 0 100%); mix-blend-mode: screen; animation: strobe-w 0.3s steps(1) infinite; }
+.vipfx.zip { left: 8%; top: 4%; width: 46%; height: 0.25cqw; background: #ddd; transform-origin: 0 50%; transform: rotate(39deg); }
+.vipfx.smoke-burst { left: 50%; top: 46%; width: 30cqw; height: 22cqw; transform: translate(-50%, -50%); border-radius: 50%; background: radial-gradient(closest-side, rgba(255, 255, 255, 0.95), rgba(255, 255, 255, 0.6) 50%, rgba(255, 255, 255, 0)); filter: blur(4px); animation: smoke-burst 2.4s ease-out both; }
+@keyframes smoke-burst { 0% { transform: translate(-50%, -50%) scale(0.2); opacity: 0; } 20% { transform: translate(-50%, -50%) scale(1); opacity: 1; } 100% { transform: translate(-50%, -50%) scale(1.6); opacity: 0; } }
+.venue.coffin-open .lid { animation: none; transform: scaleX(0.12) skewY(-14deg); }
+.venue.erupt .lava { animation: lava 1.3s ease-out infinite; }
+.venue.erupt .crater { fill: #ffd23f; }
+
+/* ---- Hot streak ---- */
+.venue.streak-1 .v-over .pyro, .venue.streak-1 .pyro { display: block; }
+.pyro { display: none; position: absolute; bottom: 62%; width: 3cqw; height: 12cqw; transform-origin: 50% 100%; background: radial-gradient(ellipse at 50% 100%, #fff6c4 0 18%, #ffd23f 25%, #ff7a1e 45%, rgba(255, 77, 20, 0) 70%); filter: blur(0.5px); animation: pyro 0.9s ease-out infinite; mix-blend-mode: screen; }
+.pyro.l { left: 34%; } .pyro.r { right: 34%; animation-delay: -0.45s; }
+@keyframes pyro { 0% { transform: scaleY(0.1); opacity: 0; } 15% { transform: scaleY(1.15); opacity: 1; } 60% { transform: scaleY(0.9); opacity: 0.8; } 100% { transform: scaleY(0.2); opacity: 0; } }
+.venue.streak-2 .pyro { width: 4cqw; height: 18cqw; animation-duration: 0.6s; }
+.venue.streak-2 .p.dj .pb { animation: dj-jump var(--beat) ease-in-out infinite alternate !important; }
+@keyframes dj-jump { from { transform: translateY(0); } to { transform: translateY(-30%); } }
+.venue.streak-2 .v-glow { opacity: 0.45; }
+
+/* ---- Encore ---- */
+.venue.encore-chant .v-beams { opacity: 1; }
+.venue.encore-chant .v-beams i { animation-duration: 0.5s; }
+.venue.encore-chant .p:not(.dj) .pb { animation: chant 0.5s ease-in-out infinite alternate !important; }
+.venue.encore-chant .p:not(.dj) .al { animation: none !important; transform: rotate(170deg) !important; }
+@keyframes chant { from { transform: translateY(0); } to { transform: translateY(-14%); } }

@@ -11,6 +11,9 @@ Write tonight's gig:
   - name: a first name or nickname, such as "Aunt Linda" or "Marcus".
   - who: who they are tonight, under 35 characters, such as "Mother of the bride" or "The groom's college roommate".
   - text: what they ask for, in their own voice, under 100 characters.
+- encore: one more request the whole crowd chants at the very end if the night went great, under 100 characters, such as "ONE MORE! Play the song this whole wedding will remember!"
+
+VIP nights: the message says whether tonight is a VIP night. On a VIP night, the 5th request comes from the VIP of the venue you picked. Use their name exactly as given, write the request in their voice so it fits who they are, and keep it a normal, answerable request like the others.
 
 Make the requests good to play:
 - Each request needs many songs that could answer it, so players can pick something they know. Describe a feeling, a moment, a decade or a style, never one exact song or artist. "Play something from my prom in the 80s!" is good. "Play Thriller" is not.
@@ -21,4 +24,4 @@ Make the requests good to play:
 - Do not repeat or reword any recent event or request.
 
 Reply format:
-{"scene":"backyard","event":"A backyard wedding reception in Austin","requests":[{"name":"Aunt Linda","who":"Mother of the bride","text":"Play something from my prom in the 80s!"},{"name":"Marcus","who":"Best man","text":"Get everybody on the floor, I need a big one!"},{"name":"Priya","who":"College friend of the bride","text":"Something 2000s we can all scream the words to"},{"name":"Grandpa Joe","who":"Grandfather of the groom","text":"Slow it down so I can dance with my wife"},{"name":"Sam","who":"Bartender","text":"Last call. Give 'em a closer everybody knows."}]}
+{"scene":"backyard","event":"A backyard wedding reception in Austin","requests":[{"name":"Aunt Linda","who":"Mother of the bride","text":"Play something from my prom in the 80s!"},{"name":"Marcus","who":"Best man","text":"Get everybody on the floor, I need a big one!"},{"name":"Priya","who":"College friend of the bride","text":"Something 2000s we can all scream the words to"},{"name":"Grandpa Joe","who":"Grandfather of the groom","text":"Slow it down so I can dance with my wife"},{"name":"Sam","who":"Bartender","text":"Last call. Give 'em a closer everybody knows."}],"encore":"ONE MORE! Play the song this whole wedding will remember!"}

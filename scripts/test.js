@@ -5,7 +5,8 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { startMockRaia } from './mock-raia.js';
 import { findYearPrompts, parseExamples, parseVerdict } from '../lib/game-rules.js';
-import { sceneFor, parseCrowdVerdict } from '../lib/puzzles/crowd.js';
+import { sceneFor, parseCrowdVerdict, isVipNight, VIPS } from '../lib/puzzles/crowd.js';
+import crowdGame from '../lib/puzzles/crowd.js';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const CRON = 'test-cron-secret-0123456789';
@@ -159,6 +160,8 @@ async function main() {
     check('a troll pick is a trainwreck worth -50', r.status === 200 && r.data.tier === 'TRAINWRECK' && r.data.points === -50, JSON.stringify(r.data));
     r = await call(base, 'POST', '/api/judge', { body: { game: 'crowd', date: today, index: 4, answer: 'riot test song' }, headers: { 'x-real-ip': '10.9.9.9' } });
     check('an offensive pick is a riot worth -100 that ends the night and hides the song', r.status === 200 && r.data.tier === 'RIOT' && r.data.points === -100 && r.data.endsNight === true && r.data.canonical === '', JSON.stringify(r.data));
+    r = await call(base, 'POST', '/api/judge', { body: { game: 'crowd', date: today, index: 5, answer: 'September' }, headers: { 'x-real-ip': '10.9.9.8' } });
+    check('the encore (request 6) can be judged', r.status === 200 && r.data.tier, JSON.stringify(r.data));
     r = await call(base, 'POST', '/api/judge', { body: { game: 'crowd', date: today, index: 7, answer: 'Hey Ya' } });
     check('a bad request number is refused', r.status === 400);
     r = await call(base, 'POST', '/api/puzzle', { body: { game: 'crowd', date: today, score: 375, playerId: 'crowdplayer1' } });
@@ -167,6 +170,8 @@ async function main() {
     check('an impossible Crowd Control score is refused', r.status === 400);
     r = await call(base, 'POST', '/api/puzzle', { body: { game: 'crowd', date: today, score: -75, playerId: 'crowdplayer3' } });
     check('a negative Crowd Control score is recorded', r.status === 200 && r.data.scores.counts['-75'] === 1);
+    r = await call(base, 'POST', '/api/puzzle', { body: { game: 'crowd', date: today, score: 1250, playerId: 'crowdplayer5' } });
+    check('a huge night with streaks, a VIP and an encore can be recorded', r.status === 200);
     r = await call(base, 'POST', '/api/puzzle', { body: { game: 'crowd', date: today, score: -300, playerId: 'crowdplayer4' } });
     check('the lowest Crowd Control score (four trainwrecks and a riot) is allowed', r.status === 200);
 
@@ -218,6 +223,19 @@ async function main() {
 
     console.log('Decades, not years');
     check('a venue the page can\'t draw falls back to one that matches the event', sceneFor('A barn wedding in Vermont', 'spaceship') === 'ballroom' && sceneFor('A hoedown at the ranch', '') === 'barn' && sceneFor('A summer block party in Brooklyn', '') === 'block' && sceneFor('Somewhere', '', '2026-11-04').length > 2);
+    {
+      const days = Array.from({ length: 400 }, (_, k) => new Date(Date.UTC(2027, 0, 1 + k)).toISOString().slice(0, 10));
+      const vipDays = days.filter(isVipNight).length;
+      check('about 30% of nights are VIP nights', vipDays > 90 && vipDays < 150, String(vipDays));
+      const vipDay = days.find(isVipNight);
+      const plainDay = days.find((d) => !isVipNight(d));
+      const sample = { scene: 'barn', event: 'A hoedown at the ranch', requests: [1, 2, 3, 4, 5].map((n) => ({ name: `Guest ${n}`, who: 'Guest', text: `Play something fun number ${n}` })), encore: 'One more for the cowboys!' };
+      const v = crowdGame.parse(sample, { date: vipDay });
+      check('a VIP night makes the last request the room\'s VIP', v.vip === 4 && v.requests[4].name === VIPS.barn.name && v.encore.text === 'One more for the cowboys!', JSON.stringify(v.requests[4]));
+      const plain = crowdGame.parse(sample, { date: plainDay });
+      check('a regular night has no VIP and still gets an encore', plain.vip === undefined && plain.encore.text.length > 8);
+      check('every venue has a VIP', Object.keys(VIPS).length === 20);
+    }
     check('a trainwreck stays a trainwreck even when the judge marks it invalid', parseCrowdVerdict({ valid: false, tier: 'TRAINWRECK' }).points === -50);
     const flagged = findYearPrompts(['Name a band from the 1990s', 'Name a song from the 80s', 'Name a song from 1987', "Name a hit from '87", 'Name a band from the early 80s', 'Name a rapper from the 2000s'].map((text) => ({ text })));
     check('prompts with a year are caught', flagged.length === 3 && flagged.every((t) => /1987|'87|early/.test(t)), JSON.stringify(flagged));
