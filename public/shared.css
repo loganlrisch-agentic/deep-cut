@@ -96,18 +96,6 @@ h2.title { margin: 0; font-family: var(--display); font-weight: 800; font-variat
 .all-games-icon i:nth-child(2) { background: var(--g2); } .all-games-icon i:nth-child(3) { background: var(--g3); } .all-games-icon i:nth-child(4) { background: var(--g1); }
 
 /* "Keep playing" on every end screen */
-.more-games { display: grid; gap: 10px; width: 100%; padding: 16px; border-radius: 18px; background: var(--mat); color: #efeee9; }
-.more-games h3 { margin: 0; font-family: var(--display); font-weight: 900; font-variation-settings: "wdth" 100; font-size: 22px; color: #efeee9; }
-.more-games > p { margin: -4px 0 0; color: #c9c8c3; font-size: 15px; }
-.mg-list { display: grid; gap: 8px; margin: 0; padding: 0; list-style: none; }
-@media (min-width: 640px) { .mg-list { grid-template-columns: 1fr 1fr; } }
-.mg-card { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 4px 12px; min-height: 100%; padding: 12px 14px; border-radius: 12px; background: #2b2b2e; color: #efeee9; text-decoration: none; transition: transform 0.12s ease, background 0.12s ease; }
-.mg-card:hover { transform: translateY(-1px); background: #353539; }
-.mg-name { margin: 0; font-family: var(--display); font-weight: 900; font-variation-settings: "wdth" 110; font-size: 18px; line-height: 1.1; }
-.mg-blurb { grid-column: 1; margin: 0; font-size: 14px; color: #c9c8c3; }
-.mg-tag { grid-column: 2; grid-row: 1 / span 2; padding: 6px 11px; border-radius: 99px; background: var(--label); color: var(--label-ink); font-size: 14px; font-weight: 700; white-space: nowrap; }
-.mg-card.played { opacity: 0.6; }
-.mg-card.played .mg-tag { background: var(--good); color: #fff; }
 
 /* Sign-up box shown before a first game */
 .dc-modal { position: fixed; inset: 0; z-index: 50; display: grid; place-items: center; padding: 16px; background: rgba(10, 10, 10, 0.55); }

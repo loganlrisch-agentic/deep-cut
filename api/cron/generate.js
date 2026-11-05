@@ -1,6 +1,6 @@
 // GET /api/cron/generate   (Vercel Cron, once a day at about 9 PM Eastern)
-// Vercel sends "Authorization: Bearer <CRON_SECRET>". For Deep Cut and every puzzle game,
-// makes whichever of today and tomorrow is missing. All games run side by side.
+// Vercel sends "Authorization: Bearer <CRON_SECRET>". For each game in CRON_GAMES (default: just
+// Crowd Control, the only game on the site), makes whichever of today and tomorrow is missing.
 import { getConfig } from '../../lib/config.js';
 import { AppError } from '../../lib/errors.js';
 import { getStore } from '../../lib/store.js';
@@ -31,6 +31,7 @@ async function deepCut(store, cfg) {
   }
 }
 
+
 async function puzzleGame(store, cfg, id) {
   const today = todayIn(cfg.timeZone);
   const tomorrow = addDays(today, 1);
@@ -52,8 +53,9 @@ export async function GET(request) {
       throw new AppError('cron_secret_missing', 500, 'Set CRON_SECRET in Vercel so only Vercel Cron can run this.');
     }
     const store = getStore();
-    const ids = Object.keys(GAMES);
-    const [dc, ...rest] = await Promise.allSettled([deepCut(store, cfg), ...ids.map((id) => puzzleGame(store, cfg, id))]);
+    const ids = Object.keys(GAMES).filter((id) => cfg.cronGames.includes(id));
+    const withDeepCut = cfg.cronGames.includes('deepcut');
+    const [dc, ...rest] = await Promise.allSettled([withDeepCut ? deepCut(store, cfg) : Promise.resolve({}), ...ids.map((id) => puzzleGame(store, cfg, id))]);
     const puzzles = Object.fromEntries(ids.map((id, i) => {
       const r = rest[i];
       return [id, r.status === 'fulfilled' ? r.value : { generated: null, error: r.reason?.message || String(r.reason) }];

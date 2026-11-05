@@ -61,17 +61,6 @@
   ],
   "redirects": [
     {
-      "source": "/",
-      "has": [
-        {
-          "type": "query",
-          "key": "practice"
-        }
-      ],
-      "destination": "/deep-cut/?practice",
-      "permanent": false
-    },
-    {
       "source": "/riffle",
       "destination": "/",
       "permanent": false
@@ -98,6 +87,76 @@
     },
     {
       "source": "/four-on-the-floor/:path*",
+      "destination": "/",
+      "permanent": false
+    },
+    {
+      "source": "/crowd-control",
+      "destination": "/",
+      "permanent": false
+    },
+    {
+      "source": "/crowd-control/",
+      "destination": "/",
+      "permanent": false
+    },
+    {
+      "source": "/deep-cut",
+      "destination": "/",
+      "permanent": false
+    },
+    {
+      "source": "/deep-cut/",
+      "destination": "/",
+      "permanent": false
+    },
+    {
+      "source": "/deep-cut/:path*",
+      "destination": "/",
+      "permanent": false
+    },
+    {
+      "source": "/rewind",
+      "destination": "/",
+      "permanent": false
+    },
+    {
+      "source": "/rewind/",
+      "destination": "/",
+      "permanent": false
+    },
+    {
+      "source": "/rewind/:path*",
+      "destination": "/",
+      "permanent": false
+    },
+    {
+      "source": "/lip-sync",
+      "destination": "/",
+      "permanent": false
+    },
+    {
+      "source": "/lip-sync/",
+      "destination": "/",
+      "permanent": false
+    },
+    {
+      "source": "/lip-sync/:path*",
+      "destination": "/",
+      "permanent": false
+    },
+    {
+      "source": "/throwback",
+      "destination": "/",
+      "permanent": false
+    },
+    {
+      "source": "/throwback/",
+      "destination": "/",
+      "permanent": false
+    },
+    {
+      "source": "/throwback/:path*",
       "destination": "/",
       "permanent": false
     }

@@ -2,24 +2,23 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Deep Cut Daily: Free Daily Music Games</title>
-<meta name="description" content="Deep Cut Daily is a set of free daily music games, led by Crowd Control, where you play DJ and take requests from the crowd. Plus a rare-answer trivia game, a music timeline game, a spot-the-fake game and a guess-the-year game. New games every midnight.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Crowd Control: The Daily DJ Request Game | Deep Cut Daily</title>
+<meta name="description" content="Crowd Control is a free daily music game where you're the DJ. Five people make requests, and you have 25 seconds to name the right song for each.">
 <link rel="canonical" href="https://deepcutdaily.com/">
 <meta property="og:site_name" content="Deep Cut Daily">
-<meta property="og:title" content="Deep Cut Daily: Free Daily Music Games">
-<meta property="og:description" content="Five music games, new every day. Play DJ in Crowd Control, plus trivia, spot-the-fake and more.">
+<meta property="og:title" content="Crowd Control: The Daily DJ Request Game">
+<meta property="og:description" content="You're the DJ tonight. Five requests, 25 seconds each. Keep the dance floor full.">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://deepcutdaily.com/">
-<meta property="og:image" content="https://deepcutdaily.com/og/hub.jpg?v=3">
+<meta property="og:image" content="https://deepcutdaily.com/og/crowd-control.jpg?v=3">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
-<meta property="og:image:alt" content="Deep Cut Daily: five free music games, new every midnight">
+<meta property="og:image:alt" content="Crowd Control: you're the DJ, five requests, 25 seconds each">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:image" content="https://deepcutdaily.com/og/hub.jpg?v=3">
-<meta name="theme-color" content="#0d0c10">
-<script type="application/ld+json">{"@context":"https://schema.org","@type":"WebSite","name":"Deep Cut Daily","alternateName":"Deep Cut","url":"https://deepcutdaily.com/","description":"Free daily music games: Crowd Control (a DJ request game), rare-answer trivia, a music timeline game, a spot-the-fake game and a guess-the-year game."}</script>
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ccircle cx='32' cy='32' r='30' fill='%23131313'/%3E%3Ccircle cx='32' cy='32' r='11' fill='%23ff4d14'/%3E%3Ccircle cx='32' cy='32' r='2.5' fill='%23c8c6c0'/%3E%3C/svg%3E">
+<meta name="twitter:image" content="https://deepcutdaily.com/og/crowd-control.jpg?v=3">
+<meta name="theme-color" content="#c8c6c0">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect x='4' y='4' width='56' height='56' rx='12' fill='%23131313'/%3E%3Crect x='12' y='34' width='7' height='18' rx='2' fill='%23ff4d14'/%3E%3Crect x='23' y='24' width='7' height='28' rx='2' fill='%23ff4d14'/%3E%3Crect x='34' y='14' width='7' height='38' rx='2' fill='%23ff4d14'/%3E%3Crect x='45' y='28' width='7' height='24' rx='2' fill='%23ff4d14'/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="preload" href="/fonts/archivo.woff2" as="font" type="font/woff2" crossorigin>
@@ -27,199 +26,627 @@
 <link rel="stylesheet" href="/shared.css">
 <link rel="stylesheet" href="/crowd-control/stage.css">
 <style>
-/* The hub is the lobby of the night: dark, with each game in its own color. */
-body.hub {
-  --plinth: #0d0c10; --plinth-deep: #08070a; --ink: #f4f2ec; --ink-soft: #b9b6ae; --card: #18171c; --line: rgba(255, 255, 255, 0.12); --mat: #050507;
-  color-scheme: dark;
-  background: #111013;
+/* One window: the whole game lives in a single booth that fills the screen. No page scrolling. */
+html, body { height: 100%; }
+body { background-image: none; background-color: var(--plinth); overflow: hidden; }
+.app { height: 100vh; height: 100dvh; max-width: 1240px; margin: 0 auto; padding: max(10px, env(safe-area-inset-top)) clamp(10px, 2.4vw, 22px) max(12px, env(safe-area-inset-bottom)); display: grid; grid-template-columns: minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr); gap: 10px; }
+
+/* Top bar */
+.topbar { display: flex; align-items: center; gap: 10px; min-height: 44px; }
+.logo { display: inline-flex; align-items: center; gap: 10px; min-width: 0; text-decoration: none; }
+.logo svg { width: 34px; height: 34px; flex: none; }
+.logo-text { display: grid; min-width: 0; line-height: 1; }
+.logo-text b { font-family: var(--display); font-weight: 900; font-variation-settings: "wdth" 120; font-size: clamp(20px, 4.6vw, 26px); letter-spacing: -0.01em; white-space: nowrap; }
+.logo-text small { margin-top: 3px; font-size: 12px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--ink-soft); white-space: nowrap; }
+.chip-no { padding: 4px 9px; border-radius: 99px; background: var(--ink); color: var(--plinth); font: 700 13px/1 var(--body); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.tools { display: flex; gap: 6px; margin-left: auto; }
+.icon-btn { display: grid; place-items: center; width: 40px; height: 40px; padding: 0; border: 0; border-radius: 12px; background: transparent; color: var(--ink); cursor: pointer; }
+.icon-btn:hover { background: rgba(0, 0, 0, 0.07); }
+.icon-btn svg { width: 22px; height: 22px; }
+.icon-btn[aria-pressed="false"] { color: var(--ink-soft); }
+@media (max-width: 440px) { .chip-no { display: none; } .logo-text b { font-size: 21px; } .tools { gap: 0; } }
+
+/* The window */
+.window {
+  --w-bg: #141416; --w-raise: #1e1e21; --w-ink: #f2f0ea; --w-soft: #a6a49d; --w-line: rgba(255, 255, 255, 0.12); --accent: #ff4d14; --gold: #ffd23f;
+  min-height: 0; display: grid; grid-template-columns: minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr); overflow: hidden; border-radius: 24px; background: var(--w-bg); color: var(--w-ink);
+  box-shadow: 0 1px 0 rgba(255, 255, 255, 0.5), 0 18px 44px rgba(0, 0, 0, 0.28);
 }
-html:has(body.hub) { background-color: #08070a; }
-.hub .shell { max-width: 1040px; }
-.hub .brand a { color: #f4f2ec; }
-.hub .brand small { color: #9b988f; }
-.hub .top { border-bottom-color: rgba(255, 255, 255, 0.1); }
-.wm { display: inline-flex; align-items: center; gap: 12px; }
-.wm i { width: 26px; height: 26px; border-radius: 50%; background: radial-gradient(circle, #d8d6d0 0 12%, #ff4d14 14% 40%, #0b0b0b 42% 92%, #2a2a2a 94%); animation: spin 3s linear infinite; }
-@keyframes spin { to { transform: rotate(360deg); } }
-
-.hero { display: grid; gap: 10px; padding: 8px 0 4px; }
-.hero .title { margin: 0; font-family: var(--display); font-weight: 900; font-variation-settings: "wdth" 70; font-size: clamp(40px, 9vw, 76px); line-height: 0.92; letter-spacing: -0.01em; }
-.hero .title span { color: #ff4d14; }
-.hero .lede { margin: 0; max-width: 560px; color: var(--ink-soft); font-size: 18px; }
-
-/* Crowd Control: the main event, with tonight's room playing live. */
-.feature-wrap { margin-top: 20px; }
-.game.feature { display: grid; grid-template-columns: minmax(0, 1.7fr) minmax(0, 1fr); gap: 0; padding: 0; border-radius: 24px; overflow: hidden; text-decoration: none; color: #f4f2ec; background: #1d1b21; box-shadow: inset 0 0 0 2px #ff4d14; transition: transform 0.15s ease; }
-.game.feature:hover { transform: translateY(-3px); }
-.feature-stage { position: relative; align-self: stretch; display: flex; align-items: center; background: #0b0a0e; }
-.feature-stage > div:first-child { width: 100%; }
-.feature-stage .venue { border-radius: 0; box-shadow: none; }
-.tonight { margin: 0; font-size: 14px; color: #cfcdc6; }
-.tonight b { color: #ff7a4a; }
-.feature-text { display: grid; align-content: center; gap: 10px; padding: 22px 26px; }
-.kicker-row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 10px; }
-.kicker { margin: 0; font-size: 13px; font-weight: 700; letter-spacing: 0.14em; text-transform: uppercase; color: #ff7a4a; }
-.feature-text h2 { margin: 0; font-family: var(--display); font-weight: 900; font-variation-settings: "wdth" 62; font-size: clamp(40px, 5.2vw, 54px); line-height: 0.9; }
-.feature-text p { margin: 0; color: #cfcdc6; font-size: 16px; }
-.tags { display: flex; flex-wrap: wrap; gap: 8px; }
-.chip { display: inline-block; padding: 4px 10px; border-radius: 99px; font-size: 13px; font-weight: 700; background: rgba(255, 255, 255, 0.1); color: #f4f2ec; }
-.chip.fav { background: #ff4d14; color: #1a0802; }
-.feature-cta { justify-self: start; display: inline-flex; align-items: center; gap: 8px; margin-top: 6px; padding: 14px 24px; border-radius: 99px; background: #ff4d14; color: #1a0802; font: 900 20px/1 var(--display); font-variation-settings: "wdth" 110; transition: background 0.15s; }
-.game.feature:hover .feature-cta { background: #ff6a3a; }
-.feature-cta.done { background: #2f8f5b; color: #fff; }
-
-/* Sections and the other games, each in its own color. */
-.section-head { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 14px; margin: 34px 0 14px; }
-.section-head h2 { margin: 0; font-family: var(--display); font-weight: 900; font-variation-settings: "wdth" 100; font-size: clamp(24px, 4.6vw, 32px); line-height: 1; }
-.section-head p { margin: 0; color: var(--ink-soft); font-size: 15px; }
-.games { display: grid; gap: 14px; margin: 0; padding: 0; list-style: none; }
-@media (min-width: 700px) { .games.trio { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
-.game.tile { position: relative; display: grid; grid-template-rows: auto 1fr auto; gap: 10px; min-height: 100%; padding: 20px; border-radius: 22px; overflow: hidden; text-decoration: none; color: var(--gi); background: var(--gc); transition: transform 0.15s ease; }
-.game.tile:hover { transform: translateY(-4px); }
-.game.tile h3 { margin: 0; font-family: var(--display); font-weight: 900; font-variation-settings: "wdth" 78; font-size: 38px; line-height: 0.92; }
-.game.tile p { margin: 0; font-size: 15px; line-height: 1.35; opacity: 0.85; }
-.game.tile .tk { font-size: 12px; font-weight: 700; letter-spacing: 0.12em; text-transform: uppercase; opacity: 0.75; }
-.game.tile .play { justify-self: start; padding: 8px 14px; border-radius: 99px; background: rgba(0, 0, 0, 0.82); color: #fff; font-size: 14px; font-weight: 700; }
-.game.tile .play.done { background: #fff; color: #111; }
-.g-rewind { --gc: #19c2b0; --gi: #03201d; }
-.g-lipsync { --gc: #ff3d8f; --gi: #2a0014; }
-.g-throwback { --gc: #ffb51f; --gi: #2a1600; }
-.tile-art { height: 74px; display: flex; align-items: center; }
-.art-rw { display: block; width: 92px; height: 56px; color: #03201d; }
-.art-mic { position: relative; width: 30px; height: 50px; margin-left: 14px; border-radius: 15px; background: #2a0014; }
-.art-mic::after { content: ""; position: absolute; left: -12px; right: -12px; top: 24px; height: 28px; border: 6px solid #2a0014; border-top: 0; border-radius: 0 0 28px 28px; }
-.art-year { font: 900 58px/1 var(--display); font-variation-settings: "wdth" 66; color: #2a1600; }
-.art-year small { display: block; width: 120px; height: 8px; margin-top: 6px; border-radius: 4px; background: rgba(42, 22, 0, 0.25); position: relative; }
-.art-year small::before { content: ""; position: absolute; left: 0; top: 0; bottom: 0; width: 60%; border-radius: 4px; background: #2a1600; }
-.art-year small::after { content: ""; position: absolute; left: 60%; top: -6px; width: 20px; height: 20px; margin-left: -10px; border-radius: 50%; background: #2a1600; box-shadow: 0 0 0 3px #ffb51f; }
-
-/* The original game: black vinyl. */
-.game.classic-card { display: grid; grid-template-columns: 120px minmax(0, 1fr); gap: 20px; align-items: center; padding: 20px 24px; border-radius: 22px; text-decoration: none; color: #f4f2ec; background: #1d1b21; transition: transform 0.15s ease; }
-.game.classic-card:hover { transform: translateY(-3px); }
-.classic-card .disc { width: 110px; height: 110px; border-radius: 50%; background: radial-gradient(circle, #d8d6d0 0 4%, #ff4d14 5% 30%, #0b0b0b 31%), repeating-radial-gradient(circle, #0c0c0c 0 2px, #1c1c1c 2px 3px); box-shadow: 0 0 0 4px #0a0a0a, 0 10px 24px rgba(0, 0, 0, 0.5); animation: spin 4s linear infinite; }
-.classic-card h3 { margin: 0; font-family: var(--display); font-weight: 900; font-variation-settings: "wdth" 80; font-size: 32px; line-height: 0.95; }
-.classic-card p { margin: 4px 0 10px; color: #b9b6ae; font-size: 15px; }
-.classic-card .play { display: inline-block; padding: 8px 14px; border-radius: 99px; background: #ff4d14; color: #1a0802; font-size: 14px; font-weight: 700; }
-.classic-card .play.done { background: #2f8f5b; color: #fff; }
-
-.hub .foot { border-top-color: rgba(255, 255, 255, 0.1); color: #9b988f; }
-
-@media (max-width: 759px) {
-  .game.feature { grid-template-columns: minmax(0, 1fr); }
-  .feature-text { padding: 20px 20px 22px; }
-  .feature-cta { justify-self: stretch; justify-content: center; }
-  .game.classic-card { grid-template-columns: 80px minmax(0, 1fr); gap: 14px; }
-  .game.tile { grid-template-columns: 64px minmax(0, 1fr); grid-template-rows: auto auto; gap: 6px 14px; padding: 16px; }
-  .game.tile .tile-art { grid-row: 1 / 3; height: auto; justify-content: center; }
-  .game.tile h3 { font-size: 30px; }
-  .game.tile .play { grid-column: 2; }
-  .art-rw { font-size: 40px; }
-  .art-mic { margin-left: 0; transform: scale(0.8); }
-  .art-year { font-size: 30px; }
-  .art-year small { width: 60px; }
-  .classic-card .disc { width: 78px; height: 78px; }
+.stage-wrap { display: grid; place-items: center; padding: 10px 10px 0; min-height: 0; }
+.stage { width: 100%; max-width: calc((100dvh - 330px) * 1.6); min-width: min(100%, 300px); }
+.stage .venue { border-radius: 16px; box-shadow: none; }
+.panel { min-height: 0; overflow-y: auto; overscroll-behavior: contain; padding: 14px clamp(14px, 3vw, 22px) 18px; display: flex; flex-direction: column; gap: 12px; scrollbar-width: thin; }
+.panel:focus { outline: none; }
+@media (prefers-color-scheme: dark) { .window { box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.1); } .logo svg rect:first-child { fill: #000; } }
+@media (min-width: 900px) and (min-aspect-ratio: 5/4) {
+  .window { grid-template-rows: none; grid-template-columns: minmax(0, 1.45fr) minmax(330px, 1fr); }
+  .app { grid-template-rows: auto auto; align-content: center; gap: 14px; }
+  .window { max-height: calc(100dvh - 100px); }
+  .stage-wrap { padding: 16px 0 16px 16px; place-items: start center; }
+  .stage { max-width: none; }
+  .panel { padding: 22px 24px; justify-content: center; }
+  .panel.tall { justify-content: flex-start; }
 }
-@media (prefers-reduced-motion: reduce) { .wm i, .classic-card .disc, .feature-cta { animation: none; } }
+
+/* Panel pieces */
+.eyebrow { margin: 0; font-size: 12px; font-weight: 700; letter-spacing: 0.12em; text-transform: uppercase; color: var(--accent); }
+.h-big { margin: 0; font-family: var(--display); font-weight: 900; font-variation-settings: "wdth" 110; font-size: clamp(26px, 6vw, 36px); line-height: 1.02; text-wrap: balance; }
+.lead { margin: 0; color: var(--w-soft); font-size: 16px; }
+.rules { display: grid; gap: 8px; margin: 2px 0 0; padding: 0; list-style: none; }
+.rules li { display: grid; grid-template-columns: 30px minmax(0, 1fr); align-items: center; gap: 10px; font-size: 15px; }
+.rules .n { display: grid; place-items: center; width: 30px; height: 30px; border-radius: 9px; background: var(--w-raise); color: var(--gold); font: 900 15px/1 var(--display); }
+.window .btn { width: 100%; min-height: 54px; border-radius: 14px; background: var(--accent); color: #1a0802; font-size: 18px; }
+.window .btn-quiet { background: transparent; color: var(--w-ink); box-shadow: inset 0 0 0 2px var(--w-line); }
+.window .btn-small { width: auto; min-height: 40px; font-size: 15px; }
+.btns { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.note { margin: 0; padding: 10px 12px; border-radius: 12px; background: var(--w-raise); font-size: 15px; }
+.note.vip { background: #2a2108; color: #ffe18a; }
+.practice-bar { border-color: var(--w-soft); color: var(--w-soft); }
+.practice-bar .btn { width: auto; }
+
+/* Meter */
+.meter { display: grid; gap: 6px; }
+.meter-top { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; font-size: 14px; color: var(--w-soft); }
+.meter-top b { color: var(--w-ink); font-variant-numeric: tabular-nums; }
+.meter-track { position: relative; height: 10px; border-radius: 99px; background: var(--w-raise); overflow: hidden; }
+.meter-fill { position: absolute; inset: 0 auto 0 0; border-radius: 99px; background: var(--fill, #3b6fd8); transition: width 0.6s ease, background 0.6s ease; }
+.streak-chip { display: inline-block; margin-left: 6px; padding: 1px 8px; border-radius: 99px; background: var(--accent); color: #1a0802; font-size: 12px; font-weight: 700; }
+
+/* Request */
+.request { display: grid; grid-template-columns: 44px minmax(0, 1fr); gap: 12px; align-items: start; }
+.avatar { display: grid; place-items: center; width: 44px; height: 44px; border-radius: 50%; background: var(--accent); color: #1a0802; font: 900 17px/1 var(--display); }
+.req-who { margin: 0; font-size: 14px; color: var(--w-soft); }
+.req-who b { color: var(--w-ink); font-size: 15px; }
+.req-text { margin: 3px 0 0; font-family: var(--display); font-weight: 800; font-variation-settings: "wdth" 88; font-size: clamp(21px, 4.8vw, 28px); line-height: 1.14; text-wrap: balance; }
+.request.vip .avatar { background: var(--gold); color: #2a1600; }
+.request.encore .avatar { background: var(--w-raise); color: var(--gold); }
+.badge { margin: 0 0 2px; font-size: 12px; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; color: var(--gold); }
+.request.encore .badge { color: var(--accent); }
+
+/* Clock and answer */
+.clock { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 10px; }
+.timer { height: 6px; border-radius: 99px; background: var(--w-raise); overflow: hidden; }
+.timer i { display: block; height: 100%; background: var(--w-ink); transform-origin: left; }
+.timer.low i { background: var(--accent); }
+.timer-num { margin: 0; min-width: 4.5em; text-align: right; font-size: 14px; color: var(--w-soft); font-variant-numeric: tabular-nums; }
+.answer { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 8px; }
+.answer input { min-width: 0; padding: 14px; border: 2px solid #3a3a40; border-radius: 14px; background: #0c0c0e; color: var(--w-ink); font: 400 18px/1.2 var(--body); }
+.answer input::placeholder { color: #77756f; }
+.answer input:focus { outline: none; border-color: var(--accent); }
+.answer .btn { width: auto; min-height: 0; padding: 0 20px; }
+
+/* Verdict */
+.verdict { display: grid; gap: 5px; padding: 12px 14px; border-radius: 14px; background: var(--w-raise); border-left: 5px solid var(--tier, var(--w-soft)); }
+.verdict-top { display: flex; align-items: center; gap: 8px; font-family: var(--display); font-weight: 900; font-size: 21px; }
+.verdict-top .pts { margin-left: auto; font-variant-numeric: tabular-nums; }
+.verdict-song { margin: 0; font-weight: 700; }
+.verdict-reaction { margin: 0; font-style: italic; color: var(--w-soft); }
+.spinning { margin: 0; color: var(--w-soft); }
+.bonus { display: flex; flex-wrap: wrap; gap: 6px; margin: 0; }
+.bonus span { padding: 2px 9px; border-radius: 99px; background: #0c0c0e; color: var(--gold); font-size: 13px; font-weight: 700; }
+.t-FLOOR_FILLER { --tier: #36c272; } .t-CROWD_PLEASER { --tier: #8bd34a; } .t-SOLID_PICK { --tier: #4f8ef7; }
+.t-MIXED_REACTION { --tier: #e8b83f; } .t-CLEARED_THE_FLOOR { --tier: #77756f; } .t-TRAINWRECK, .t-RIOT { --tier: #ff3b3b; }
+.verdict.t-TRAINWRECK, .verdict.t-RIOT { background: #2a1010; }
+
+/* End of the night */
+.score-row { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+.total { margin: 0; font-family: var(--display); font-weight: 900; font-variation-settings: "wdth" 70; font-size: clamp(56px, 12vw, 80px); line-height: 0.9; font-variant-numeric: tabular-nums; }
+.total small { font-family: var(--body); font-variation-settings: normal; font-weight: 400; font-size: 15px; color: var(--w-soft); }
+.rating { margin: 0; font-family: var(--display); font-weight: 800; font-variation-settings: "wdth" 110; font-size: 22px; color: var(--gold); }
+.marks { margin: 0; font-size: 22px; letter-spacing: 2px; }
+.setlist { display: grid; margin: 0; padding: 0; list-style: none; border-top: 1px solid var(--w-line); }
+.setlist li { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 2px 12px; padding: 10px 0; border-bottom: 1px solid var(--w-line); }
+.setlist .who { margin: 0; font-size: 13px; color: var(--w-soft); }
+.setlist .pick { margin: 2px 0 0; font-weight: 700; overflow-wrap: anywhere; }
+.setlist .react { grid-column: 1 / -1; margin: 0; font-size: 13px; font-style: italic; color: var(--w-soft); }
+.setlist .pts { font-family: var(--display); font-weight: 900; font-size: 20px; font-variant-numeric: tabular-nums; }
+.setlist .neg { color: #ff6b6b; }
+.setlist li.cut { opacity: 0.55; }
+.setlist li.cut .pick { font-weight: 400; font-style: italic; }
+.tag { display: inline-block; padding: 0 6px; border-radius: 6px; background: var(--gold); color: #2a1600; font-size: 11px; font-weight: 700; }
+.copied { margin: 0; min-height: 1.2em; font-size: 14px; color: var(--w-soft); }
+.spread h3 { font-size: 18px; color: var(--w-ink); }
+.spread-note, .countdown { color: var(--w-soft); }
+.bars .bar { background: #3a3a40; }
+.countdown { margin: 0; font-size: 15px; text-align: center; }
+.countdown b { color: var(--w-ink); }
+.share-text { border-color: var(--w-line); background: #0c0c0e; color: var(--w-ink); }
+
+/* How to play */
+dialog.howto { width: min(460px, calc(100vw - 28px)); max-height: calc(100dvh - 40px); padding: 22px; border: 0; border-radius: 20px; background: var(--plinth); color: var(--ink); box-shadow: 0 18px 50px rgba(0, 0, 0, 0.35); }
+dialog.howto::backdrop { background: rgba(10, 10, 10, 0.55); }
+.howto h2 { margin: 0 0 10px; font-family: var(--display); font-weight: 900; font-variation-settings: "wdth" 110; font-size: 26px; }
+.howto p, .howto li { font-size: 15px; }
+.howto ul { margin: 0 0 12px; padding-left: 18px; display: grid; gap: 4px; }
+.howto .tiers { display: grid; grid-template-columns: auto 1fr auto; gap: 4px 10px; margin: 0 0 14px; font-size: 14px; }
+.howto .tiers b { text-align: right; font-variant-numeric: tabular-nums; }
+.howto .x { float: right; margin: -8px -8px 0 0; }
+.howto .links { display: flex; flex-wrap: wrap; gap: 6px 16px; margin: 4px 0 0; font-size: 14px; }
+.howto .links button { padding: 0; border: 0; background: none; color: inherit; font: inherit; text-decoration: underline; cursor: pointer; }
+.howto .btn { width: 100%; margin-top: 4px; }
 </style>
 </head>
-<body class="hub">
-<div class="shell">
-  <header class="top">
-    <h1 class="brand"><a href="/" class="wm"><i aria-hidden="true"></i>Deep Cut Daily</a><small>Music games, new every night</small></h1>
-  </header>
-  <main>
-    <section class="hero">
-      <h2 class="title">Five music games.<br><span>New ones every night.</span></h2>
-      <p class="lede">Play one or play them all. Everyone gets the same puzzles each day, so you can compare scores with friends.</p>
-    </section>
-
-    <div class="feature-wrap">
-      <a class="game feature" href="/crowd-control/" data-game="crowd">
-        <div class="feature-stage"><div id="hub-stage"></div></div>
-        <div class="feature-text">
-          <div class="kicker-row"><p class="kicker">The main event</p><span class="chip fav">Fan favorite</span></div>
-          <h2>Crowd Control</h2>
-          <p>You're the DJ. Five requests, 25 seconds each. Keep the floor full, and don't play a trainwreck.</p>
-          <p class="tonight" id="tonight" hidden></p>
-          <span class="feature-cta" data-tag>Play tonight's gig</span>
-        </div>
-      </a>
-    </div>
-
-    <div class="section-head"><h2>Deep Cut originals</h2><p>Music games you won't find anywhere else.</p></div>
-    <ul class="games trio">
-      <li><a class="game tile g-rewind" href="/rewind/" data-game="rewind">
-        <div class="tile-art"><svg class="art-rw" viewBox="0 0 92 56" aria-hidden="true"><path d="M46 2 L4 28 L46 54 Z M88 2 L46 28 L88 54 Z" fill="currentColor"/></svg></div>
-        <div><span class="tk">Timeline</span><h3>Rewind</h3><p>Build a timeline of five songs, one at a time. Before, between or after?</p></div>
-        <span class="play" data-tag>Play today's timeline</span>
-      </a></li>
-      <li><a class="game tile g-lipsync" href="/lip-sync/" data-game="lipsync">
-        <div class="tile-art"><span class="art-mic" aria-hidden="true"></span></div>
-        <div><span class="tk">Spot the fake</span><h3>Lip Sync</h3><p>One name is faking it. Each round adds another real one.</p></div>
-        <span class="play" data-tag>Play today's lineup</span>
-      </a></li>
-      <li><a class="game tile g-throwback" href="/throwback/" data-game="throwback">
-        <div class="tile-art"><span class="art-year" aria-hidden="true">1977<small></small></span></div>
-        <div><span class="tk">Guess the year</span><h3>Throwback</h3><p>Guess the year each song came out, from a smash hit to a deep cut.</p></div>
-        <span class="play" data-tag>Play today's songs</span>
-      </a></li>
-    </ul>
-
-    <div class="section-head"><h2>Where it all started</h2></div>
-    <a class="game classic-card" href="/deep-cut/" data-game="deep-cut">
-      <span class="disc" aria-hidden="true"></span>
-      <div><h3>The Original Deep Cut</h3><p>The game that started it all. Five music prompts, 25 seconds each. The rarer your right answer, the more it scores.</p><span class="play" data-tag>Play today's game</span></div>
+<body>
+<div class="app">
+  <header class="topbar">
+    <a class="logo" href="/" aria-label="Crowd Control by Deep Cut Daily, home">
+      <svg viewBox="0 0 64 64" aria-hidden="true"><rect x="4" y="4" width="56" height="56" rx="14" fill="#131313"/><rect x="12" y="34" width="7" height="18" rx="2" fill="#ff4d14"/><rect x="23" y="24" width="7" height="28" rx="2" fill="#ff4d14"/><rect x="34" y="14" width="7" height="38" rx="2" fill="#ff4d14"/><rect x="45" y="28" width="7" height="24" rx="2" fill="#ff4d14"/></svg>
+      <span class="logo-text"><b>Crowd Control</b><small>Deep Cut Daily</small></span>
     </a>
-  </main>
-  <footer class="foot">
-    <a href="/about.html">About and privacy</a>
-    <span id="email-link"></span>
-  </footer>
+    <span class="chip-no" id="no" hidden></span>
+    <div class="tools">
+      <button class="icon-btn" type="button" id="help" aria-label="How to play"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M9.3 9.2a2.8 2.8 0 0 1 5.4 1c0 1.9-2.7 2.4-2.7 4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><circle cx="12" cy="17.6" r="1.25" fill="currentColor"/></svg></button>
+      <button class="icon-btn" type="button" id="sound" aria-label="Sound" hidden></button>
+      <button class="icon-btn" type="button" id="mail" aria-label="Get the daily email"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5.5" width="18" height="13" rx="2.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M4 7l8 6 8-6" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg></button>
+    </div>
+  </header>
+  <section class="window" aria-label="Crowd Control">
+    <div class="stage-wrap"><div id="stage" class="stage"></div></div>
+    <main class="panel" id="view" tabindex="-1"><p class="spinning">Loading tonight's gig…</p></main>
+  </section>
 </div>
+<dialog class="howto" id="howto" aria-labelledby="howto-title">
+  <button class="icon-btn x" type="button" data-close aria-label="Close"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg></button>
+  <h2 id="howto-title">How to play</h2>
+  <ul>
+    <li>You're the DJ. Five people come up to the booth with requests.</li>
+    <li>You get 25 seconds to type a song for each one. The artist is optional.</li>
+    <li>Fit the request and the room to keep the dance floor full.</li>
+    <li>Back-to-back floor fillers start a hot streak: ×1.5, then ×2.</li>
+    <li>Some nights a VIP shows up, and their request counts double.</li>
+    <li>Pack the floor and the crowd may chant for an encore.</li>
+    <li>Troll picks can start a riot and end your night early.</li>
+  </ul>
+  <div class="tiers">
+    <span>🔥</span><span>Floor filler</span><b>100</b>
+    <span>🙌</span><span>Crowd pleaser</span><b>75</b>
+    <span>👍</span><span>Solid pick</span><b>50</b>
+    <span>😐</span><span>Mixed reaction</span><b>25</b>
+    <span>🚪</span><span>Cleared the floor</span><b>0</b>
+    <span>😱</span><span>Trainwreck</span><b>−50</b>
+    <span>🚨</span><span>Riot</span><b>−100</b>
+  </div>
+  <p>A new gig drops every night at midnight Eastern, the same one for everyone.</p>
+  <p class="links"><a href="/about.html">About Deep Cut Daily</a><span id="email-link"></span></p>
+  <button class="btn" type="button" data-close>Got it</button>
+</dialog>
+<p class="sr-only" id="live" aria-live="polite"></p>
 <script src="/shared.js"></script>
 <script src="/crowd-control/stage.js"></script>
+<script src="/crowd-control/sound.js"></script>
 <script>
 (function () {
   'use strict';
-  const today = new Intl.DateTimeFormat('en-CA', { timeZone: 'America/New_York', year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date());
-  // Which saved progress means "finished today" for each game.
-  const finished = {
-    'deep-cut': () => { const s = DC.local.get(`deepcut:v1:${today}`); return s && s.phase === 'done'; },
-    lipsync: () => { const s = DC.local.get(`deepcut:v1:lipsync:${today}`); return s && s.done; },
-    throwback: () => { const s = DC.local.get(`deepcut:v1:throwback:${today}`); return s && s.done; },
-    rewind: () => { const s = DC.local.get(`deepcut:v1:rewind:${today}`); return s && s.done; },
-    crowd: () => { const s = DC.local.get(`deepcut:v1:crowd:${today}`); return s && s.phase === 'done'; },
-  };
-  document.querySelectorAll('.game').forEach((card) => {
-    const check = finished[card.dataset.game];
-    if (check && check()) {
-      const tag = card.querySelector('[data-tag]');
-      tag.textContent = 'Played today ✓';
-      tag.classList.add('done');
-    }
-  });
-  DC.footerSignup(document.getElementById('email-link'), 'hub');
+  const $ = (s, el = document) => el.querySelector(s);
+  const esc = DC.esc;
+  const view = $('#view');
+  const live = $('#live');
+  const ns = DC.isPractice ? 'practice:' : '';
+  const key = (date) => `deepcut:v1:${ns}crowd:${date}`;
 
-  // Tonight's room, playing live in the Crowd Control card. The crowd cheers every so often.
-  function startStage(scene, event) {
-    if (!window.CrowdStage) return;
-    try {
-      const stage = window.CrowdStage.create(document.getElementById('hub-stage'), { scene: scene || 'club', seed: today });
-      stage.sync({ energy: 80, picks: [] });
-      if (event) {
-        const chip = document.getElementById('tonight');
-        chip.innerHTML = `<b>Tonight:</b> ${DC.esc(event)}`;
-        chip.hidden = false;
-      }
-      const calm = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-      if (!calm) setInterval(() => { if (!document.hidden) stage.react(-1, 'FLOOR_FILLER', 85); }, 9000);
-    } catch { /* the card still works without the animation */ }
+  // Same table as lib/puzzles/crowd.js. Points always come from here.
+  const TIERS = {
+    FLOOR_FILLER: { name: 'Floor filler', points: 100, emoji: '🔥', energy: 20 },
+    CROWD_PLEASER: { name: 'Crowd pleaser', points: 75, emoji: '🙌', energy: 12 },
+    SOLID_PICK: { name: 'Solid pick', points: 50, emoji: '👍', energy: 4 },
+    MIXED_REACTION: { name: 'Mixed reaction', points: 25, emoji: '😐', energy: -8 },
+    CLEARED_THE_FLOOR: { name: 'Cleared the floor', points: 0, emoji: '🚪', energy: -20 },
+    TRAINWRECK: { name: 'Trainwreck', points: -50, emoji: '😱', energy: -100 },
+    RIOT: { name: 'Riot', points: -100, emoji: '🚨', energy: -100, endsNight: true },
+  };
+  const endedAt = () => S.picks.findIndex((p) => p && p.verdict && (TIERS[p.verdict.tier] || {}).endsNight);
+  const RATINGS = [
+    { key: 'r5', min: 700, name: 'Headliner', short: 'Headliner' },
+    { key: 'r4', min: 450, name: 'Legendary set', short: 'Legendary' },
+    { key: 'r3', min: 350, name: 'Packed dance floor', short: 'Packed' },
+    { key: 'r2', min: 250, name: 'Solid night', short: 'Solid' },
+    { key: 'r1', min: 150, name: 'Some folks left early', short: 'Thin crowd' },
+    { key: 'r0', min: 0, name: "Bartender's choice", short: 'Bar tab' },
+    { key: 'rx', min: -Infinity, name: 'Chased out of the building', short: 'Chased out' },
+  ];
+  const ratingFor = (score) => RATINGS.find((r) => score >= r.min);
+
+  let data = null;
+  let S = null;
+  let tick = null;
+  let tries = 0;
+  let clockOffset = 0;
+  let stopCountdown = () => {};
+  let stage = null;
+  let finaleShown = false;
+  let stageAt = -1;
+  const quiet = { sync() {}, arrive() {}, waiting() {}, react() {}, finale() {}, score() {}, streak() {} };
+
+  function syncStage() {
+    if (!stage) return;
+    const current = S.phase === 'round' && !S.picks[S.index] ? S.index : -1;
+    stageAt = current;
+    stage.sync({ energy: energy(), picks: S.picks, current, names: reqs().map((r) => r.name), vip: vipIndex(), streak: streakLevel() });
+    stage.score(total());
   }
-  const timer = setTimeout(() => startStage('club'), 2500);
-  DC.api('/api/puzzle?game=crowd').then((d) => {
-    clearTimeout(timer);
-    if (!document.querySelector('#hub-stage .venue')) startStage(d.puzzle && d.puzzle.scene, d.puzzle && d.puzzle.event);
-  }).catch(() => {});
+
+  const save = () => DC.local.set(key(S.date), S);
+  const say = (msg) => { live.textContent = ''; setTimeout(() => { live.textContent = msg; }, 40); };
+  const BASE = () => data.puzzle.requests.length;
+  const encoreReq = () => ({ encore: true, ...(data.puzzle.encore || { name: 'The whole crowd', who: 'Chanting for one more song', text: 'ONE MORE SONG! Close the night with the biggest song you\'ve got!' }) });
+  const reqs = () => (S && S.encore ? [...data.puzzle.requests, encoreReq()] : data.puzzle.requests);
+  const forceVip = DC.isPractice && new URLSearchParams(location.search).has('vip');
+  const vipIndex = () => (Number.isInteger(data.puzzle.vip) ? data.puzzle.vip : forceVip ? BASE() - 1 : -1);
+  const streakAt = (i) => { let n = 0; for (let k = i; k >= 0; k -= 1) { const v = S.picks[k] && S.picks[k].verdict; if (v && v.tier === 'FLOOR_FILLER') n += 1; else break; } return n; };
+  const streakMult = (n) => (n >= 3 ? 2 : n === 2 ? 1.5 : 1);
+  const pointsFor = (i) => {
+    const v = S.picks[i] && S.picks[i].verdict;
+    if (!v) return 0;
+    const base = (TIERS[v.tier] || TIERS.CLEARED_THE_FLOOR).points;
+    const hot = v.tier === 'FLOOR_FILLER' ? streakMult(streakAt(i)) : 1;
+    return Math.round(base * hot * (i === vipIndex() ? 2 : 1));
+  };
+  const streakLevel = () => { const last = S.picks.length - 1; const n = last >= 0 ? streakAt(last) : 0; return n >= 3 ? 2 : n === 2 ? 1 : 0; };
+  const ENCORE_ENERGY = 85;
+  const secs = () => data.puzzle.seconds || 25;
+  const now = () => Date.now() + clockOffset;
+  const total = () => S.picks.reduce((sum, p, i) => sum + pointsFor(i), 0);
+  const energy = (n = S.picks.length) => S.picks.slice(0, n).reduce((e, p) => Math.max(0, Math.min(100, e + (p && p.verdict ? (TIERS[p.verdict.tier] || TIERS.CLEARED_THE_FLOOR).energy : 0))), 50);
+  const signed = (n) => (n < 0 ? `−${Math.abs(n)}` : `+${n}`);
+  const num = (n) => (n < 0 ? `−${Math.abs(n)}` : String(n));
+  const initials = (name) => name.replace(/^(aunt|uncle|grandpa|grandma|dr\.?|mr\.?|mrs\.?|ms\.?)\s+/i, '').split(/\s+/).map((w) => w[0]).join('').slice(0, 2).toUpperCase();
+  const fresh = () => ({ date: data.date, phase: 'start', index: 0, picks: [], startedAt: 0, draft: '', sent: false });
+
+  function meterHTML() {
+    const e = energy();
+    const label = e >= 80 ? 'On fire' : e >= 60 ? 'Dancing' : e >= 40 ? 'Warming up' : e >= 20 ? 'Drifting off' : 'Empty floor';
+    const fill = e >= 80 ? '#ff4d14' : e >= 60 ? '#e8b83f' : e >= 40 ? '#36c272' : e >= 20 ? '#4f8ef7' : '#77756f';
+    const step = S.phase === 'round' ? (reqs()[S.index] && reqs()[S.index].encore ? 'Encore · ' : `${S.index + 1} of ${BASE()} · `) : '';
+    const hot = streakLevel() ? `<span class="streak-chip">${streakLevel() >= 2 ? 'On fire ×2' : 'Hot streak ×1.5'}</span>` : '';
+    return `<div class="meter" aria-label="Dance floor energy ${e} out of 100">
+      <div class="meter-top"><span>${step}Floor: <b>${label}</b>${hot}</span><span><b>${num(total())}</b> pts</span></div>
+      <div class="meter-track"><div class="meter-fill" style="width:${e}%;--fill:${fill}"></div></div>
+    </div>`;
+  }
+
+  function stopClock() { if (tick) { clearInterval(tick); tick = null; } }
+
+  function render() {
+    stopClock();
+    stopCountdown();
+    view.classList.toggle('tall', S.phase === 'done');
+    if (S.phase === 'start') return renderStart();
+    if (S.phase === 'done') return renderEnd();
+    return renderRound();
+  }
+
+  function practiceHTML() {
+    return DC.isPractice ? '<div class="practice-bar"><p>Practice mode. Replay tonight as much as you like. Nothing here counts.</p><button class="btn btn-quiet btn-small" type="button" id="replay">Start over</button></div>' : '';
+  }
+  function wirePractice() {
+    const b = $('#replay');
+    if (b) b.addEventListener('click', () => { DC.local.del(key(data.date)); S = fresh(); finaleShown = false; syncStage(); render(); });
+  }
+
+  function renderStart() {
+    view.innerHTML = `
+      ${practiceHTML()}
+      <p class="eyebrow">Tonight's gig</p>
+      <h1 class="h-big">${esc(data.puzzle.event)}</h1>
+      <p class="lead">You're the DJ. Name a song for each request before the clock runs out.</p>
+      <ol class="rules">
+        <li><span class="n">5</span><span>requests from the crowd</span></li>
+        <li><span class="n">${secs()}</span><span>seconds to answer each one</span></li>
+        <li><span class="n">×2</span><span>for back-to-back floor fillers</span></li>
+      </ol>
+      ${vipIndex() >= 0 ? '<p class="note vip"><b>VIP night.</b> Someone very important is coming, and their request counts double.</p>' : ''}
+      <button class="btn" type="button" id="start">Start the set</button>`;
+    $('#start').addEventListener('click', () => DC.gate(begin, 'crowd'));
+    wirePractice();
+  }
+
+  function begin() {
+    if (window.CCSound) window.CCSound.wake();
+    S.phase = 'round';
+    S.index = 0;
+    S.startedAt = now() + (vipIndex() === 0 && window.CrowdStage ? window.CrowdStage.VIP_ENTRANCE_MS : 0);
+    save();
+    render();
+  }
+
+  function renderRound() {
+    const i = S.index;
+    const r = reqs()[i];
+    const pick = S.picks[i];
+    const isVip = i === vipIndex();
+    const isEncore = Boolean(r.encore);
+    view.innerHTML = `
+      ${practiceHTML()}
+      ${meterHTML()}
+      <article class="request${isVip ? ' vip' : ''}${isEncore ? ' encore' : ''}" aria-labelledby="req-text">
+        <span class="avatar" aria-hidden="true">${isEncore ? '★' : esc(initials(r.name))}</span>
+        <div>
+          ${isVip ? '<p class="badge">VIP request · counts double</p>' : ''}${isEncore ? '<p class="badge">Encore · one more song</p>' : ''}
+          <p class="req-who"><b>${esc(r.name)}</b> · ${esc(r.who)}</p>
+          <p class="req-text" id="req-text">“${esc(r.text)}”</p>
+        </div>
+      </article>
+      ${pick ? '' : `<div class="clock"><div class="timer" id="timer" aria-hidden="true"><i id="bar"></i></div><p class="timer-num" id="clock"></p></div>
+      <form class="answer" id="form" autocomplete="off">
+        <label class="sr-only" for="song">Song to play</label>
+        <input id="song" maxlength="60" placeholder="Song (artist optional)" autocomplete="off" autocapitalize="words" spellcheck="false" enterkeyhint="send" value="${esc(S.draft || '')}">
+        <button class="btn" type="submit">Play it</button>
+      </form>`}
+      <div id="verdict"></div>
+      <div ${pick ? '' : 'hidden'} id="next-row"><button class="btn" type="button" id="next">${nextLabel(i)}</button></div>`;
+    if (!pick && stageAt !== i) { stageAt = i; stage.arrive(i, r.name, { vip: isVip, encore: isEncore }); }
+    if (pick) {
+      paintVerdict(i);
+    } else {
+      const input = $('#song');
+      input.focus({ preventScroll: true });
+      input.addEventListener('input', () => { S.draft = input.value; save(); });
+      $('#form').addEventListener('submit', (e) => { e.preventDefault(); submit(input.value); });
+      runClock();
+    }
+    $('#next').addEventListener('click', next);
+    wirePractice();
+  }
+
+  function runClock() {
+    const deadline = S.startedAt + secs() * 1000;
+    const paint = () => {
+      const left = Math.min(secs() * 1000, Math.max(0, deadline - now()));
+      const bar = $('#bar');
+      const clock = $('#clock');
+      if (bar) bar.style.transform = `scaleX(${left / (secs() * 1000)})`;
+      const t = $('#timer');
+      if (t) t.classList.toggle('low', left <= 5000);
+      if (clock) clock.textContent = deadline - now() > secs() * 1000 ? (reqs()[S.index] && reqs()[S.index].encore ? 'Chanting…' : 'VIP arriving…') : `${Math.ceil(left / 1000)}s left`;
+      if (left <= 0) { stopClock(); submit(($('#song') && $('#song').value) || '', true); }
+    };
+    paint();
+    tick = setInterval(paint, 200);
+  }
+
+  function submit(text, timedOut = false) {
+    if (S.picks[S.index]) return;
+    stopClock();
+    const answer = String(text || '').trim().slice(0, 60);
+    S.picks[S.index] = { answer, status: 'pending', timedOut };
+    S.draft = '';
+    save();
+    stage.waiting(S.index, !answer);
+    renderRound();
+    judge(S.index);
+  }
+
+  async function judge(i) {
+    const p = S.picks[i];
+    p.status = 'pending';
+    delete p.error;
+    save();
+    const ask = () => DC.api('/api/judge', { method: 'POST', body: { game: 'crowd', date: S.date, index: i, answer: p.answer } });
+    try {
+      let v;
+      try { v = await ask(); } catch (err) {
+        if (err.status && err.status < 500) throw err;
+        await new Promise((r) => setTimeout(r, 1200));
+        v = await ask();
+      }
+      p.verdict = v;
+      p.status = 'done';
+      stage.react(i, v.tier, energy(i + 1));
+      stage.streak(streakLevel());
+      stage.score(total());
+    } catch (err) {
+      p.status = 'error';
+      p.error = err.message || 'The judge could not be reached.';
+    }
+    save();
+    if (S.phase === 'done') return renderEnd();
+    if (S.index === i) { paintVerdict(i); const m = $('.meter'); if (m) m.outerHTML = meterHTML(); }
+    if (p.verdict) say(`${p.verdict.tierName}, ${p.verdict.points} points. ${p.verdict.reaction || ''}`);
+  }
+
+  function paintVerdict(i) {
+    const box = $('#verdict');
+    const p = S.picks[i];
+    if (!box || !p) return;
+    $('#next-row').hidden = p.status === 'pending';
+    const nextBtn = $('#next');
+    if (nextBtn) nextBtn.textContent = nextLabel(i);
+    if (p.status === 'pending') {
+      box.innerHTML = `<div class="verdict"><p class="spinning">${p.answer ? `Dropping the needle on “${esc(p.answer)}”…` : 'Dead air…'}</p></div>`;
+      return;
+    }
+    if (p.status === 'error') {
+      box.innerHTML = `<div class="verdict"><p style="margin:0">${esc(p.error)}</p><div><button class="btn btn-quiet btn-small" type="button" id="retry">Try judging again</button></div></div>`;
+      $('#retry').addEventListener('click', () => { renderRound(); judge(i); });
+      return;
+    }
+    const v = p.verdict;
+    const t = TIERS[v.tier] || TIERS.CLEARED_THE_FLOOR;
+    const bonuses = [];
+    if (v.tier === 'FLOOR_FILLER' && streakAt(i) >= 2) bonuses.push(streakAt(i) >= 3 ? 'On fire ×2' : 'Hot streak ×1.5');
+    if (i === vipIndex()) bonuses.push('VIP ×2');
+    box.innerHTML = `<div class="verdict t-${esc(v.tier)}">
+      <div class="verdict-top"><span>${t.emoji}</span><span>${esc(t.name)}</span><span class="pts">${signed(pointsFor(i))}</span></div>
+      ${bonuses.length ? `<p class="bonus">${bonuses.map((b) => `<span>${b}</span>`).join('')}</p>` : ''}
+      ${v.tier === 'RIOT' ? '<p class="verdict-song">Song removed. The crowd stormed the booth and the venue shut the night down.</p>' : v.canonical ? `<p class="verdict-song">▶ ${esc(v.canonical)}</p>` : (p.timedOut && !p.answer ? '<p class="verdict-song">Time ran out.</p>' : '')}
+      ${v.reaction ? `<p class="verdict-reaction">${esc(v.reaction)}</p>` : ''}
+    </div>`;
+    const nb = $('#next');
+    if (nb) nb.focus({ preventScroll: true });
+  }
+
+  const encoreEarned = () => !S.encore && S.picks.length === BASE() && S.picks.every((p) => p && p.verdict) && endedAt() < 0 && energy(BASE()) >= ENCORE_ENERGY;
+  function nextLabel(i) {
+    if (endedAt() >= 0) return 'See the damage';
+    if (i === BASE() - 1 && encoreEarned()) return 'The crowd wants more…';
+    return i >= reqs().length - 1 ? 'See your set' : 'Next request';
+  }
+
+  function next() {
+    if (S.index === BASE() - 1 && encoreEarned()) {
+      S.encore = true;
+      S.index += 1;
+      S.startedAt = now() + 4200;
+      save();
+      render();
+      return;
+    }
+    if (S.index < reqs().length - 1 && endedAt() < 0) {
+      S.index += 1;
+      S.startedAt = now() + (S.index === vipIndex() && window.CrowdStage ? window.CrowdStage.VIP_ENTRANCE_MS : 0);
+    } else {
+      S.phase = 'done';
+    }
+    save();
+    render();
+  }
+
+  const marks = () => { const ended = endedAt(); return reqs().map((_, i) => { const v = S.picks[i] && S.picks[i].verdict; return v ? (TIERS[v.tier] || TIERS.CLEARED_THE_FLOOR).emoji : ended >= 0 ? '⬛' : '⬜'; }).join(''); };
+
+  function renderEnd() {
+    stopClock();
+    stopCountdown();
+    view.classList.add('tall');
+    const pending = S.picks.some((p) => !p || p.status === 'pending');
+    const score = total();
+    const ended = endedAt();
+    const rating = ended >= 0 ? { name: 'Banned for life' } : ratingFor(score);
+    const rows = reqs().map((r, i) => {
+      if (ended >= 0 && i > ended) {
+        return `<li class="cut"><div><p class="who">${esc(r.name)}: “${esc(r.text)}”</p><p class="pick">The night was shut down before they got to the booth.</p></div><span class="pts">—</span></li>`;
+      }
+      const p = S.picks[i] || { answer: '', status: 'done' };
+      const v = p.verdict;
+      const t = v ? TIERS[v.tier] || TIERS.CLEARED_THE_FLOOR : null;
+      return `<li>
+        <div><p class="who">${i === vipIndex() ? '<span class="tag">VIP</span> ' : ''}${r.encore ? '<span class="tag">Encore</span> ' : ''}${esc(r.name)}: “${esc(r.text)}”</p><p class="pick">${t ? `${t.emoji} ` : ''}${v && v.tier === 'RIOT' ? 'Song removed' : esc(v && v.canonical ? v.canonical : p.answer || 'Dead air')}</p></div>
+        <span class="pts${v && pointsFor(i) < 0 ? ' neg' : ''}">${v ? num(pointsFor(i)) : p.status === 'error' ? '–' : '…'}</span>
+        ${v && v.reaction ? `<p class="react">${esc(v.reaction)}</p>` : p.status === 'error' ? `<p class="react">${esc(p.error)} <button class="btn btn-quiet btn-small" type="button" data-retry="${i}">Try again</button></p>` : ''}
+      </li>`;
+    }).join('');
+    view.innerHTML = `
+      ${practiceHTML()}
+      <p class="eyebrow">Your set · No. ${data.number}</p>
+      <div class="score-row">
+        <p class="total">${num(score)} <small>points${pending ? ', still judging' : ''}</small></p>
+        <p class="marks" aria-hidden="true">${marks()}</p>
+      </div>
+      <p class="rating">${esc(rating.name)}</p>
+      <div class="btns"><button class="btn" type="button" id="copy">Share</button><button class="btn btn-quiet" type="button" id="again">${DC.isPractice ? 'Play again' : 'Practice'}</button></div>
+      <p class="copied" id="copied" role="status"></p>
+      <ol class="setlist">${rows}</ol>
+      <div class="spread" id="spread" ${pending ? 'hidden' : ''}><h3>How everyone did tonight</h3><p class="spread-note">Loading…</p></div>
+      <p class="countdown">Next gig in <b id="countdown">--:--:--</b></p>`;
+    $('#copy').addEventListener('click', () => share());
+    $('#again').addEventListener('click', playAgain);
+    view.querySelectorAll('[data-retry]').forEach((b) => b.addEventListener('click', () => { renderEnd(); judge(Number(b.dataset.retry)); }));
+    wirePractice();
+    view.scrollTop = 0;
+    stopCountdown = DC.countdown($('#countdown'), data.nextResetAt, () => location.reload());
+    if (!pending && !finaleShown) { finaleShown = true; stage.finale(score, ended >= 0); }
+    if (!pending && !S.picks.some((p) => p && p.status === 'error')) loadSpread(score);
+  }
+
+  async function share() {
+    const text = shareText();
+    if (navigator.share && window.matchMedia && window.matchMedia('(pointer: coarse)').matches) {
+      try { await navigator.share({ text }); return; } catch (err) { if (err && err.name === 'AbortError') return; }
+    }
+    DC.share(text, $('#copied'), $('#copied'));
+  }
+
+  async function loadSpread(score) {
+    try {
+      const r = await DC.submitResult('crowd', S.date, score);
+      S.sent = true; save();
+      const counts = {};
+      for (const [s, n] of Object.entries(r.scores.counts)) { const k = ratingFor(Number(s)).key; counts[k] = (counts[k] || 0) + n; }
+      DC.bars($('#spread'), {
+        title: 'How everyone did tonight',
+        buckets: [...RATINGS].reverse().map((x) => ({ key: x.key, label: x.short })),
+        counts,
+        mine: DC.isPractice ? null : ratingFor(score).key,
+      });
+    } catch {
+      $('#spread').innerHTML = '<h3>How everyone did tonight</h3><p class="spread-note">Tonight\'s scores couldn\'t be loaded. Reload to try again.</p>';
+    }
+  }
+
+  function shareText() {
+    return [`Crowd Control No. ${data.number} · ${total()} points${S.encore ? ' + encore' : ''}`, marks(), endedAt() >= 0 ? 'Banned for life' : ratingFor(total()).name, DC.isPractice ? '' : `${location.origin}/`].filter(Boolean).join('\n');
+  }
+
+  function playAgain() {
+    if (DC.isPractice) { DC.local.del(key(S.date)); S = fresh(); finaleShown = false; syncStage(); render(); return; }
+    DC.local.del(`deepcut:v1:practice:crowd:${S.date}`);
+    location.href = '/?practice';
+  }
+
+  function setupSound() {
+    if (!window.CCSound) return;
+    const btn = $('#sound');
+    const icon = (on) => `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9h4l5-4v14l-5-4H4z" fill="currentColor"/>${on ? '<path d="M16 8.5a5 5 0 0 1 0 7M18.5 6a8.5 8.5 0 0 1 0 12" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round"/>' : '<path d="M16 9l5 6M21 9l-5 6" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>'}</svg>`;
+    const paint = () => { const on = window.CCSound.on; btn.innerHTML = icon(on); btn.setAttribute('aria-pressed', String(on)); btn.setAttribute('aria-label', on ? 'Sound on' : 'Sound off'); };
+    window.CCSound.init();
+    btn.hidden = false;
+    paint();
+    btn.addEventListener('click', () => { window.CCSound.toggle(); paint(); });
+    document.addEventListener('pointerdown', () => window.CCSound.wake(), { once: true });
+  }
+
+  function setupHowTo() {
+    const dlg = $('#howto');
+    const open = () => { if (dlg.showModal) dlg.showModal(); else dlg.setAttribute('open', ''); };
+    $('#help').addEventListener('click', open);
+    dlg.querySelectorAll('[data-close]').forEach((b) => b.addEventListener('click', () => dlg.close ? dlg.close() : dlg.removeAttribute('open')));
+    dlg.addEventListener('click', (e) => { if (e.target === dlg && dlg.close) dlg.close(); });
+    $('#mail').addEventListener('click', () => DC.openSignup({ source: 'crowd', asked: 'footer' }));
+    DC.footerSignup($('#email-link'), 'crowd');
+    // First visit: show the rules once.
+    try { if (!localStorage.getItem('deepcut:v1:seen-howto')) { localStorage.setItem('deepcut:v1:seen-howto', '1'); open(); } } catch { /* storage blocked */ }
+  }
+
+  async function boot() {
+    try {
+      data = await DC.api('/api/puzzle?game=crowd');
+    } catch (err) {
+      if (err.code === 'not_ready' && tries < 30) {
+        tries += 1;
+        view.innerHTML = '<p class="spinning">Tonight\'s gig is being booked. This usually takes under a minute, and it will load on its own.</p>';
+        setTimeout(boot, 8000);
+      } else {
+        view.innerHTML = `<p>Couldn't load tonight's gig. ${esc(err.message || '')} Try again in a moment.</p>`;
+      }
+      return;
+    }
+    if (forceVip && !Number.isInteger(data.puzzle.vip) && window.CrowdStage && window.CrowdStage.VIPS) {
+      const v = window.CrowdStage.VIPS[data.puzzle.scene] || window.CrowdStage.VIPS.club;
+      const last = data.puzzle.requests.length - 1;
+      data.puzzle.requests[last] = { ...data.puzzle.requests[last], name: v.name, who: 'Tonight\'s VIP' };
+    }
+    const no = $('#no');
+    no.textContent = `No. ${data.number}`;
+    no.hidden = false;
+    const sn = Date.parse(data.serverNow || '');
+    clockOffset = Number.isNaN(sn) ? 0 : sn - Date.now();
+    const saved = DC.local.get(key(data.date));
+    S = saved && saved.date === data.date && Array.isArray(saved.picks) ? saved : fresh();
+    try {
+      stage = window.CrowdStage.create($('#stage'), { scene: data.puzzle.scene, seed: data.date });
+      $('#stage .venue').insertAdjacentHTML('beforeend', `<span class="venue-chip">${esc(data.puzzle.event)}</span>`);
+    } catch {
+      stage = quiet;
+      $('#stage').innerHTML = '';
+    }
+    finaleShown = S.phase === 'done';
+    syncStage();
+    render();
+    S.picks.forEach((p, i) => { if (p && p.status === 'pending') judge(i); });
+  }
+
+  setupSound();
+  setupHowTo();
+  boot();
 })();
 </script>
 </body>

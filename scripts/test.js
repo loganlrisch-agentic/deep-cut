@@ -9,6 +9,7 @@ import { sceneFor, parseCrowdVerdict, isVipNight, VIPS } from '../lib/puzzles/cr
 import { addDays } from '../lib/dates.js';
 import { allSongs, findSong } from '../lib/songs/index.js';
 import crowdGame from '../lib/puzzles/crowd.js';
+import { getConfig } from '../lib/config.js';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const CRON = 'test-cron-secret-0123456789';
@@ -59,6 +60,7 @@ async function main() {
       JUDGE_PER_IP_LIMIT: '6',
       DEV_AUTOSEED: '0',
       AUTO_GENERATE: process.env.TEST_AUTO_GENERATE || '0',
+      CRON_GAMES: 'deepcut,crowd,lipsync,throwback,rewind',
       KV_REST_API_URL: '',
       KV_REST_API_TOKEN: '',
       UPSTASH_REDIS_REST_URL: '',
@@ -409,27 +411,47 @@ async function main() {
     check('a night further out saves the pick for later, and "boat" means the pirate ship', r.status === 200 && r.data.status === 'saved' && r.data.room === 'pirate');
 
     console.log('Static site');
+    {
+      const saved = process.env.CRON_GAMES;
+      delete process.env.CRON_GAMES;
+      check('the nightly cron makes only Crowd Control by default', JSON.stringify(getConfig().cronGames) === '["crowd"]');
+      if (saved !== undefined) process.env.CRON_GAMES = saved;
+    }
     r = await call(base, 'GET', '/');
-    check('home page is the game hub', r.status === 200 && String(r.data).includes('<title>Deep Cut Daily: Free Daily Music Games</title>'));
-    check('Crowd Control is the featured game on the hub', /class="game feature" href="\/crowd-control\/"/.test(String(r.data)));
-    check('The Original Deep Cut sits at the bottom of the hub', String(r.data).indexOf('The Original Deep Cut') > String(r.data).indexOf('/throwback/'));
-    r = await call(base, 'GET', '/crowd-control/stage.js');
-    check('the Crowd Control venue script is served', r.status === 200 && String(r.data).includes('CrowdStage'));
-    r = await call(base, 'GET', '/deep-cut/');
-    check('Deep Cut has its own page', r.status === 200 && String(r.data).includes('id="view"') && String(r.data).includes('/shared.js'));
+    {
+      const home = String(r.data);
+      check('home page is Crowd Control', r.status === 200 && home.includes('<title>Crowd Control: The Daily DJ Request Game | Deep Cut Daily</title>'));
+      check('the home page plays the game in one window', home.includes('class="window"') && home.includes('id="stage"') && home.includes('id="view"') && home.includes("game=crowd"));
+      check('the home page links to no other games', !/href="\/(deep-cut|rewind|lip-sync|throwback|crowd-control)\/"/.test(home) && !home.includes('moreGames'));
+      check('the home page uses no gradients', !/gradient\(/.test(home));
+      check('sharing and practice point at the home page', home.includes('`${location.origin}/`') && home.includes("'/?practice'"));
+    }
+    r = await call(base, 'GET', '/?practice');
+    check('practice mode stays on the home page', r.status === 200 && String(r.data).includes('class="window"'));
+    for (const f of ['stage.js', 'stage.css', 'sound.js']) {
+      r = await call(base, 'GET', `/crowd-control/${f}`);
+      check(`the Crowd Control ${f} is still served`, r.status === 200 && String(r.data).length > 100);
+    }
+    for (const old of ['/crowd-control/', '/crowd-control', '/deep-cut/', '/rewind/', '/lip-sync/', '/throwback/', '/throwback/x']) {
+      const res = await fetch(`${base}${old}`, { redirect: 'manual' });
+      check(`old link ${old} goes home`, res.status >= 300 && res.status < 400 && res.headers.get('location') === '/');
+    }
+    r = await call(base, 'GET', '/');
     check('security headers are set', String(r.headers.get('content-security-policy')).includes("default-src 'self'"));
     r = await call(base, 'GET', '/about.html');
     check('about page is served', r.status === 200);
-    for (const [page, img] of [['/', 'hub'], ['/deep-cut/', 'deep-cut'], ['/crowd-control/', 'crowd-control'], ['/rewind/', 'rewind'], ['/lip-sync/', 'lip-sync'], ['/throwback/', 'throwback'], ['/about.html', 'hub']]) {
+    check('the about page covers only Crowd Control', !/Rewind|Lip Sync|Throwback|Original Deep Cut/.test(String(r.data)));
+    for (const page of ['/', '/about.html']) {
       const html = String((await call(base, 'GET', page)).data);
-      const ok = html.includes(`<meta property="og:image" content="https://deepcutdaily.com/og/${img}.jpg?v=3">`) && html.includes('summary_large_image');
-      const res = await fetch(`${base}/og/${img}.jpg`);
+      const ok = html.includes('<meta property="og:image" content="https://deepcutdaily.com/og/crowd-control.jpg?v=3">') && html.includes('summary_large_image');
+      const res = await fetch(`${base}/og/crowd-control.jpg`);
       check(`${page} has a link preview image`, ok && res.ok && res.headers.get('content-type') === 'image/jpeg');
     }
     r = await call(base, 'GET', '/robots.txt');
     check('robots.txt points to the sitemap', r.status === 200 && String(r.data).includes('Sitemap: https://deepcutdaily.com/sitemap.xml'));
     r = await call(base, 'GET', '/sitemap.xml');
     check('sitemap is served', r.status === 200 && String(r.data).includes('<loc>https://deepcutdaily.com/</loc>'));
+    check('the sitemap lists only the game and the about page', (String(r.data).match(/<loc>/g) || []).length === 2);
   } finally {
     child.kill();
     await mock.close();

@@ -3,28 +3,28 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>About Deep Cut Daily: How the Games Work and Privacy</title>
-<meta name="description" content="How the five Deep Cut Daily music games work, how scoring and fact-checking work, and what the site stores, including how your email is used.">
+<title>About Crowd Control: How It Works and Privacy | Deep Cut Daily</title>
+<meta name="description" content="How Crowd Control works, how song picks are judged and scored, and what the site stores, including how your email is used.">
 <link rel="canonical" href="https://deepcutdaily.com/about.html">
 <meta property="og:site_name" content="Deep Cut Daily">
-<meta property="og:title" content="About Deep Cut Daily">
+<meta property="og:title" content="About Crowd Control">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://deepcutdaily.com/about.html">
-<meta property="og:image" content="https://deepcutdaily.com/og/hub.jpg?v=3">
+<meta property="og:image" content="https://deepcutdaily.com/og/crowd-control.jpg?v=3">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
-<meta property="og:image:alt" content="Deep Cut Daily: five free music games, new every midnight">
+<meta property="og:image:alt" content="Crowd Control: you're the DJ, five requests, 25 seconds each">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:image" content="https://deepcutdaily.com/og/hub.jpg?v=3">
+<meta name="twitter:image" content="https://deepcutdaily.com/og/crowd-control.jpg?v=3">
 <meta name="theme-color" content="#c8c6c0">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ccircle cx='32' cy='32' r='30' fill='%23131313'/%3E%3Ccircle cx='32' cy='32' r='11' fill='%23ff4d14'/%3E%3Ccircle cx='32' cy='32' r='2.5' fill='%23c8c6c0'/%3E%3C/svg%3E">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect x='4' y='4' width='56' height='56' rx='12' fill='%23131313'/%3E%3Crect x='12' y='34' width='7' height='18' rx='2' fill='%23ff4d14'/%3E%3Crect x='23' y='24' width='7' height='28' rx='2' fill='%23ff4d14'/%3E%3Crect x='34' y='14' width='7' height='38' rx='2' fill='%23ff4d14'/%3E%3Crect x='45' y='28' width='7' height='24' rx='2' fill='%23ff4d14'/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="preload" href="/fonts/archivo.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&display=swap">
 <link rel="stylesheet" href="/shared.css">
 <style>
-.flag { display: inline-block; margin-left: 6px; padding: 2px 8px; border-radius: 99px; background: var(--label); color: var(--label-ink); font-size: 13px; font-weight: 700; }
+body { background-image: none; }
 .doc { display: grid; gap: 6px; }
 .doc h2.title { margin-bottom: 6px; }
 .doc h3 { margin: 26px 0 4px; font-family: var(--display); font-weight: 900; font-variation-settings: "wdth" 100; font-size: 24px; line-height: 1.15; }
@@ -35,9 +35,6 @@
 .doc li + li { margin-top: 6px; }
 .toc { display: flex; flex-wrap: wrap; gap: 8px; margin: 10px 0 4px; padding: 0; list-style: none; }
 .toc a { display: inline-block; padding: 7px 12px; border-radius: 99px; background: var(--card); font-size: 15px; font-weight: 700; text-decoration: none; }
-.game-list { display: grid; gap: 10px; margin: 8px 0 0; padding: 0; list-style: none; }
-.game-list li { display: grid; gap: 2px; padding: 12px 14px; border-radius: 12px; background: var(--card); }
-.game-list a { font-family: var(--display); font-weight: 900; font-variation-settings: "wdth" 110; font-size: 19px; text-decoration: none; }
 table { width: 100%; max-width: 640px; border-collapse: collapse; margin-top: 8px; }
 th, td { padding: 9px 8px 9px 0; border-bottom: 1.5px solid var(--line); text-align: left; vertical-align: top; }
 th { font-size: 14px; color: var(--ink-soft); font-weight: 700; }
@@ -48,65 +45,64 @@ td.pts { font-family: var(--display); font-weight: 800; font-variation-settings:
 <body>
 <div class="shell">
   <header class="top">
-    <h1 class="brand"><a href="/">Deep Cut Daily</a></h1>
-    <a class="all-games" href="/"><span class="all-games-icon" aria-hidden="true"><i></i><i></i><i></i><i></i></span>All games</a>
+    <h1 class="brand"><a href="/">Crowd Control</a></h1>
+    <a class="all-games" href="/">Play tonight's gig</a>
   </header>
   <main class="doc">
-    <h2 class="title">About Deep Cut Daily</h2>
-    <p class="lede">Deep Cut Daily is a set of five free music games. Every game gets a new puzzle at midnight Eastern time, and everyone plays the same one that day, so you can compare scores with friends.</p>
+    <h2 class="title">About Crowd Control</h2>
+    <p class="lede">Crowd Control is a free daily music game from Deep Cut Daily. A new gig starts at midnight Eastern time, and everyone plays the same one that day, so you can compare scores with friends.</p>
     <ul class="toc" aria-label="On this page">
-      <li><a href="#games">The games</a></li>
-      <li><a href="#scoring">Original Deep Cut scoring</a></li>
-      <li><a href="#puzzles">Who makes the puzzles</a></li>
+      <li><a href="#how">How it works</a></li>
+      <li><a href="#scoring">Scoring</a></li>
+      <li><a href="#judge">Who judges the songs</a></li>
       <li><a href="#privacy">Privacy</a></li>
     </ul>
 
-    <h3 id="games">The games</h3>
-    <ul class="game-list">
-      <li><a href="/crowd-control/">Crowd Control</a> <span class="flag">★ Our flagship game</span><p>You're the DJ for the night. Five people come up to the booth with requests, and you get 25 seconds to name a song for each. Fit the request and the room to keep the dance floor full. The venue changes every night. A song that doesn't fit at all is a Trainwreck (−50) and the room runs for the exits. Play something truly offensive and it's a Riot (−100): the crowd wrecks the booth and your night ends on the spot. Back-to-back floor fillers start a hot streak worth ×1.5, then ×2. About one night in three is a VIP night, when a very important guest makes the last request and it counts double. And if the floor is packed at the end, the crowd chants for an encore.</p></li>
-      <li><a href="/rewind/">Rewind</a><p>Build a timeline of five songs, one at a time. Each new song goes before, between or after the ones already placed, and every placed song shows its year.</p></li>
-      <li><a href="/lip-sync/">Lip Sync</a><p>Each round shows names from a theme, and one was made up to sound real. Spot the fake. Round 1 has two names, and every round adds another real one, up to six.</p></li>
-      <li><a href="/throwback/">Throwback</a><p>Guess the year each song came out with a slider. Each song is less famous than the last. 100 points for the exact year, and 5 fewer for every year off.</p></li>
-      <li><a href="/deep-cut/">The Original Deep Cut</a><p>The game that started it all. Five music prompts, 25 seconds each. Any real answer that fits counts, and the rarer it is, the more it scores.</p></li>
+    <h3 id="how">How it works</h3>
+    <p>You're the DJ for the night. Five people come up to the booth with requests, and you get 25 seconds to name a song for each. Fit the request and the room to keep the dance floor full. The venue changes every night.</p>
+    <ul>
+      <li>Back-to-back floor fillers start a hot streak worth ×1.5, then ×2.</li>
+      <li>About one night in three is a VIP night. A very important guest makes the last request, and it counts double.</li>
+      <li>If the floor is packed at the end, the crowd chants for an encore: one more request.</li>
+      <li>A song that doesn't fit at all is a Trainwreck, and the room runs for the exits. Play something truly offensive and it's a Riot: the crowd wrecks the booth and your night ends on the spot.</li>
     </ul>
-    <p style="margin-top:10px">Every game has a practice mode: add <b>?practice</b> to its address, or use <b>Play again for practice</b> after you finish. Practice rounds never count toward your score or the daily charts.</p>
+    <p>To practice, add <b>?practice</b> to the address, or use <b>Practice</b> after you finish. Practice rounds never count toward your score or the nightly chart.</p>
 
-    <h3 id="scoring">The Original Deep Cut scoring</h3>
-    <p>To place an answer, the judge imagines 100 casual music fans getting the same prompt and estimates how many would give your answer. The fewer people who'd think of it, the more it scores. A real answer that almost fits, or one the judge can't confirm, still gets 10 points.</p>
+    <h3 id="scoring">Scoring</h3>
     <table>
-      <thead><tr><th>Tier</th><th>What it means</th><th style="text-align:right">Points</th></tr></thead>
+      <thead><tr><th>Verdict</th><th>What it means</th><th style="text-align:right">Points</th></tr></thead>
       <tbody>
-        <tr><td>Holy Grail</td><td>Very rare. Fewer than 1 in 200 players would say it.</td><td class="pts">100</td></tr>
-        <tr><td>Crate Find</td><td>Rare. Around 1 in 100 players.</td><td class="pts">85</td></tr>
-        <tr><td>B-Side</td><td>Uncommon. A few players in 100.</td><td class="pts">60</td></tr>
-        <tr><td>Fan Favorite</td><td>Known, but not a first thought. Around 1 in 15 players.</td><td class="pts">30</td></tr>
-        <tr><td>Open Secret</td><td>A common pick. Around 1 in 7 players.</td><td class="pts">15</td></tr>
-        <tr><td>Radio Hit</td><td>One of the first answers people say, or a close-enough try.</td><td class="pts">10</td></tr>
-        <tr><td>Needle Scratch</td><td>Doesn't fit, isn't real, or time ran out.</td><td class="pts">0</td></tr>
+        <tr><td>🔥 Floor filler</td><td>The perfect song for this person and this room.</td><td class="pts">100</td></tr>
+        <tr><td>🙌 Crowd pleaser</td><td>A great fit.</td><td class="pts">75</td></tr>
+        <tr><td>👍 Solid pick</td><td>It works.</td><td class="pts">50</td></tr>
+        <tr><td>😐 Mixed reaction</td><td>Half the room is into it.</td><td class="pts">25</td></tr>
+        <tr><td>🚪 Cleared the floor</td><td>Wrong song, no song, or time ran out.</td><td class="pts">0</td></tr>
+        <tr><td>😱 Trainwreck</td><td>Badly wrong for the request or the room.</td><td class="pts">−50</td></tr>
+        <tr><td>🚨 Riot</td><td>Truly offensive. Your night ends.</td><td class="pts">−100</td></tr>
       </tbody>
     </table>
 
-    <h3 id="puzzles">Who makes the puzzles</h3>
-    <p>Two AI agents built on raia run the games. A writer agent makes each day's puzzles: Deep Cut's prompts and example answers, Crowd Control's requests, and the songs and names for Rewind, Lip Sync and Throwback. A judge agent scores Deep Cut answers and Crowd Control song picks. Once an answer is judged, everyone who gives the same answer that day gets the same verdict.</p>
-    <p>Before a puzzle goes live, the site checks it. Release years in Rewind and Throwback, and every name in Lip Sync, are looked up in <a href="https://musicbrainz.org/">MusicBrainz</a>, a free and open music database. Wrong years get corrected, and names that can't be confirmed are left out. Even so, a fact can slip through, and the judge can be wrong about very obscure music, so treat a surprising answer as part of the game.</p>
+    <h3 id="judge">Who judges the songs</h3>
+    <p>Two AI agents built on raia run the game. A writer agent makes each night's venue and requests. A judge agent scores your song picks. The site also keeps a list of thousands of known songs, so a well-known song is recognized right away. Once a pick is judged, everyone who plays the same song for the same request that night gets the same verdict.</p>
+    <p>The judge can still be wrong, especially about very obscure music, so treat a surprising verdict as part of the game.</p>
 
     <h3 id="privacy">Privacy: what the site stores</h3>
     <h4>Your email, if you sign up</h4>
-    <p>Signing up is optional. You can skip it and still play every game. The sign-up form says that by signing up, you agree to receive emails from Deep Cut Daily and raia, the AI agent platform these games are built on. Your email is shared with raia for that purpose only, and it's never sold. Every email includes an unsubscribe link, or you can reply to any email to be removed.</p>
+    <p>Signing up is optional. You can skip it and still play. The sign-up form says that by signing up, you agree to receive emails from Deep Cut Daily and raia, the AI agent platform this game is built on. Your email is shared with raia for that purpose only, and it's never sold. Every email includes an unsubscribe link, or you can reply to any email to be removed.</p>
     <h4>Your games</h4>
-    <p>Your progress, scores and streaks stay in your own browser. The site never asks for your name and has no accounts.</p>
+    <p>Your progress and scores stay in your own browser. The site never asks for your name and has no accounts.</p>
     <ul>
-      <li>When you finish a game, your score is added to that day's anonymous "How everyone did" chart. It's linked only to a random ID your browser makes, so the same game isn't counted twice.</li>
-      <li>Deep Cut answers and Crowd Control song picks are saved with their verdicts for 8 days, so the same answer gets the same score all day and the site can show how many players gave it. They're not linked to you.</li>
+      <li>When you finish a gig, your score is added to that night's anonymous "How everyone did" chart. It's linked only to a random ID your browser makes, so the same game isn't counted twice.</li>
+      <li>Song picks are saved with their verdicts for 8 days, so the same pick gets the same score all night and the site can show how many players gave it. They're not linked to you.</li>
       <li>To prevent abuse, the site briefly counts new answers, scores and sign-ups per internet connection.</li>
     </ul>
     <h4>Other services</h4>
-    <p>Fonts load from Google Fonts. Puzzle facts are checked with MusicBrainz, which never sees anything about you. The site is hosted on Vercel.</p>
+    <p>Fonts load from Google Fonts. The site is hosted on Vercel.</p>
 
-    <p class="back-home"><a class="btn" href="/">← Back to all games</a></p>
+    <p class="back-home"><a class="btn" href="/">← Play tonight's gig</a></p>
   </main>
   <footer class="foot">
-    <a href="/">All games</a>
+    <a href="/">Crowd Control</a>
     <span id="email-link"></span>
   </footer>
 </div>
