@@ -227,6 +227,11 @@ async function main() {
     check('a huge night with streaks, a VIP and an encore can be recorded', r.status === 200);
     r = await call(base, 'POST', '/api/puzzle', { body: { game: 'crowd', date: today, score: -300, playerId: 'crowdplayer4' } });
     check('the lowest Crowd Control score (four trainwrecks and a riot) is allowed', r.status === 200);
+    check('every counted score goes into the all-time tally', r.data.allTime && r.data.allTime.total === 4 && r.data.allTime.counts['375'] === 1 && r.data.allTime.counts['-300'] === 1, JSON.stringify(r.data.allTime));
+    r = await call(base, 'POST', '/api/puzzle', { body: { game: 'crowd', date: today, score: 1250, playerId: 'crowdplayer5' } });
+    check('the same player isn\'t counted twice in the all-time tally', r.data.allTime.total === 4);
+    r = await call(base, 'POST', '/api/puzzle', { body: { game: 'crowd', date: today, score: 500, playerId: 'crowdplayer6', practice: true } });
+    check('a practice set sees the all-time tally but isn\'t added to it', r.status === 200 && r.data.allTime.total === 4 && !r.data.allTime.counts['500']);
 
     console.log('Cost protection');
     let limited = null;
@@ -424,6 +429,7 @@ async function main() {
       check('the home page plays the game in one window', home.includes('class="window"') && home.includes('id="stage"') && home.includes('id="view"') && home.includes("game=crowd"));
       check('the home page links to no other games', !/href="\/(deep-cut|rewind|lip-sync|throwback|crowd-control)\/"/.test(home) && !home.includes('moreGames'));
       check('the home page uses no gradients', !/gradient\(/.test(home));
+      check('the end screen ranks your points against every play', home.includes('Every set ever played') && home.includes('allTime') && !/Headliner|Banned for life/.test(home));
       check('sharing and practice point at the home page', home.includes('`${location.origin}/`') && home.includes("'/?practice'"));
     }
     r = await call(base, 'GET', '/?practice');

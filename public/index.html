@@ -143,8 +143,15 @@ body { background-image: none; background-color: var(--w-bg); color: var(--w-ink
 .setlist li.cut .pick { font-weight: 400; font-style: italic; }
 .tag { display: inline-block; padding: 0 6px; border-radius: 6px; background: var(--gold); color: #2a1600; font-size: 11px; font-weight: 700; }
 .copied { margin: 0; min-height: 1.2em; font-size: 14px; color: var(--w-soft); }
-.spread h3 { font-size: 18px; color: var(--w-ink); }
-.spread-note, .countdown { color: var(--w-soft); }
+.countdown { color: var(--w-soft); }
+.ended-note { margin: -6px 0 0; font-size: 14px; color: #ff8a8a; }
+.curve h3 { margin: 0 0 6px; font-family: var(--display); font-weight: 800; font-variation-settings: "wdth" 90; font-size: 18px; }
+.curve-plot { position: relative; }
+.curve svg { display: block; width: 100%; height: auto; overflow: visible; touch-action: pan-y; cursor: crosshair; }
+.curve .tick { fill: var(--w-soft); font: 400 13px var(--body); font-variant-numeric: tabular-nums; }
+.curve .you { fill: var(--w-ink); font: 700 15px var(--body); font-variant-numeric: tabular-nums; }
+.curve-tip { position: absolute; top: -6px; margin: 0; padding: 5px 9px; border-radius: 8px; background: #000; color: var(--w-ink); font-size: 13px; white-space: nowrap; pointer-events: none; }
+.curve-note { margin: 6px 0 0; font-size: 14px; color: var(--w-soft); }
 .bars .bar { background: #3a3a40; }
 .countdown { margin: 0; font-size: 15px; text-align: center; }
 .countdown b { color: var(--w-ink); }
@@ -211,16 +218,7 @@ dialog.howto::backdrop { background: rgba(0, 0, 0, 0.65); }
     RIOT: { name: 'Riot', points: -100, emoji: '🚨', energy: -100, endsNight: true },
   };
   const endedAt = () => S.picks.findIndex((p) => p && p.verdict && (TIERS[p.verdict.tier] || {}).endsNight);
-  const RATINGS = [
-    { key: 'r5', min: 700, name: 'Headliner', short: 'Headliner' },
-    { key: 'r4', min: 450, name: 'Legendary set', short: 'Legendary' },
-    { key: 'r3', min: 350, name: 'Packed dance floor', short: 'Packed' },
-    { key: 'r2', min: 250, name: 'Solid night', short: 'Solid' },
-    { key: 'r1', min: 150, name: 'Some folks left early', short: 'Thin crowd' },
-    { key: 'r0', min: 0, name: "Bartender's choice", short: 'Bar tab' },
-    { key: 'rx', min: -Infinity, name: 'Chased out of the building', short: 'Chased out' },
-  ];
-  const ratingFor = (score) => RATINGS.find((r) => score >= r.min);
+  let standing = null; // { rank, of, top } once the all-time scores load
 
   let data = null;
   let S = null;
@@ -486,7 +484,6 @@ dialog.howto::backdrop { background: rgba(0, 0, 0, 0.65); }
     const pending = S.picks.some((p) => !p || p.status === 'pending');
     const score = total();
     const ended = endedAt();
-    const rating = ended >= 0 ? { name: 'Banned for life' } : ratingFor(score);
     const rows = reqs().map((r, i) => {
       if (ended >= 0 && i > ended) {
         return `<li class="cut"><div><p class="who">${esc(r.name)}: “${esc(r.text)}”</p><p class="pick">The night was shut down before they got to the booth.</p></div><span class="pts">—</span></li>`;
@@ -500,6 +497,7 @@ dialog.howto::backdrop { background: rgba(0, 0, 0, 0.65); }
         ${v && v.reaction ? `<p class="react">${esc(v.reaction)}</p>` : p.status === 'error' ? `<p class="react">${esc(p.error)} <button class="btn btn-quiet btn-small" type="button" data-retry="${i}">Try again</button></p>` : ''}
       </li>`;
     }).join('');
+    standing = null;
     view.innerHTML = `
       ${practiceHTML()}
       <p class="eyebrow">Your set · No. ${data.number}</p>
@@ -507,11 +505,12 @@ dialog.howto::backdrop { background: rgba(0, 0, 0, 0.65); }
         <p class="total">${num(score)} <small>points${pending ? ', still judging' : ''}</small></p>
         <p class="marks" aria-hidden="true">${marks()}</p>
       </div>
-      <p class="rating">${esc(rating.name)}</p>
+      <p class="rating" id="rank">${pending ? 'Still judging…' : 'Ranking your set…'}</p>
+      ${ended >= 0 ? '<p class="ended-note">The crowd rioted and the venue shut the night down.</p>' : ''}
+      <section class="curve" id="curve" ${pending ? 'hidden' : ''} aria-labelledby="curve-title"><h3 id="curve-title">Every set ever played</h3><p class="curve-note">Loading…</p></section>
       <div class="btns"><button class="btn" type="button" id="copy">Share</button><button class="btn btn-quiet" type="button" id="again">${DC.isPractice ? 'Play again' : 'Practice'}</button></div>
       <p class="copied" id="copied" role="status"></p>
       <ol class="setlist">${rows}</ol>
-      <div class="spread" id="spread" ${pending ? 'hidden' : ''}><h3>How everyone did tonight</h3><p class="spread-note">Loading…</p></div>
       <p class="countdown">Next gig in <b id="countdown">--:--:--</b></p>
       <p class="about-link"><a href="/about.html">About and privacy</a></p>`;
     $('#copy').addEventListener('click', () => share());
@@ -536,21 +535,88 @@ dialog.howto::backdrop { background: rgba(0, 0, 0, 0.65); }
     try {
       const r = await DC.submitResult('crowd', S.date, score);
       S.sent = true; save();
-      const counts = {};
-      for (const [s, n] of Object.entries(r.scores.counts)) { const k = ratingFor(Number(s)).key; counts[k] = (counts[k] || 0) + n; }
-      DC.bars($('#spread'), {
-        title: 'How everyone did tonight',
-        buckets: [...RATINGS].reverse().map((x) => ({ key: x.key, label: x.short })),
-        counts,
-        mine: DC.isPractice ? null : ratingFor(score).key,
-      });
+      const counts = Object.entries((r.allTime && r.allTime.counts) || {}).map(([k, n]) => [Number(k), Number(n)]).filter(([k, n]) => Number.isFinite(k) && n > 0);
+      // Practice sets aren't counted, so they're ranked as if they were one more play.
+      const extra = DC.isPractice ? 1 : 0;
+      const of = counts.reduce((sum, [, n]) => sum + n, 0) + extra;
+      const rank = counts.reduce((sum, [k, n]) => sum + (k > score ? n : 0), 0) + 1;
+      const top = Math.max(1, Math.ceil((rank / Math.max(of, 1)) * 100));
+      standing = { rank, of: Math.max(of, 1), top };
+      $('#rank').textContent = `${DC.isPractice ? 'Would rank' : 'Ranked'} #${standing.rank.toLocaleString()} of ${standing.of.toLocaleString()} ${standing.of === 1 ? 'play' : 'plays'}`;
+      drawCurve($('#curve'), counts, score);
     } catch {
-      $('#spread').innerHTML = '<h3>How everyone did tonight</h3><p class="spread-note">Tonight\'s scores couldn\'t be loaded. Reload to try again.</p>';
+      $('#rank').textContent = `${num(score)} points`;
+      $('#curve').innerHTML = '<h3 id="curve-title">Every set ever played</h3><p class="curve-note">Scores couldn\'t be loaded. Reload to try again.</p>';
     }
   }
 
+  // A smooth curve of every counted score, with your set marked on it. The shape comes from the real
+  // scores (each one spread out a little so it reads as a curve), so it's a bell only if the scores are.
+  function drawCurve(el, counts, mine) {
+    el.hidden = false;
+    // Drawn at the panel's real width, so the labels stay a readable size on phones.
+    const W = Math.max(280, Math.round(el.getBoundingClientRect().width) || 360), H = 178, top = 34, base = 146;
+    const n = counts.reduce((sum, [, c]) => sum + c, 0);
+    const mean = n ? counts.reduce((sum, [k, c]) => sum + k * c, 0) / n : mine;
+    const sd = n > 1 ? Math.sqrt(counts.reduce((sum, [k, c]) => sum + c * (k - mean) ** 2, 0) / (n - 1)) : 0;
+    const bw = Math.max(40, n > 1 ? 1.06 * sd * n ** -0.2 : 90);
+    const ks = counts.map(([k]) => k).concat(mine);
+    const lo0 = Math.min(...ks), hi0 = Math.max(...ks);
+    const pad = Math.max(bw * 2.2, (hi0 - lo0) * 0.08);
+    const lo = lo0 - pad, hi = hi0 + pad;
+    const X = (v) => ((v - lo) / (hi - lo)) * W;
+    const dens = (v) => (n ? counts : [[mine, 1]]).reduce((sum, [k, c]) => sum + c * Math.exp(-0.5 * ((v - k) / bw) ** 2), 0);
+    const STEPS = 150;
+    const pts = Array.from({ length: STEPS + 1 }, (_, i) => { const v = lo + ((hi - lo) * i) / STEPS; return [v, dens(v)]; });
+    const peak = Math.max(...pts.map(([, d]) => d)) || 1;
+    const Y = (d) => base - (d / peak) * (base - top);
+    const area = (list) => `M${X(list[0][0]).toFixed(1)},${base} ${list.map(([v, d]) => `L${X(v).toFixed(1)},${Y(d).toFixed(1)}`).join(' ')} L${X(list[list.length - 1][0]).toFixed(1)},${base}Z`;
+    const below = pts.filter(([v]) => v <= mine).concat([[mine, dens(mine)]]);
+    const step = [25, 50, 100, 200, 250, 500, 1000].find((t) => (hi - lo) / t <= 6) || 1000;
+    const ticks = [];
+    for (let t = Math.ceil(lo / step) * step; t <= hi; t += step) ticks.push(t);
+    const mx = X(mine), my = Y(dens(mine));
+    const anchor = mx < 60 ? 'start' : mx > W - 60 ? 'end' : 'middle';
+    const share = (v) => { const less = counts.reduce((sum, [k, c]) => sum + (k < v ? c : 0), 0); return n ? Math.round((less / n) * 100) : 0; };
+    el.hidden = false;
+    el.innerHTML = `<h3 id="curve-title">Every set ever played</h3>
+      <div class="curve-plot">
+        <svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${n.toLocaleString()} counted sets, from ${num(Math.min(...counts.map(([k]) => k)))} to ${num(Math.max(...counts.map(([k]) => k)))} points. Yours, ${num(mine)} points, is marked.">
+          <path d="${area(pts)}" fill="#34343a"/>
+          ${below.length > 1 ? `<path d="${area(below)}" fill="#7a3216"/>` : ''}
+          <line x1="0" x2="${W}" y1="${base}" y2="${base}" stroke="rgba(255,255,255,0.18)" stroke-width="1"/>
+          ${ticks.map((t) => `<text x="${X(t).toFixed(1)}" y="${base + 20}" text-anchor="middle" class="tick">${num(t)}</text>`).join('')}
+          <line x1="${mx.toFixed(1)}" x2="${mx.toFixed(1)}" y1="${base}" y2="${(Math.min(my, base - 8) - 6).toFixed(1)}" stroke="#ff4d14" stroke-width="2.5" stroke-linecap="round"/>
+          <circle cx="${mx.toFixed(1)}" cy="${Math.min(my, base - 8).toFixed(1)}" r="5" fill="#ff4d14" stroke="#141416" stroke-width="2"/>
+          <text x="${mx.toFixed(1)}" y="${(Math.min(my, base - 8) - 16).toFixed(1)}" text-anchor="${anchor}" class="you">You · ${num(mine)}</text>
+          <line class="hair" x1="0" x2="0" y1="${top - 10}" y2="${base}" stroke="rgba(255,255,255,0.5)" stroke-width="1" visibility="hidden"/>
+        </svg>
+        <p class="curve-tip" hidden></p>
+      </div>
+      <p class="curve-note">${n ? `You scored more than ${share(mine)}% of ${n.toLocaleString()} counted ${n === 1 ? 'set' : 'sets'}.` : 'Yours is the first counted set.'}${DC.isPractice ? ' Practice sets aren\'t counted.' : ''}</p>`;
+    // Hover or drag along the curve to read any score.
+    const svg = el.querySelector('svg');
+    const hair = el.querySelector('.hair');
+    const tip = el.querySelector('.curve-tip');
+    const show = (e) => {
+      const box = svg.getBoundingClientRect();
+      const fx = Math.max(0, Math.min(1, (e.clientX - box.left) / box.width));
+      const v = Math.round((lo + fx * (hi - lo)) / 25) * 25;
+      const at = counts.reduce((sum, [k, c]) => sum + (k === v ? c : 0), 0);
+      hair.setAttribute('x1', X(v)); hair.setAttribute('x2', X(v)); hair.setAttribute('visibility', 'visible');
+      tip.hidden = false;
+      tip.innerHTML = `<b>${num(v)} pts</b> · ${at.toLocaleString()} ${at === 1 ? 'set' : 'sets'} · beats ${share(v)}%`;
+      tip.style.left = `${Math.max(0, Math.min(box.width - tip.offsetWidth, ((X(v) / W) * box.width) - tip.offsetWidth / 2))}px`;
+    };
+    const hide = () => { hair.setAttribute('visibility', 'hidden'); tip.hidden = true; };
+    svg.addEventListener('pointermove', show);
+    svg.addEventListener('pointerdown', show);
+    svg.addEventListener('pointerleave', hide);
+  }
+
   function shareText() {
-    return [`Crowd Control No. ${data.number} · ${total()} points${S.encore ? ' + encore' : ''}`, marks(), endedAt() >= 0 ? 'Banned for life' : ratingFor(total()).name, DC.isPractice ? '' : `${location.origin}/`].filter(Boolean).join('\n');
+    const rank = standing && !DC.isPractice ? `Ranked #${standing.rank.toLocaleString()} of ${standing.of.toLocaleString()} plays` : '';
+    return [`Crowd Control No. ${data.number} · ${num(total())} points${S.encore ? ' + encore' : ''}`, marks(), rank, DC.isPractice ? '' : `${location.origin}/`].filter(Boolean).join('\n');
   }
 
   function playAgain() {

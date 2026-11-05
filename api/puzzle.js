@@ -1,11 +1,12 @@
 // GET  /api/puzzle?game=lipsync  today's puzzle for one game (made on the first visit if the nightly job missed it)
-// POST /api/puzzle  { game, date, score, playerId, practice? }   records a finished game once, returns today's spread
+// POST /api/puzzle  { game, date, score, playerId, practice? }   records a finished game once, returns tonight's spread
+//                    and the all-time spread (every counted score from every night)
 import { getConfig } from '../lib/config.js';
 import { AppError } from '../lib/errors.js';
 import { getStore } from '../lib/store.js';
 import { addDays, nextResetIso, todayIn } from '../lib/dates.js';
 import { clientIp, fail, json, readJson } from '../lib/http.js';
-import { gameFor, getPuzzle, makePuzzleOnce, puzzleNumber, readScores, recordScore } from '../lib/puzzles/engine.js';
+import { gameFor, getPuzzle, makePuzzleOnce, puzzleNumber, readAllScores, readScores, recordScore } from '../lib/puzzles/engine.js';
 
 export async function GET(request) {
   try {
@@ -41,7 +42,8 @@ export async function POST(request) {
     if (body.practice !== true) {
       await recordScore(store, game, date, Number(body.score), String(body.playerId || ''), clientIp(request), cfg.scoresPerIpLimit);
     }
-    return json({ game: game.id, date, scores: await readScores(store, game.id, date) });
+    const [scores, allTime] = await Promise.all([readScores(store, game.id, date), readAllScores(store, game.id, today)]);
+    return json({ game: game.id, date, scores, allTime });
   } catch (e) {
     return fail(e);
   }
