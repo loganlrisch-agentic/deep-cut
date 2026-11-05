@@ -18,6 +18,10 @@
       "maxDuration": 300,
       "includeFiles": "raia/tasks/**"
     },
+    "api/admin/venue.js": {
+      "maxDuration": 300,
+      "includeFiles": "raia/tasks/**"
+    },
     "api/subscribe.js": {
       "maxDuration": 10
     },

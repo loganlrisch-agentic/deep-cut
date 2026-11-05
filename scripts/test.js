@@ -6,6 +6,7 @@ import { fileURLToPath } from 'node:url';
 import { startMockRaia } from './mock-raia.js';
 import { findYearPrompts, parseExamples, parseVerdict } from '../lib/game-rules.js';
 import { sceneFor, parseCrowdVerdict, isVipNight, VIPS } from '../lib/puzzles/crowd.js';
+import { addDays } from '../lib/dates.js';
 import crowdGame from '../lib/puzzles/crowd.js';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
@@ -334,6 +335,21 @@ async function main() {
     check('the list is private without the key', r.status === 401);
     r = await call(base, 'GET', `/api/subscribe?key=${ADMIN}`);
     check('the list downloads as CSV with the key', r.status === 200 && String(r.data).includes('"fan@example.com"') && String(r.headers.get('content-type')).includes('text/csv'));
+
+    console.log('Picking a Crowd Control room');
+    const tmrw = addDays(today, 1);
+    r = await call(base, 'GET', `/api/admin/venue?date=${tmrw}&room=aquarium`);
+    check('picking a room needs the key', r.status === 401);
+    r = await call(base, 'GET', `/api/admin/venue?key=${ADMIN}&date=${tmrw}&room=moon`);
+    check('an unknown room is refused', r.status === 400 && r.data.error === 'bad_room');
+    r = await call(base, 'GET', `/api/admin/venue?key=${ADMIN}&date=${tmrw}&room=aquarium`);
+    check('tomorrow is written (or rewritten) in the picked room', r.status === 200 && r.data.room === 'aquarium' && ['written', 'rewritten'].includes(r.data.status), JSON.stringify(r.data));
+    r = await call(base, 'GET', `/api/admin/venue?key=${ADMIN}&date=${tmrw}`);
+    check('the pick shows up when you look the night up', r.status === 200 && r.data.room === 'aquarium' && r.data.picked === 'aquarium');
+    r = await call(base, 'GET', `/api/admin/venue?key=${ADMIN}&date=${today}&room=aquarium`);
+    check('tonight can\'t be changed once it is up', (r.status === 409 && r.data.error === 'already_live') || (r.status === 200 && r.data.status === 'already'), JSON.stringify(r.data));
+    r = await call(base, 'GET', `/api/admin/venue?key=${ADMIN}&date=${addDays(today, 5)}&room=boat`);
+    check('a night further out saves the pick for later, and "boat" means the pirate ship', r.status === 200 && r.data.status === 'saved' && r.data.room === 'pirate');
 
     console.log('Static site');
     r = await call(base, 'GET', '/');
