@@ -2,7 +2,8 @@
 // Picks the Crowd Control room for a night. If that night hasn't been written yet, the writer has to
 // use the room. If it has been written for a future night, it's rewritten in the new room. Tonight's
 // game can't be changed once it exists, because people may already be playing it.
-// Leave out "room" to see which room a night has and the list of rooms.
+// Leave out "room" to see which room a night has and the list of rooms. Add &log=1 to see which picks
+// were scored from the song list without calling the judge.
 import { getConfig } from '../../lib/config.js';
 import { AppError } from '../../lib/errors.js';
 import { getStore } from '../../lib/store.js';
@@ -24,11 +25,16 @@ export async function GET(request) {
     const today = todayIn(cfg.timeZone);
     const date = url.searchParams.get('date') || today;
     if (!isDateString(date)) throw new AppError('bad_date', 400, 'Use a date like 2026-11-05.');
-    if (date < today) throw new AppError('past_date', 400, `${date} has already happened.`);
+    if (date < today && url.searchParams.get('room')) throw new AppError('past_date', 400, `${date} has already happened.`);
 
     const store = getStore();
     const existing = await getPuzzle(store, GAME, date);
     const rawRoom = url.searchParams.get('room');
+    // ?log=1 shows the picks the site scored from the song list without the judge, newest first.
+    if (url.searchParams.get('log')) {
+      const rows = (await store.cmd('LRANGE', `cd:cclocal:${date}`, 0, 199)) || [];
+      return json({ ok: true, date, scoredWithoutJudge: rows.length, picks: rows.map((r) => JSON.parse(r)) });
+    }
     if (!rawRoom) {
       const picked = await store.cmd('GET', PKEYS.venue(GAME, date));
       return json({

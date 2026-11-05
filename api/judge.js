@@ -19,7 +19,7 @@ import { clientIp, fail, json, readJson } from '../lib/http.js';
 import { taskRules } from '../lib/task-rules.js';
 import { extractJson } from '../lib/game-rules.js';
 import { getPuzzle } from '../lib/puzzles/engine.js';
-import { buildCrowdJudgePrompt, crowdVerdict, parseCrowdVerdict, REQUESTS_PER_NIGHT, ENCORE } from '../lib/puzzles/crowd.js';
+import { buildCrowdJudgePrompt, crowdVerdict, localCrowdVerdict, parseCrowdVerdict, REQUESTS_PER_NIGHT, ENCORE } from '../lib/puzzles/crowd.js';
 
 async function judgeWithRaia(promptText, answer) {
   const prompt = buildJudgePrompt(promptText, answer, taskRules('judge'));
@@ -75,6 +75,19 @@ async function judgeCrowd(store, cfg, request, body, date) {
   const key = `cd:ccv2:${date}:${index}:${norm}`;
   const saved = await store.cmd('GET', key);
   if (saved) return json({ ...JSON.parse(saved), cached: true });
+
+  // Clear-cut picks from the song list are scored here, with no judge call.
+  const local = localCrowdVerdict(req, answer, { encore: index === REQUESTS_PER_NIGHT });
+  if (local) {
+    const logKey = `cd:cclocal:${date}`;
+    await store.pipeline([
+      ['SET', key, JSON.stringify(local.verdict), 'NX', 'EX', VERDICT_TTL_SECONDS],
+      ['LPUSH', logKey, JSON.stringify({ i: index, answer: answer.slice(0, 80), song: local.verdict.canonical, tier: local.verdict.tier, why: local.why })],
+      ['LTRIM', logKey, 0, 999],
+      ['EXPIRE', logKey, 60 * 24 * 60 * 60],
+    ]);
+    return json({ ...local.verdict, cached: false });
+  }
 
   await spendJudgeCall(store, cfg, request, date);
   const prompt = buildCrowdJudgePrompt(record.puzzle.event, req, answer, taskRules('crowd-judge'));

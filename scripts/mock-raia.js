@@ -101,9 +101,9 @@ function crowd(prompt) {
     event: `${events[hash(date) % events.length]} (${date})`,
     requests: [
       { name: 'Aunt Linda', who: 'Mother of the bride', text: `Play something from my prom in the 80s! (${date})` },
-      { name: 'Marcus', who: 'Best man', text: 'Get everybody on the floor, I need a big one!' },
+      { name: 'Marcus', who: 'Best man', text: 'Get everybody on the floor, I need a big one!', want: { genres: [], decades: [], energy: 3, tags: ['party', 'hype', 'nonsense'], avoid: ['sad', 'slowdance'] }, lines: { great: 'Marcus ripped off his tie and rushed the floor.', bad: 'Marcus fled to the parking lot.' } },
       { name: 'Priya', who: 'College friend', text: 'Something 2000s we can all scream the words to' },
-      { name: 'Grandpa Joe', who: 'Grandfather of the groom', text: 'Slow it down so I can dance with my wife' },
+      { name: 'Grandpa Joe', who: 'Grandfather of the groom', text: 'Slow it down so I can dance with my wife', want: { genres: [], decades: [], energy: 1, tags: ['slowdance', 'romantic'], avoid: ['explicit', 'metal'] } },
       { name: 'Sam', who: 'Bartender', text: "Last call. Give 'em a closer everybody knows." },
     ],
   });
