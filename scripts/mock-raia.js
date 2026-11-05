@@ -162,7 +162,7 @@ const MB_SONGS = new Map([
   ['purple rain|prince', '1984-06-25'], ['kiss|prince', '1986-02-05'], ['raspberry beret|prince', '1985-05-15'],
   ['little red corvette|prince', '1983-02-09'], ['sign o the times|prince', '1987-02-18'],
   ['wonderwall|oasis', '1995-10-30'], ['dreams|fleetwood mac', '1977-02-04'], ['pink moon|nick drake', '1972-02-25'],
-  ['little dark age|mgmt', '2017-10-17'], ['ceremony|new order', '1981-03-01'],
+  ['little dark age|mgmt', '2017-10-17'], ['sunday morning|velvet underground', '1971-06-01'], ['ceremony|new order', '1981-03-01'],
   ['hey ya|outkast', '2003-08-25'], ['dancing queen|abba', '1976-08-16'], ['creep|radiohead', '1992-09-21'],
   ['roxanne|police', '1978-04-07'], ['motion sickness|phoebe bridgers', '2017-01-11'],
 ]);
@@ -214,7 +214,8 @@ function throwback(prompt) {
     { title: 'Wonderwall', artist: 'Oasis', year: 1995 },
     { title: 'Dreams', artist: 'Fleetwood Mac', year: 1977 },
     { title: 'Not A Real Song', artist: 'Kelly Clarkson', year: 2004 },
-    { title: 'Pink Moon', artist: 'Nick Drake', year: 1972 },
+    { title: 'Sunday Morning', artist: 'The Velvet Underground', year: 1966 },
+    { title: 'Pink Moon', artist: 'Nick Drake', year: 1971 },
     { title: 'Little Dark Age', artist: 'MGMT', year: 2017 },
     { title: 'Ceremony', artist: 'New Order', year: 1981 },
     { title: 'Two-Headed Boy', artist: 'Neutral Milk Hotel', year: 1998 },

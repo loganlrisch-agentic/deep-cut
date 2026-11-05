@@ -184,6 +184,7 @@ async function main() {
     before = mock.prompts.length;
     r = await call(base, 'POST', '/api/judge', { body: { game: 'crowd', date: today, index: 3, answer: 'September' }, headers: { 'x-real-ip': '10.9.8.1' } });
     check('a borderline pick still goes to the judge', r.status === 200 && mock.prompts.length === before + 1, JSON.stringify(r.data));
+    check('when the bank knows a borderline song, the judge is told which song it is', mock.prompts.some((p) => p.includes("Player's song: \"September\"") && p.includes('The site identified the song: "September - Earth, Wind & Fire" (1978)')));
     console.log('Songs the judge tags');
     check('an unknown song asks the judge to tag it', mock.prompts.some((p) => p.includes("Player's song: \"Some Obscure B-Side Nobody Knows\"") && /^Tag the song: yes$/m.test(p)));
     check('a song already in the list is not tagged again', mock.prompts.filter((p) => p.includes("Player's song: \"September\"")).every((p) => /^Tag the song: no$/m.test(p)));
@@ -333,7 +334,14 @@ async function main() {
     check('the nightly job made today\'s Throwback', r.status === 200 && tb.length === 5, JSON.stringify(r.data).slice(0, 160));
     check('Throwback keeps songs in order from hit to deep cut', tb.map((x) => x.title).join() === 'Billie Jean,Wonderwall,Dreams,Pink Moon,Little Dark Age', tb.map((x) => x.title).join());
     check('a song the database can\'t find is skipped', !tb.some((x) => x.title === 'Not A Real Song'));
-    check('a wrong year is corrected', tb[0].year === 1983 && tb[0].writerYear === 1982);
+    check('the writer and the song bank outvote a wrong database year', tb[0].year === 1982 && !tb[0].writerYear && tb[0].checked, JSON.stringify(tb[0]));
+    check('a year one off is corrected when the database is sure', tb[3].title === 'Pink Moon' && tb[3].year === 1972 && tb[3].writerYear === 1971);
+    check('a song nobody agrees on is skipped', !tb.some((x) => x.title === 'Sunday Morning'));
+    {
+      const { correctedSongs, settleYear } = await import('../lib/puzzles/rewind.js');
+      check('an old puzzle with a reissue year is shown the right year', correctedSongs([{ title: 'Heroes', artist: 'David Bowie', year: 1997, writerYear: 1977, checked: true }])[0].year === 1977);
+      check('years need two witnesses', settleYear({ writer: 1975, mb: 1985, bank: 1975 }) === 1975 && settleYear({ writer: 1966, mb: 1971, bank: null }) === null && settleYear({ writer: 2003, mb: 2004, bank: null }) === 2004 && settleYear({ writer: 1990, mb: 1985, bank: 1985 }) === 1985);
+    }
     check('every kept year was checked', tb.every((x) => x.checked));
     {
       const { pointsFor } = await import('../lib/puzzles/throwback.js');
@@ -355,7 +363,7 @@ async function main() {
     const songs = r.data.puzzle && r.data.puzzle.songs;
     check('the nightly job made today\'s Rewind', r.status === 200 && songs.length === 5, JSON.stringify(r.data).slice(0, 160));
     const bj = songs.find((s) => s.title === 'Billie Jean');
-    check('MusicBrainz corrects a wrong year', bj && bj.year === 1983 && bj.writerYear === 1982 && bj.checked === true, JSON.stringify(bj));
+    check('the writer and the song bank outvote a wrong database year', bj && bj.year === 1982 && !bj.writerYear && bj.checked === true, JSON.stringify(bj));
     check('songs MusicBrainz doesn\'t know keep the writer\'s year', songs.find((s) => s.artist === 'ABBA').year === 1976);
     check('all five years are different', new Set(songs.map((s) => s.year)).size === 5);
     {

@@ -4,7 +4,7 @@ The player is the DJ at the event in the message. One person in the crowd made a
 
 Be generous. This is a casual game, and a real song that fits should score well.
 
-1. Work out the song the player means. Accept typos, partial titles, a missing artist and common nicknames. If they typed only an artist, judge that artist's best-known song that fits the request.
+1. Work out the song the player means. If the message says "The site identified the song", judge exactly that song. Otherwise accept typos, partial titles, a missing artist and common nicknames. If they typed only an artist, judge that artist's best-known song that fits the request.
 2. Choose how the crowd reacts, thinking about both the request and the event. Be generous to real songs that fit, and tough on songs that don't:
    FLOOR_FILLER: a perfect answer to the request. The person who asked would love it, and so would the room.
    CROWD_PLEASER: a great fit, just not the perfect one.

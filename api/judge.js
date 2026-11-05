@@ -101,7 +101,8 @@ async function judgeCrowd(store, cfg, request, body, date) {
 
   await spendJudgeCall(store, cfg, request, date);
   // Songs the bank doesn't know get described by the judge in the same reply, so the bank can learn them.
-  const prompt = buildCrowdJudgePrompt(record.puzzle.event, req, answer, taskRules('crowd-judge'), { tagSong });
+  // When the bank knows the song, the judge is told which one it is, so it can't mistake it for another.
+  const prompt = buildCrowdJudgePrompt(record.puzzle.event, req, answer, taskRules('crowd-judge'), { tagSong, known: song });
   let verdict;
   let reply;
   try {
@@ -117,6 +118,7 @@ async function judgeCrowd(store, cfg, request, body, date) {
       throw new AppError('judge_unreadable', 502, "The judge's reply couldn't be read. Try again.");
     }
   }
+  if (song && verdict.tier !== 'RIOT' && verdict.tier !== 'CLEARED_THE_FLOOR') verdict.canonical = `${song.title} - ${song.artist}`;
   // Riots and non-songs are never learned.
   if (tagSong && reply?.song && verdict.tier !== 'RIOT' && verdict.tier !== 'CLEARED_THE_FLOOR') {
     await recordLearned(store, reply.song).catch(() => null);
