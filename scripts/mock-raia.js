@@ -120,7 +120,10 @@ function crowdJudge(prompt) {
   if (/riot test/.test(n)) return JSON.stringify({ valid: false, tier: 'RIOT', canonical: 'Riot Test Song', reaction: 'Mock judge: the crowd stormed the booth.' });
   if (/ram ranch/.test(n)) return JSON.stringify({ valid: false, tier: 'TRAINWRECK', canonical: 'Ram Ranch - Grant MacDonald', reaction: 'Mock judge: everyone is running.' });
   const tiers = ['FLOOR_FILLER', 'CROWD_PLEASER', 'SOLID_PICK', 'MIXED_REACTION'];
-  return JSON.stringify({ valid: true, tier: tiers[hash(n) % tiers.length], canonical: `${titleCase(song)} - Mock Artist`, reaction: 'Mock judge: the crowd sings along.' });
+  const tag = /^Tag the song: yes$/m.test(prompt)
+    ? { song: { title: titleCase(song), artist: 'Mock Artist', year: 2015, genres: ['pop', 'nonsense'], energy: 3, tags: ['party', 'hype'], famous: false, explicit: false, joke: false } }
+    : {};
+  return JSON.stringify({ valid: true, tier: tiers[hash(n) % tiers.length], canonical: `${titleCase(song)} - Mock Artist`, reaction: 'Mock judge: the crowd sings along.', ...tag });
 }
 
 
