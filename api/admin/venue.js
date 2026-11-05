@@ -31,7 +31,13 @@ export async function GET(request) {
     const rawRoom = url.searchParams.get('room');
     if (!rawRoom) {
       const picked = await store.cmd('GET', PKEYS.venue(GAME, date));
-      return json({ ok: true, date, room: existing?.puzzle?.scene || null, picked: picked || null, written: Boolean(existing), rooms: SCENES });
+      return json({
+        ok: true, date, room: existing?.puzzle?.scene || null, picked: picked || null, written: Boolean(existing),
+        event: existing?.puzzle?.event || null,
+        requests: existing ? existing.puzzle.requests.map((r) => `${r.name} (${r.who}): ${r.text}`) : [],
+        vip: existing ? existing.puzzle.vip !== undefined : null,
+        rooms: SCENES,
+      });
     }
     const room = venueName(rawRoom);
     if (!room) throw new AppError('bad_room', 400, `There's no room called "${rawRoom}". Rooms: ${SCENES.join(', ')}.`);
