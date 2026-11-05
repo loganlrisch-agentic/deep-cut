@@ -6,7 +6,7 @@
   'use strict';
 
   const calm = () => window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-  const POOL = 16;
+  const POOL = 26;
 
   // A small seeded random so the same night always has the same crowd.
   function rng(seed) {
@@ -401,18 +401,18 @@
   // ---- Where people stand. ----
   const edgeAt = (y) => 13.75 * (100 - y) / 58;
   function danceSpots(r) {
-    const rows = [{ y: 57, n: 3 }, { y: 67, n: 4 }, { y: 78, n: 4 }, { y: 90, n: 5 }];
+    const rows = [{ y: 56, n: 4 }, { y: 63, n: 5 }, { y: 71, n: 5 }, { y: 80, n: 6 }, { y: 90, n: 6 }];
     const out = [];
     rows.forEach(({ y, n }) => {
       const l = edgeAt(y) + 12, rt = 100 - l;
-      for (let k = 0; k < n; k += 1) out.push({ x: l + (k + 0.5) * (rt - l) / n + (r() - 0.5) * 4, y: y + (r() - 0.5) * 3 });
+      for (let k = 0; k < n; k += 1) out.push({ x: l + (k + 0.5) * (rt - l) / n + (r() - 0.5) * 3.5, y: y + (r() - 0.5) * 2.4 });
     });
     return out.sort((a, b) => (Math.abs(a.x - 50) + (a.y - 57) * 0.7) - (Math.abs(b.x - 50) + (b.y - 57) * 0.7));
   }
   function sideSpots(r) {
     const out = [];
-    for (let i = 0; i < 8; i += 1) {
-      const y = 50 + i * 6 + r() * 2;
+    for (let i = 0; i < 13; i += 1) {
+      const y = 50 + i * 3.6 + r() * 1.5;
       out.push({ x: 2.5 + r() * 5 + (y - 50) * 0.02, y });
       out.push({ x: 97.5 - r() * 5 - (y - 50) * 0.02, y: y + 2 });
     }
@@ -501,8 +501,8 @@
     // Dance moves. The more hyped the room, the wilder the moves.
     const MOVES = {
       low: ['bounce', 'bounce', 'twist'],
-      mid: ['bounce', 'charlie', 'disco', 'twist', 'running', 'robot', 'floss', 'sprinkler', 'roof'],
-      hype: ['charlie', 'disco', 'running', 'robot', 'pogo', 'pogo', 'floss', 'sprinkler', 'roof', 'headbang', 'spin', 'headspin', 'moonwalk'],
+      mid: ['bounce', 'charlie', 'disco', 'twist', 'running', 'robot', 'floss', 'sprinkler', 'roof', 'ymca', 'fistpump', 'lawnmower'],
+      hype: ['charlie', 'disco', 'running', 'robot', 'pogo', 'pogo', 'floss', 'sprinkler', 'roof', 'headbang', 'spin', 'headspin', 'moonwalk', 'ymca', 'fistpump', 'fistpump', 'starjump', 'cancan', 'lawnmower'],
     };
     const ALL_MOVES = [...new Set([...MOVES.mid, ...MOVES.hype])].map((m) => `mv-${m}`);
     function setMove(p, level) {
@@ -543,7 +543,8 @@
       setInterval(() => {
         if (document.hidden) return;
         const dancing = [...crowd, ...reqs.values()].filter((c) => c.el.classList.contains('dance'));
-        for (let k = 0; k < 3 && dancing.length; k += 1) setMove(dancing.splice(Math.floor(Math.random() * dancing.length), 1)[0]);
+        const switches = energy >= 90 ? 7 : energy >= 70 ? 5 : 3;
+        for (let k = 0; k < switches && dancing.length; k += 1) setMove(dancing.splice(Math.floor(Math.random() * dancing.length), 1)[0]);
       }, 2600);
     }
 
@@ -787,6 +788,8 @@
       energy = Math.max(0, Math.min(100, e));
       venue.style.setProperty('--e', (energy / 100).toFixed(2));
       venue.classList.toggle('hype', energy >= 75);
+      const mood = energy >= 90 ? 4 : energy >= 70 ? 3 : energy >= 45 ? 2 : energy >= 20 ? 1 : 0;
+      for (let m = 0; m <= 4; m += 1) venue.classList.toggle(`mood-${m}`, m === mood);
       venue.classList.toggle('dead', energy < 20);
       const dancers = Math.round((energy / 100) * POOL);
       const hangers = Math.min(POOL - dancers, energy < 15 ? 2 : 7);

@@ -617,3 +617,68 @@
 /* Rooms with their own way of moving keep it. */
 .scene-space .p.dance .pb { animation-name: float !important; animation-duration: calc(var(--beat) * 2.4) !important; animation-direction: alternate !important; animation-timing-function: ease-in-out !important; }
 .scene-rink .p.dance .pb { animation-name: glide !important; animation-duration: calc(var(--beat) * 3) !important; animation-direction: alternate !important; animation-timing-function: ease-in-out !important; }
+
+/* ---- The better the mood, the harder they dance: a faster beat and a bigger hop on top of every move. ---- */
+.venue.mood-0 { --beat: 0.66s; --hop: 0%; }
+.venue.mood-1 { --beat: 0.54s; --hop: 0%; }
+.venue.mood-2 { --beat: 0.46s; --hop: 4%; }
+.venue.mood-3 { --beat: 0.4s; --hop: 9%; }
+.venue.mood-4 { --beat: 0.34s; --hop: 15%; }
+@keyframes hop { from { translate: 0 0; } to { translate: 0 calc(var(--hop) * -1); } }
+.venue:is(.mood-2, .mood-3, .mood-4) .p.dance:not(.dj, .skeleton, .side) { animation: hop calc(var(--beat) / 2) ease-out infinite alternate; animation-delay: var(--dl); }
+/* In a bad mood, the few people still dancing barely move. */
+.venue.mood-0 .p.dance .pb { animation-duration: calc(var(--beat) * 2.4) !important; }
+/* At full energy, arms go bigger and heads bob along. */
+.venue.mood-4 .p.dance .hd { animation: nod calc(var(--beat) / 2) ease-in-out infinite alternate; }
+@keyframes nod { from { transform: rotate(-8deg); } to { transform: rotate(8deg) translateY(0.2cqw); } }
+.venue.mood-4 .p.dance.mv-headbang .hd { animation: headbang var(--beat) cubic-bezier(.6, 0, .4, 1) infinite; }
+
+/* ---- Five more moves. ---- */
+/* YMCA: Y, M, C, A, one letter per beat. */
+.p.dance.mv-ymca .pb { animation: ymca-body calc(var(--beat) * 4) steps(1) infinite; }
+.p.dance.mv-ymca .al { animation: ymca-l calc(var(--beat) * 4) steps(1) infinite; }
+.p.dance.mv-ymca .arr { animation: ymca-r calc(var(--beat) * 4) steps(1) infinite; }
+@keyframes ymca-body { 0% { transform: translateY(-6%); } 25% { transform: translateY(0); } 50% { transform: translateY(-4%) rotate(-6deg); } 75% { transform: translateY(-8%); } }
+@keyframes ymca-l { 0% { transform: rotate(145deg); } 25% { transform: rotate(150deg) scaleY(0.62); } 50% { transform: rotate(120deg); } 75% { transform: rotate(196deg); } }
+@keyframes ymca-r { 0% { transform: rotate(-145deg); } 25% { transform: rotate(-150deg) scaleY(0.62); } 50% { transform: rotate(-40deg) scaleY(0.75); } 75% { transform: rotate(-196deg); } }
+
+/* Fist pump: one fist punching the air twice a beat. */
+.p.dance.mv-fistpump .pb { animation: run-bob calc(var(--beat) / 2) ease-in-out infinite alternate; }
+.p.dance.mv-fistpump .arr { animation: pump-fist calc(var(--beat) / 2) cubic-bezier(.2, .9, .3, 1) infinite alternate; }
+.p.dance.mv-fistpump .al { animation: none; transform: rotate(28deg) scaleY(0.8); }
+.p.dance.mv-fistpump .hd { animation: nod calc(var(--beat) / 2) ease-in-out infinite alternate; }
+@keyframes pump-fist { from { transform: rotate(-125deg) scaleY(0.7); } to { transform: rotate(-182deg); } }
+
+/* Star jumps: arms and legs fly out on every jump. */
+.p.dance.mv-starjump .pb { animation: star-body var(--beat) ease-in-out infinite alternate; transform-origin: 50% 100%; }
+.p.dance.mv-starjump .al { animation: star-al var(--beat) ease-in-out infinite alternate; }
+.p.dance.mv-starjump .arr { animation: star-ar var(--beat) ease-in-out infinite alternate; }
+.p.dance.mv-starjump .lgl { animation: star-ll var(--beat) ease-in-out infinite alternate; }
+.p.dance.mv-starjump .lgr { animation: star-lr var(--beat) ease-in-out infinite alternate; }
+@keyframes star-body { from { transform: translateY(0) scaleY(0.94); } to { transform: translateY(-30%); } }
+@keyframes star-al { from { transform: rotate(12deg); } to { transform: rotate(140deg); } }
+@keyframes star-ar { from { transform: rotate(-12deg); } to { transform: rotate(-140deg); } }
+@keyframes star-ll { from { transform: rotate(0); } to { transform: rotate(32deg); } }
+@keyframes star-lr { from { transform: rotate(0); } to { transform: rotate(-32deg); } }
+
+/* Can-can: hands on hips, high kicks left and right. */
+.p.dance.mv-cancan .pb { animation: cancan-body var(--beat) ease-in-out infinite; }
+.p.dance.mv-cancan .al { animation: none; transform: rotate(42deg) scaleY(0.7); }
+.p.dance.mv-cancan .arr { animation: none; transform: rotate(-42deg) scaleY(0.7); }
+.p.dance.mv-cancan .lgl { animation: kick-l calc(var(--beat) * 2) cubic-bezier(.3, 0, .2, 1) infinite; }
+.p.dance.mv-cancan .lgr { animation: kick-r calc(var(--beat) * 2) cubic-bezier(.3, 0, .2, 1) infinite; }
+@keyframes cancan-body { 0%, 100% { transform: translateY(0) rotate(0); } 50% { transform: translateY(-6%) rotate(0); } }
+@keyframes kick-l { 0%, 50%, 100% { transform: rotate(0); } 25% { transform: rotate(95deg); } }
+@keyframes kick-r { 0%, 50%, 100% { transform: rotate(0); } 75% { transform: rotate(-95deg); } }
+
+/* The lawnmower: one hand on the knee, the other yanking the cord. */
+.p.dance.mv-lawnmower .pb { animation: mower-body var(--beat) ease-in-out infinite; transform-origin: 50% 100%; }
+.p.dance.mv-lawnmower .arr { animation: mower-pull var(--beat) cubic-bezier(.2, .9, .2, 1) infinite; }
+.p.dance.mv-lawnmower .al { animation: none; transform: rotate(-12deg) scaleY(0.8); }
+.p.dance.mv-lawnmower .lgl { animation: none; transform: rotate(14deg); }
+.p.dance.mv-lawnmower .lgr { animation: none; transform: rotate(-14deg); }
+@keyframes mower-body { 0%, 100% { transform: rotate(8deg) translateY(4%); } 40% { transform: rotate(-4deg) translateY(0); } }
+@keyframes mower-pull { 0%, 100% { transform: rotate(-20deg); } 40% { transform: rotate(-125deg); } }
+
+/* Keep each dancer's new moves in sync with their own offset too. */
+.p.dance[class*="mv-"] :is(.pb, .al, .arr, .lgl, .lgr, .hd) { animation-delay: var(--dl); }
