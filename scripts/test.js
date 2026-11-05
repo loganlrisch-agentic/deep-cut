@@ -234,7 +234,7 @@ async function main() {
       check('a VIP night makes the last request the room\'s VIP', v.vip === 4 && v.requests[4].name === VIPS.barn.name && v.encore.text === 'One more for the cowboys!', JSON.stringify(v.requests[4]));
       const plain = crowdGame.parse(sample, { date: plainDay });
       check('a regular night has no VIP and still gets an encore', plain.vip === undefined && plain.encore.text.length > 8);
-      check('every venue has a VIP', Object.keys(VIPS).length === 20);
+      check('every venue has a VIP', Object.keys(VIPS).length === 21);
     }
     check('a trainwreck stays a trainwreck even when the judge marks it invalid', parseCrowdVerdict({ valid: false, tier: 'TRAINWRECK' }).points === -50);
     const flagged = findYearPrompts(['Name a band from the 1990s', 'Name a song from the 80s', 'Name a song from 1987', "Name a hit from '87", 'Name a band from the early 80s', 'Name a rapper from the 2000s'].map((text) => ({ text })));

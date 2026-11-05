@@ -408,7 +408,89 @@
 .scene-barn.filler .p.dance .al, .scene-barn.filler .p.dance .arr { animation: clap calc(var(--beat) * 2) ease-in-out infinite !important; animation-delay: 0s !important; }
 @keyframes linedance { 0%, 100% { transform: translateX(0); } 25% { transform: translateX(-55%) rotate(-6deg); } 50% { transform: translateX(0) translateY(-12%); } 75% { transform: translateX(55%) rotate(6deg); } }
 @keyframes clap { 0%, 100% { transform: rotate(0); } 50% { transform: rotate(120deg); } }
-.scene-boat .v-art, .scene-boat .v-people { animation: rock 5s ease-in-out infinite alternate; transform-origin: 50% 85%; }
+.scene-pirate .v-art, .scene-pirate .v-people { animation: rock 5s ease-in-out infinite alternate; transform-origin: 50% 85%; }
+.scene-pirate.kraken .v-art, .scene-pirate.kraken .v-people { animation: lurch 0.7s ease-in-out infinite alternate; }
+@keyframes lurch { from { transform: rotate(-2.8deg) scale(1.07); } to { transform: rotate(2.8deg) scale(1.07); } }
+.jolly { transform-box: fill-box; transform-origin: 0 50%; animation: flag 1.2s ease-in-out infinite alternate; }
+@keyframes flag { from { transform: skewY(-4deg) scaleX(0.94); } to { transform: skewY(4deg) scaleX(1); } }
+.helm { animation: helm 7s ease-in-out infinite alternate; }
+@keyframes helm { from { transform: rotate(-30deg); } to { transform: rotate(40deg); } }
+.venue.kraken .helm { animation-duration: 0.5s; }
+.parrot-b { animation: perch 2.4s ease-in-out infinite alternate; }
+@keyframes perch { from { transform: rotate(-6deg); } to { transform: rotate(4deg) translateY(-0.3px); } }
+.venue.kraken .parrot-b { animation: parrot-off 1.6s ease-in forwards; }
+@keyframes parrot-off { 30% { transform: translate(4px, -6px) rotate(-20deg); } 100% { transform: translate(-40px, -30px) rotate(-30deg); } }
+.farship { animation: farship 60s linear infinite; }
+@keyframes farship { from { transform: translateX(-40px); } to { transform: translateX(150px); } }
+/* The kraken: tentacles and a head rise behind the stern. */
+.tent { transform: translateY(46px); transition: transform 0.9s cubic-bezier(.2, .9, .3, 1.15); }
+.venue.kraken .tent { transform: translateY(0); }
+.venue.scarred:not(.kraken) .tent.t2 { transform: translateY(18px); transition-delay: 0s !important; }
+.tsway { animation: tsway 1.7s ease-in-out infinite alternate; }
+@keyframes tsway { from { transform: rotate(-8deg); } to { transform: rotate(8deg); } }
+.venue.kraken .tsway { animation-duration: 0.6s; }
+.khead { transform: translateY(34px); transition: transform 1.2s ease-out 0.15s; }
+.venue.kraken .khead { transform: translateY(0); }
+.keye { transform-box: fill-box; transform-origin: center; animation: keye 3s infinite; }
+@keyframes keye { 0%, 92%, 100% { transform: scaleY(1); } 96% { transform: scaleY(0.1); } }
+.railbreak { opacity: 0; }
+.venue.kraken .railbreak { opacity: 1; transition: opacity 0s 1.9s; }
+.venue.scarred .railbreak { opacity: 1; }
+.ftent { position: absolute; bottom: -4%; width: 16cqw; height: 42cqw; transform-origin: 50% 100%; animation: ftent-l 3.6s ease-in-out both; }
+.ftent.l { left: -3cqw; }
+.ftent.r { right: -3cqw; animation-name: ftent-r; }
+.ftent svg, .grab svg { display: block; width: 100%; height: 100%; }
+.ftent.r svg { transform: scaleX(-1); }
+@keyframes ftent-l { 0% { transform: translateY(105%) rotate(-8deg); } 22% { transform: translateY(0) rotate(-14deg); } 34% { transform: translateY(0) rotate(40deg); } 42% { transform: translateY(0) rotate(31deg); } 52% { transform: translateY(0) rotate(38deg); } 64% { transform: translateY(0) rotate(30deg); } 78% { transform: translateY(0) rotate(36deg); } 100% { transform: translateY(105%) rotate(10deg); } }
+@keyframes ftent-r { 0% { transform: translateY(105%) rotate(8deg); } 22% { transform: translateY(0) rotate(14deg); } 34% { transform: translateY(0) rotate(-40deg); } 42% { transform: translateY(0) rotate(-31deg); } 52% { transform: translateY(0) rotate(-38deg); } 64% { transform: translateY(0) rotate(-30deg); } 78% { transform: translateY(0) rotate(-36deg); } 100% { transform: translateY(105%) rotate(-10deg); } }
+.grab { position: absolute; left: 50%; top: 0; width: 8cqw; height: 36%; transform: translate(-50%, -105%); animation: grab 3.4s ease-in-out both; }
+@keyframes grab { 0% { transform: translate(-50%, -105%); } 22% { transform: translate(-50%, 0); } 45% { transform: translate(-50%, 0); } 60% { transform: translate(-50%, -22%) rotate(-3deg); } 66% { transform: translate(-50%, -22%) rotate(3deg); } 72% { transform: translate(-50%, -22%) rotate(-2deg); } 80% { transform: translate(-50%, -22%); } 100% { transform: translate(-50%, -105%); } }
+.venue.quake { animation: quake 0.45s linear; }
+@keyframes quake { 0%, 100% { transform: none; } 20% { transform: translate(-1.2%, 0.8%); } 40% { transform: translate(1.2%, -0.6%); } 60% { transform: translate(-0.8%, -0.8%); } 80% { transform: translate(0.6%, 0.6%); } }
+.scene-pirate .p.dj.stained .hd { background: radial-gradient(circle at 35% 60%, #5fd35f 0 24%, transparent 26%), radial-gradient(circle at 70% 30%, #5fd35f 0 14%, transparent 16%), var(--sk); }
+.scene-pirate .p.dj.stained .bd { background: radial-gradient(circle at 30% 40%, #5fd35f 0 20%, transparent 22%), radial-gradient(circle at 72% 65%, #5fd35f 0 16%, transparent 18%), #151515; }
+/* Pirate ship props and costumes. */
+.prop.cannon { width: 5cqw; height: 3cqw; }
+.prop.cannon .barrel { position: absolute; left: 0; top: 0.4cqw; width: 4.4cqw; height: 1.5cqw; border-radius: 0.5cqw 0.8cqw 0.8cqw 0.5cqw; background: #2b2b2b; box-shadow: inset 0.5cqw 0 0 #1a1a1a; transform: rotate(12deg); transform-origin: 85% 50%; }
+.prop.cannon.r .barrel { left: 0.6cqw; border-radius: 0.8cqw 0.5cqw 0.5cqw 0.8cqw; box-shadow: inset -0.5cqw 0 0 #1a1a1a; transform: rotate(-12deg); transform-origin: 15% 50%; }
+.prop.cannon .cw { position: absolute; bottom: 0; left: 2.4cqw; width: 1.4cqw; height: 1.4cqw; border-radius: 50%; background: #5a3a22; box-shadow: inset 0 0 0 0.3cqw #3f2614; }
+.prop.cannon.r .cw { left: 1.2cqw; }
+.prop.cannon.fire .barrel { animation: recoil-l 0.45s ease-out; }
+.prop.cannon.r.fire .barrel { animation-name: recoil-r; }
+@keyframes recoil-l { 20% { transform: translateX(0.9cqw) rotate(18deg); } }
+@keyframes recoil-r { 20% { transform: translateX(-0.9cqw) rotate(-18deg); } }
+.cpuff { position: absolute; width: 7cqw; height: 4.6cqw; border-radius: 50%; background: #e6e2da; transform: translate(-50%, -50%); animation: cpuff 1.5s ease-out forwards; }
+@keyframes cpuff { from { transform: translate(-50%, -50%) scale(0.3); opacity: 1; } to { transform: translate(-50%, -80%) scale(1.8); opacity: 0; } }
+.coin { position: absolute; top: -5%; width: 1.5cqw; height: 1.5cqw; border-radius: 50%; background: #ffd23f; box-shadow: inset 0 0 0 0.28cqw #c9a24a; }
+.bill { position: absolute; top: -5%; width: 2.6cqw; height: 1.3cqw; border-radius: 1px; background: #85bb65; box-shadow: inset 0 0 0 0.22cqw #4e7a3a; }
+.scene-pirate .p.v0 .acc { display: block; top: -1.1cqw; width: 3.6cqw; height: 1.4cqw; background: #111; clip-path: polygon(0 100%, 14% 18%, 50% 0, 86% 18%, 100% 100%, 50% 72%); }
+.scene-pirate .p.v1 .acc { display: block; top: -0.45cqw; width: 2.3cqw; height: 1.05cqw; border-radius: 1.2cqw 1.2cqw 0.2cqw 0.2cqw; background: radial-gradient(circle, #fff 0 22%, transparent 26%) 0 0 / 0.7cqw 0.7cqw, #c8102e; }
+.scene-pirate .p.v2 .acc { display: block; top: 1.15cqw; width: 2.3cqw; height: 0.18cqw; background: #111; transform: translateX(-50%) rotate(-14deg); }
+.scene-pirate .p.v2 .acc::after { content: ""; position: absolute; left: 0.35cqw; top: -0.3cqw; width: 0.8cqw; height: 0.75cqw; border-radius: 0 0 0.5cqw 0.5cqw; background: #111; }
+/* Super yacht. */
+.megfin { animation: megfin 24s linear infinite; animation-delay: -6s; }
+@keyframes megfin { 0% { transform: translate(-12px, 33.4px); } 45% { transform: translate(172px, 33.4px); } 100% { transform: translate(172px, 33.4px); } }
+.venue.meg-up .megfin { opacity: 0; }
+.meg { transform: translateY(46px); transition: transform 0.55s cubic-bezier(.2, .9, .3, 1.1); }
+.venue.meg-up .meg { transform: translateY(0); }
+.venue:not(.meg-up) .meg { transition: transform 0.9s ease-in; }
+.jaw-up, .jaw-lo, .maw { transition: transform 0.12s ease-in; transform-box: fill-box; transform-origin: center; }
+.venue.meg-chomp .jaw-up { transform: translateY(7px); }
+.venue.meg-chomp .jaw-lo { transform: translateY(-6px); }
+.venue.meg-chomp .maw { transform: scaleY(0.15); }
+.bite { opacity: 0; }
+.venue.bitten .bite, .venue.scarred .bite { opacity: 1; }
+.deco-top { fill: #c9a24a; animation: deco 6s steps(1) infinite; }
+@keyframes deco { 0% { fill: #c9a24a; } 33% { fill: #2ee6ff; } 66% { fill: #ff6f91; } }
+.shim { animation: twinkle 1.2s ease-in-out infinite alternate; }
+.drench { position: absolute; inset: 0; background: #7ad7ff; mix-blend-mode: screen; animation: drench 1.2s ease-out forwards; }
+@keyframes drench { from { opacity: 0.55; } to { opacity: 0; } }
+.drop { position: absolute; width: 1.1cqw; height: 1.4cqw; margin: -0.7cqw 0 0 -0.55cqw; border-radius: 50% 50% 50% 50% / 60% 60% 40% 40%; background: #bfe9ff; }
+.scene-yacht .p.dj.stained .hd { background: radial-gradient(circle at 35% 70%, #7ad7ff 0 18%, transparent 20%), var(--sk); border-top-color: #2a1a10; }
+.scene-yacht .p.dj.stained .bd { background: radial-gradient(circle at 30% 40%, #2a5a8a 0 26%, transparent 28%), radial-gradient(circle at 70% 70%, #2a5a8a 0 22%, transparent 24%), #151515; }
+.scene-yacht .p:is(.v0, .v3) .acc { display: block; top: 1.25cqw; width: 2cqw; height: 0.6cqw; border-radius: 0.25cqw; background: #111; }
+.scene-yacht .p.v1 .acc { display: block; top: -0.75cqw; width: 2.4cqw; height: 1.1cqw; border-radius: 0.9cqw 0.9cqw 0.15cqw 0.15cqw; background: #f4f1ea; box-shadow: inset 0 -0.35cqw 0 #111; }
+
 @keyframes rock { from { transform: rotate(-1.1deg) scale(1.04); } to { transform: rotate(1.1deg) scale(1.04); } }
 .lh-beam { transform-origin: 14px 19.5px; animation: lighthouse 7s ease-in-out infinite alternate; }
 @keyframes lighthouse { from { transform: rotate(-35deg) scaleX(-1); } to { transform: rotate(25deg) scaleX(-1); } }
@@ -722,8 +804,19 @@
 .vip-barn .bd { box-shadow: inset 0 -0.9cqw 0 -0.5cqw #ffd23f; }
 .vip-warehouse .acc { top: -0.5cqw; width: 3cqw; height: 3cqw; border-radius: 0.4cqw; background: repeating-linear-gradient(90deg, #111 0 0.4cqw, transparent 0.4cqw 0.8cqw), linear-gradient(90deg, #b4ff3a, #2ee6ff, #ff3aa8); background-size: auto, 300% 100%; animation: led-helmet 1s linear infinite; box-shadow: 0 0 1cqw #2ee6ff; }
 @keyframes led-helmet { to { background-position: 0 0, 300% 0; } }
-.vip-boat .acc { top: -0.8cqw; width: 2.6cqw; height: 1cqw; border-radius: 0.6cqw 0.6cqw 0 0; background: linear-gradient(#f4f4f4 0 70%, #111 70%); box-shadow: inset 0 -0.6cqw 0 -0.35cqw #ffd23f; }
-.vip-boat .bd { background: linear-gradient(90deg, #1d3b6e 0 44%, #ffd23f 44% 56%, #1d3b6e 56%); }
+.vip-pirate .acc { top: -1.6cqw; width: 4.6cqw; height: 2cqw; background: radial-gradient(circle at 50% 45%, #f4f1ea 0 11%, transparent 13%), #111; clip-path: polygon(0 100%, 12% 16%, 50% 0, 88% 16%, 100% 100%, 50% 70%); }
+.vip-pirate .hd::after { content: ""; position: absolute; left: 0.25cqw; top: 0.55cqw; width: 0.8cqw; height: 0.7cqw; border-radius: 0 0 0.5cqw 0.5cqw; background: #111; box-shadow: 0.8cqw -0.3cqw 0 -0.28cqw #111; }
+.vip-pirate .bd { background: linear-gradient(90deg, #8b1a1a 0 30%, #f4ecd8 30% 70%, #8b1a1a 70%); box-shadow: inset 0 -0.7cqw 0 #111; }
+.vip-pirate .bd::before { content: ""; position: absolute; left: -0.4cqw; top: 2cqw; width: 1.1cqw; height: 1.6cqw; border-radius: 50% 50% 30% 30%; background: #d62828; box-shadow: inset -0.3cqw -0.4cqw 0 #2b7dd8; }
+.vip-pirate .arr::after { width: 1cqw; height: 1.1cqw; bottom: -0.9cqw; border: 0.25cqw solid #c9d3de; border-top-color: transparent; border-right-color: transparent; border-radius: 50%; background: transparent; }
+.vip-pirate .lgr { background: #8b5a2b !important; width: 0.45cqw !important; }
+.vipfx.rope { left: 50%; top: 2%; width: 0.5cqw; height: 25cqw; margin-left: -0.25cqw; background: #d9b47a; box-shadow: 0 0 0 0.12cqw #5a3a22; transform-origin: 50% 0; }
+.vip-yacht .acc { top: 1.2cqw; width: 2.1cqw; height: 0.6cqw; background: #111; border-radius: 0.2cqw; }
+.vip-yacht .bd { background: linear-gradient(90deg, #1d2b53 0 34%, #f4f1ea 34% 66%, #1d2b53 66%); box-shadow: inset 0 0.5cqw 0 -0.2cqw #ffd23f; }
+.vip-yacht .lg i { background: #f4f1ea; }
+.vip-yacht .hd { border-top-width: 0.8cqw; }
+.veh.jetski { bottom: -1.6cqw; width: 9cqw; height: 4cqw; transform: translateX(-50%); }
+.veh.jetski .wake { animation: flame 0.2s ease-in-out infinite alternate; transform-box: fill-box; transform-origin: 100% 100%; }
 .vip-house .acc { top: 3.2cqw; left: 120%; width: 1.4cqw; height: 1.9cqw; background: linear-gradient(#8b5a2b 0 18%, #f4f4f4 18%); border-radius: 0.15cqw; }
 .vip-space .acc { top: -0.6cqw; width: 3.2cqw; height: 3.2cqw; border-radius: 50%; border: 0.3cqw solid #d4af37; background: radial-gradient(circle at 30% 30%, rgba(255, 255, 255, 0.6) 0 12%, rgba(212, 175, 55, 0.35) 14%); }
 .vip-space .lg i { background: #d4af37; }
