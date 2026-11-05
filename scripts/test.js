@@ -336,7 +336,7 @@ async function main() {
     check('a song the database can\'t find is skipped', !tb.some((x) => x.title === 'Not A Real Song'));
     check('the writer and the song bank outvote a wrong database year', tb[0].year === 1982 && !tb[0].writerYear && tb[0].checked, JSON.stringify(tb[0]));
     check('a year one off is corrected when the database is sure', tb[3].title === 'Pink Moon' && tb[3].year === 1972 && tb[3].writerYear === 1971);
-    check('a song nobody agrees on is skipped', !tb.some((x) => x.title === 'Sunday Morning'));
+    check('a song nobody agrees on is skipped', !tb.some((x) => x.title === 'Venus in Furs'));
     {
       const { correctedSongs, settleYear } = await import('../lib/puzzles/rewind.js');
       check('an old puzzle with a reissue year is shown the right year', correctedSongs([{ title: 'Heroes', artist: 'David Bowie', year: 1997, writerYear: 1977, checked: true }])[0].year === 1977);
