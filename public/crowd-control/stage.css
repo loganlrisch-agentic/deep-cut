@@ -163,11 +163,6 @@
 .eyes { animation: eyes 4s ease-in-out infinite alternate; }
 @keyframes eyes { from { transform: translateX(-0.5px); } to { transform: translateX(0.5px); } }
 
-.fish { animation: swim 14s linear infinite; }
-.fish.f1 { animation-duration: 12s; } .fish.f2 { animation-duration: 17s; animation-delay: -6s; }
-.fish.f3 { animation-name: swim-back; animation-duration: 15s; animation-delay: -3s; } .fish.f4 { animation-duration: 10s; animation-delay: -8s; }
-@keyframes swim { from { transform: translate(170px, var(--fy)) scaleX(1); } to { transform: translate(-14px, var(--fy)) scaleX(1); } }
-@keyframes swim-back { from { transform: translate(-14px, var(--fy)) scaleX(-1); } to { transform: translate(170px, var(--fy)) scaleX(-1); } }
 .shark { animation: shark 26s linear infinite; animation-delay: -4s; }
 @keyframes shark { 0% { transform: translate(-40px, 20px) scaleX(-1); } 55% { transform: translate(200px, 18px) scaleX(-1); } 100% { transform: translate(200px, 18px) scaleX(-1); } }
 .bubble { animation: rise 6s linear infinite; }
@@ -467,6 +462,50 @@
 .scene-pirate .p.v1 .acc { display: block; top: -0.45cqw; width: 2.3cqw; height: 1.05cqw; border-radius: 1.2cqw 1.2cqw 0.2cqw 0.2cqw; background: radial-gradient(circle, #fff 0 22%, transparent 26%) 0 0 / 0.7cqw 0.7cqw, #c8102e; }
 .scene-pirate .p.v2 .acc { display: block; top: 1.15cqw; width: 2.3cqw; height: 0.18cqw; background: #111; transform: translateX(-50%) rotate(-14deg); }
 .scene-pirate .p.v2 .acc::after { content: ""; position: absolute; left: 0.35cqw; top: -0.3cqw; width: 0.8cqw; height: 0.75cqw; border-radius: 0 0 0.5cqw 0.5cqw; background: #111; }
+/* Aquarium sea life. */
+.swimmer { animation: swim-l 20s linear infinite; }
+.swimmer.r { animation-name: swim-r; }
+@keyframes swim-l { from { transform: translate(176px, var(--y)); } to { transform: translate(-36px, var(--y)); } }
+@keyframes swim-r { from { transform: translate(-36px, var(--y)) scaleX(-1); } to { transform: translate(182px, var(--y)) scaleX(-1); } }
+.drift.j1 { animation: jelly1 26s ease-in-out infinite alternate; }
+.drift.j2 { animation: jelly2 31s ease-in-out infinite alternate; animation-delay: -9s; }
+@keyframes jelly1 { from { transform: translate(30px, 8px); } to { transform: translate(44px, 22px); } }
+@keyframes jelly2 { from { transform: translate(128px, 20px); } to { transform: translate(112px, 6px); } }
+.bob { animation: bob 2.6s ease-in-out infinite alternate; }
+@keyframes bob { from { transform: translateY(-0.8px); } to { transform: translateY(0.8px); } }
+.tail { transform-box: fill-box; transform-origin: 0 50%; animation: tail 0.45s ease-in-out infinite alternate; }
+@keyframes tail { from { transform: scaleX(0.75) rotate(-8deg); } to { transform: scaleX(1) rotate(8deg); } }
+.flip { transform-box: fill-box; animation: flip 1.6s ease-in-out infinite alternate; }
+.flip.fl1 { transform-origin: 100% 100%; } .flip.fl3 { transform-origin: 100% 0; animation-delay: -0.8s; } .flip.fl2 { transform-origin: 0 0; }
+@keyframes flip { from { transform: rotate(-22deg); } to { transform: rotate(16deg); } }
+.bell { transform-box: fill-box; transform-origin: 50% 100%; animation: pulse 1.4s ease-in-out infinite alternate; }
+@keyframes pulse { from { transform: scale(1, 1); } to { transform: scale(0.82, 1.15); } }
+.jtent { transform-box: fill-box; transform-origin: 50% 0; animation: kelp 1.4s ease-in-out infinite alternate; }
+.wing { transform-box: fill-box; transform-origin: 0 50%; animation: wing 2.4s ease-in-out infinite alternate; }
+@keyframes wing { from { transform: scaleY(1); } to { transform: scaleY(0.55); } }
+.sway { transform-box: fill-box; transform-origin: 50% 100%; animation: kelp 3.4s ease-in-out infinite alternate; }
+.sway.slow { animation-duration: 5s; }
+.anem { animation: anem 1.2s ease-in-out infinite alternate; }
+@keyframes anem { from { transform: translateX(-0.3px); } to { transform: translateX(0.4px) translateY(-0.3px); } }
+.clown-loop { animation: clown 7s ease-in-out infinite; }
+@keyframes clown { 0% { transform: translate(104px, 28px); } 25% { transform: translate(110px, 25px); } 50% { transform: translate(117px, 28px) scaleX(-1); } 75% { transform: translate(111px, 31px) scaleX(-1); } 100% { transform: translate(104px, 28px); } }
+.horse-wrap > g { animation: horse 3s ease-in-out infinite alternate; }
+@keyframes horse { from { transform: translateY(-1px) rotate(-4deg); } to { transform: translateY(1.4px) rotate(4deg); } }
+.sf { animation: sf 1.1s ease-in-out infinite alternate; }
+@keyframes sf { from { translate: 0 -0.3px; } to { translate: 0.6px 0.3px; } }
+.otent { transform-box: fill-box; transform-origin: 0 0; animation: kelp 1.6s ease-in-out infinite alternate; }
+.opup { animation: eyes 2.4s ease-in-out infinite alternate; }
+.ink { opacity: 0; transform-box: fill-box; transform-origin: center; }
+.venue.panic .ink { animation: ink 2.4s ease-out forwards; }
+@keyframes ink { 0% { opacity: 0.9; transform: scale(0.4); } 100% { opacity: 0; transform: translate(-6px, -4px) scale(4); } }
+.venue.panic .octo .otent, .venue.panic .octo path:first-child { fill: #f4f1ea; }
+.venue.panic .school { animation: scatter 1.2s ease-in forwards; }
+@keyframes scatter { to { transform: translate(-40px, -8px); opacity: 0; } }
+.venue.panic .turtle-b .head, .venue.panic .turtle-b .flip { transform: scale(0.2) !important; animation: none; transition: transform 0.3s; }
+.venue.panic .clown-loop > g { transform: translateY(4px) scale(0.6); transition: transform 0.3s; }
+.venue.panic .bell { animation-duration: 0.25s; }
+.scene-aquarium.filler .school { animation: swirl 4s ease-in-out; }
+@keyframes swirl { 0% { transform: none; } 30% { transform: translate(-6px, -6px) rotate(-20deg); } 60% { transform: translate(4px, -10px) rotate(15deg); } 100% { transform: none; } }
 /* Super yacht. */
 .megfin { animation: megfin 24s linear infinite; animation-delay: -6s; }
 @keyframes megfin { 0% { transform: translate(-12px, 33.4px); } 45% { transform: translate(172px, 33.4px); } 100% { transform: translate(172px, 33.4px); } }
