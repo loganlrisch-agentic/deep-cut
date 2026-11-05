@@ -6,7 +6,7 @@
   'use strict';
 
   const calm = () => window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-  const POOL = 26;
+  const POOL = 48;
 
   // A small seeded random so the same night always has the same crowd.
   function rng(seed) {
@@ -568,7 +568,7 @@
   // ---- Where people stand. ----
   const edgeAt = (y) => 13.75 * (100 - y) / 58;
   function danceSpots(r) {
-    const rows = [{ y: 56, n: 4 }, { y: 63, n: 5 }, { y: 71, n: 5 }, { y: 80, n: 6 }, { y: 90, n: 6 }];
+    const rows = [{ y: 54, n: 5 }, { y: 59, n: 6 }, { y: 64, n: 6 }, { y: 70, n: 7 }, { y: 76, n: 7 }, { y: 83, n: 8 }, { y: 91, n: 9 }];
     const out = [];
     rows.forEach(({ y, n }) => {
       const l = edgeAt(y) + 12, rt = 100 - l;
@@ -578,8 +578,8 @@
   }
   function sideSpots(r) {
     const out = [];
-    for (let i = 0; i < 13; i += 1) {
-      const y = 50 + i * 3.6 + r() * 1.5;
+    for (let i = 0; i < 24; i += 1) {
+      const y = 50 + (i % 12) * 3.9 + r() * 1.5;
       out.push({ x: 2.5 + r() * 5 + (y - 50) * 0.02, y });
       out.push({ x: 97.5 - r() * 5 - (y - 50) * 0.02, y: y + 2 });
     }
@@ -1069,7 +1069,7 @@
       snd('tempo', BEATS[mood], energy);
       venue.classList.toggle('dead', energy < 20);
       const dancers = Math.round((energy / 100) * POOL);
-      const hangers = Math.min(POOL - dancers, energy < 15 ? 2 : 7);
+      const hangers = Math.min(POOL - dancers, energy < 15 ? 3 : 10);
       let k = 0;
       crowd.forEach((p, i) => {
         const want = i < dancers ? 'floor' : i < dancers + hangers ? 'side' : 'gone';
