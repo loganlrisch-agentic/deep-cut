@@ -9,7 +9,7 @@ import { AppError } from '../../lib/errors.js';
 import { getStore } from '../../lib/store.js';
 import { addDays, isDateString, todayIn } from '../../lib/dates.js';
 import { fail, json, safeEqual } from '../../lib/http.js';
-import { getPuzzle, makePuzzleOnce, PKEYS } from '../../lib/puzzles/engine.js';
+import { gameFor, getPuzzle, makePuzzleOnce, PKEYS } from '../../lib/puzzles/engine.js';
 import { SCENES, venueName } from '../../lib/puzzles/crowd.js';
 
 const GAME = 'crowd';
@@ -45,6 +45,7 @@ export async function GET(request) {
         rooms: SCENES,
       });
     }
+    if (gameFor(GAME).special?.[date]) throw new AppError('special_night', 409, `${date} is a hand-written night (see lib/puzzles/special-nights.js), so its room can't be changed here.`);
     const room = venueName(rawRoom);
     if (!room) throw new AppError('bad_room', 400, `There's no room called "${rawRoom}". Rooms: ${SCENES.join(', ')}.`);
 

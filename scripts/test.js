@@ -5,7 +5,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { startMockRaia } from './mock-raia.js';
 import { findYearPrompts, parseExamples, parseVerdict } from '../lib/game-rules.js';
-import { sceneFor, parseCrowdVerdict, isVipNight, VIPS } from '../lib/puzzles/crowd.js';
+import { sceneFor, parseCrowdVerdict, isVipNight, VIPS, localCrowdVerdict } from '../lib/puzzles/crowd.js';
 import { addDays } from '../lib/dates.js';
 import { allSongs, findSong } from '../lib/songs/index.js';
 import crowdGame from '../lib/puzzles/crowd.js';
@@ -292,7 +292,17 @@ async function main() {
       check('a VIP night makes the last request the room\'s VIP', v.vip === 4 && v.requests[4].name === VIPS.barn.name && v.encore.text === 'One more for the cowboys!', JSON.stringify(v.requests[4]));
       const plain = crowdGame.parse(sample, { date: plainDay });
       check('a regular night has no VIP and still gets an encore', plain.vip === undefined && plain.encore.text.length > 8);
-      check('every venue has a VIP', Object.keys(VIPS).length === 21);
+      check('every venue has a VIP', Object.keys(VIPS).length === 22 && Object.keys(VIPS).every((k) => VIPS[k].name));
+      {
+        const night = crowdGame.special['2026-11-07'];
+        const shown = crowdGame.present(night, '2026-11-07');
+        check('the gameday night is in the stadium with the coach as VIP', night.scene === 'stadium' && night.vip === 4 && night.requests[4].name === 'The Head Coach');
+        check('players never see what a hand-written request wants', shown.requests.every((q) => !q.want && !q.exact && !q.lines));
+        const exact = localCrowdVerdict(night.requests[4], "won't back down");
+        check('the exact song asked for fills the floor without the judge', exact && exact.verdict.tier === 'FLOOR_FILLER' && exact.verdict.canonical === "I Won't Back Down - Tom Petty");
+        check('any other song for an exact request goes to the judge', localCrowdVerdict(night.requests[4], 'free fallin') === null);
+        check('the writer is never offered the stadium', !crowdGame.buildPrompt('2026-11-20', [], '').includes('stadium'));
+      }
     }
     check('a trainwreck stays a trainwreck even when the judge marks it invalid', parseCrowdVerdict({ valid: false, tier: 'TRAINWRECK' }).points === -50);
     const flagged = findYearPrompts(['Name a band from the 1990s', 'Name a song from the 80s', 'Name a song from 1987', "Name a hit from '87", 'Name a band from the early 80s', 'Name a rapper from the 2000s'].map((text) => ({ text })));

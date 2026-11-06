@@ -25,6 +25,37 @@
   const HAIR = ['#1b1410', '#3a2516', '#6b4423', '#b07a3c', '#e2c071', '#8c8c8c', '#a3321e', '#151515'];
   const PANTS = ['#1f2a44', '#222', '#3b3b3b', '#4b3a2a', '#2b3d2f', '#5a5f6b'];
 
+  // A college football stadium at night: packed stands in orange and blue, light towers and a scoreboard.
+  // No team names or logos anywhere, just the colors.
+  function stadium(r) {
+    const FANS = ['#fa4616', '#fa4616', '#0021a5', '#0021a5', '#f4f1ea', '#ff7a3d', '#1a3fc4'];
+    // The stands, in 16 slices so the crowd up there can do the wave.
+    let stands = '';
+    for (let c = 0; c < 16; c += 1) {
+      let g = '';
+      for (let row = 0; row < 7; row += 1) {
+        const y = 15 + row * 2.6;
+        for (let x = c * 10 + 0.8 + (row % 2) * 0.9; x < c * 10 + 10; x += 1.8) {
+          g += `<circle cx="${x.toFixed(1)}" cy="${(y + r() * 0.5).toFixed(1)}" r="0.72" fill="${pick(r, FANS)}"/>`;
+        }
+      }
+      stands += `<g class="col" style="animation-delay:${(c * 0.09).toFixed(2)}s">${g}</g>`;
+    }
+    const tower = (x) => `<rect x="${x - 0.6}" y="2" width="1.2" height="32" fill="#2a2f45"/><rect x="${x - 5}" y="0" width="10" height="5" rx="0.5" fill="#1d2235"/>${[0, 1, 2, 3].map((i) => [0, 1].map((j) => `<circle class="bulb" style="animation-delay:${(-(i + j) * 0.3).toFixed(1)}s" cx="${x - 3.6 + i * 2.4}" cy="${1.4 + j * 2.2}" r="0.85" fill="#fffbe6"/>`).join('')).join('')}`;
+    const board = `<rect x="62" y="1" width="36" height="11" rx="0.8" fill="#0b0b10" stroke="#3a3f55" stroke-width="0.5"/><text x="70" y="5" text-anchor="middle" font-family="Arial, sans-serif" font-weight="700" font-size="2.4" fill="#ffd23f">HOME</text><text x="90" y="5" text-anchor="middle" font-family="Arial, sans-serif" font-weight="700" font-size="2.4" fill="#ffd23f">QTR</text><text class="score-text" x="70" y="10.6" text-anchor="middle" font-family="Courier New, monospace" font-weight="700" font-size="5" fill="#ff7a3d">0</text><text x="90" y="10.6" text-anchor="middle" font-family="Courier New, monospace" font-weight="700" font-size="5" fill="#ff7a3d">3</text>`;
+    // Yard lines across the field, getting farther apart toward the front.
+    let lines = '';
+    [46, 51, 57, 64, 72, 81, 91].forEach((y) => {
+      const l = 22 * (100 - y) / 58;
+      lines += `<line x1="${l.toFixed(1)}" y1="${y}" x2="${(160 - l).toFixed(1)}" y2="${y}" stroke="#e8f5e9" stroke-width="${(0.25 + (y - 42) * 0.008).toFixed(2)}" opacity="0.75"/>`;
+    });
+    return `<rect width="160" height="42" fill="#0a1230"/>${stars(r, 10, 10)}
+      <path d="M0 34 L0 13 Q80 9 160 13 L160 34 Z" fill="#141a33"/>${stands}
+      <rect y="33" width="160" height="9" fill="#0021a5"/><rect y="33" width="160" height="1" fill="#fa4616"/><rect y="40.6" width="160" height="1.4" fill="#fa4616"/>
+      ${tower(7)}${tower(153)}${board}
+      ${ground('#2f7d34', '#358a3a', `${lines}`)}`;
+  }
+
   // Each venue: clothes colors, light colors and the backdrop drawing.
   const SCENES = {
     ballroom: { name: 'Ballroom', clothes: ['#1d2b53', '#111', '#7a1f3d', '#d4af37', '#2e5e4e', '#efe6d8', '#6a3d8f', '#b8452f'], beams: ['#ffd27a', '#ff8fb1'], art: ballroom, hello: 'Excuse me, DJ! 🎤' },
@@ -47,6 +78,7 @@
     rink: { name: 'Roller rink', clothes: ['#ff2e88', '#2ee6ff', '#ffd23f', '#a3e635', '#f4f4f5', '#a855f7', '#ff9f1c', '#111'], beams: ['#ff2e88', '#2ee6ff'], art: rink, hello: 'Hey DJ! 🛼' },
     subway: { name: 'Subway platform', clothes: ['#111', '#3b3b3b', '#c8102e', '#f2c14e', '#e9e4da', '#1d3b6e', '#2f5a3a', '#ff7a1e'], beams: ['#fff0b8', '#ff4d14'], art: subway, hello: 'Yo DJ! 🚇' },
     arcade: { name: 'Arcade', clothes: ['#ff2e88', '#2ee6ff', '#a855f7', '#ffd23f', '#111', '#f4f4f5', '#a3e635', '#ff9f1c'], beams: ['#a855f7', '#2ee6ff'], art: arcade, hello: 'Player 2, DJ! 🕹️' },
+    stadium: { name: 'Football stadium', clothes: ['#fa4616', '#0021a5', '#fa4616', '#0021a5', '#f4f1ea', '#111', '#ff7a3d', '#1a3fc4'], beams: ['#fffbe6', '#ffd9a0'], art: stadium, hello: 'Hey DJ! 🏈' },
     volcano: { name: 'Volcano island', clothes: ['#ff6f61', '#ffd166', '#06d6a0', '#f4efe6', '#ff9f1c', '#118ab2', '#e85d4a', '#f78fb3'], beams: ['#ff7a1e', '#ffd166'], art: volcano, hello: 'Aloha DJ! 🌋' },
   };
 
@@ -547,6 +579,7 @@
     subway: { name: 'Conductor Lou', ride: 'train', line: 'All aboard the dance floor!', skin: '#a86b43', hair: '#9a9a9a', clothes: '#1d3b6e' },
     arcade: { name: 'PIXEL', ride: 'teleport', line: 'PLAYER 1 HAS ENTERED.', skin: '#e8b48e', hair: '#151515', clothes: '#a855f7' },
     volcano: { name: 'Ember', ride: 'lava', line: 'Things are about to heat up!', skin: '#a86b43', hair: '#1b1410', clothes: '#ff7a1e' },
+    stadium: { name: 'The Head Coach', ride: 'tunnel', line: "Let's go! Who's ready?!", skin: '#f3d2b3', hair: '#6b4423', clothes: '#0021a5' },
     block: { name: 'Mrs. Delgado', ride: 'stoop', line: 'Play one for the whole block, sweetheart!', skin: '#c98d62', hair: '#d8d8d8', clothes: '#2e7dd8' },
   };
   // How long a VIP entrance takes, so the page can hold the clock until the VIP is at the booth.
@@ -945,6 +978,19 @@
         return { wreck() { say(dad, 'HEY!', 1800); } };
       },
       rooftop() { return { filler() { fireworks(6); } }; },
+      stadium() {
+        const ref = extra('ref crossed', 90, 52, { clothes: '#111' });
+        return {
+          filler() {
+            fireworks(6);
+            venue.classList.add('wave');
+            later(() => venue.classList.remove('wave'), 3600);
+          },
+          wreck() {
+            later(() => { say(ref, 'FLAG! 🟨', 2600); callout('FLAG ON THE PLAY!', 50, 12, 2600); }, 400);
+          },
+        };
+      },
       club() {
         overlay('lasers', '<i></i><i></i><i></i><i></i><i></i><i></i>');
         overlay('fog');
@@ -1206,6 +1252,15 @@
       switch (ride) {
         case 'throne': place(p, 50, 112); later(() => move(p, 50, 52, { speed: 11, then: 'walk' }), T); later(() => move(p, ...end, { speed: 10, then: 'idle' }), T + 3300); arrive(T + 3700); break;
         case 'mower': place(p, -10, 80); later(() => move(p, 50, 50, { speed: 26, then: 'idle' }), T); arrive(T + 2700); break;
+        case 'tunnel': {
+          // Out of the tunnel through the smoke, sprinting, with the stands going wild.
+          place(p, -10, 80);
+          later(() => { burst('💨', 4, 78); burst('💨', 8, 72); venue.classList.add('wave'); move(p, 50, 52, { speed: 34, run: true, then: 'idle' }); }, T);
+          later(() => burst('🏈', 30, 70), T + 900);
+          later(() => venue.classList.remove('wave'), T + 3400);
+          arrive(T + 2500);
+          break;
+        }
         case 'scooter': place(p, 110, 76); later(() => move(p, 50, 50, { speed: 30, then: 'idle' }), T); arrive(T + 2400); break;
         case 'horse': place(p, -12, 78); later(() => move(p, 50, 52, { speed: 30, run: true, then: 'idle' }), T); later(() => burst('💨', 30, 70), T + 900); arrive(T + 2500); break;
         case 'skates': place(p, -10, 72); later(() => { p.el.classList.add('spinning'); move(p, 50, 50, { speed: 34, then: 'idle' }); }, T); later(() => p.el.classList.remove('spinning'), T + 2300); arrive(T + 2300); break;

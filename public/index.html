@@ -263,7 +263,7 @@ dialog.howto::backdrop { background: rgba(0, 0, 0, 0.65); }
   const energy = (n = S.picks.length) => S.picks.slice(0, n).reduce((e, p) => Math.max(0, Math.min(100, e + (p && p.verdict ? (TIERS[p.verdict.tier] || TIERS.CLEARED_THE_FLOOR).energy : 0))), 50);
   const signed = (n) => (n < 0 ? `−${Math.abs(n)}` : `+${n}`);
   const num = (n) => (n < 0 ? `−${Math.abs(n)}` : String(n));
-  const initials = (name) => name.replace(/^(aunt|uncle|grandpa|grandma|dr\.?|mr\.?|mrs\.?|ms\.?)\s+/i, '').split(/\s+/).map((w) => w[0]).join('').slice(0, 2).toUpperCase();
+  const initials = (name) => name.replace(/^(the|aunt|uncle|grandpa|grandma|dr\.?|mr\.?|mrs\.?|ms\.?)\s+/i, '').split(/\s+/).map((w) => w[0]).join('').slice(0, 2).toUpperCase();
   const fresh = () => ({ date: data.date, phase: 'start', index: 0, picks: [], startedAt: 0, draft: '', sent: false });
 
   function meterHTML() {
