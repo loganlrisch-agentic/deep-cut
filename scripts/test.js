@@ -304,6 +304,14 @@ async function main() {
         check('the exact song asked for fills the floor without the judge', exact && exact.verdict.tier === 'FLOOR_FILLER' && exact.verdict.canonical === "I Won't Back Down - Tom Petty");
         const other = localCrowdVerdict(night.requests[4], 'mr brightside');
         check('any other song for an exact request is at best a mixed reaction', other && other.verdict.tier === 'MIXED_REACTION' && other.verdict.reaction.includes('Back Down'), other && other.verdict.reaction);
+        const kodakReq = night.requests[2];
+        check('the third request asks for Kodak Black, and players never see the hidden rule', kodakReq.artist === 'Kodak Black' && !shown.requests[2].artist && shown.requests[2].text.includes('Kodak'));
+        const kodak = localCrowdVerdict(kodakReq, 'tunnel vision');
+        check('any Kodak Black song fills the floor without the judge', kodak && kodak.verdict.tier === 'FLOOR_FILLER' && kodak.verdict.canonical.includes('Kodak Black'), JSON.stringify(kodak && kodak.verdict));
+        const feat = localCrowdVerdict(kodakReq, 'wake up in the sky');
+        check('a song Kodak Black is featured on counts too', feat && feat.verdict.tier === 'FLOOR_FILLER', JSON.stringify(feat && feat.verdict));
+        const notKodak = localCrowdVerdict(kodakReq, 'in da club');
+        check('any other song for the Kodak request is at best a mixed reaction', notKodak && ['MIXED_REACTION', 'CLEARED_THE_FLOOR', 'TRAINWRECK'].includes(notKodak.verdict.tier) && notKodak.verdict.reaction.length > 0, JSON.stringify(notKodak && notKodak.verdict));
         const W = (o) => cleanWant({ genres: [], decades: [], energy: null, tags: [], avoid: [], ...o });
         const near = scoreSong({ ...findSong('perfect ed sheeran'), energy: 2 }, W({ energy: 1, tags: ['romantic'] }));
         check('a song one energy step off that fits otherwise is a crowd pleaser', near && near.tier === 'CROWD_PLEASER');
