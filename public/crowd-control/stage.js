@@ -694,6 +694,11 @@
       if (delay && !calm()) later(go, delay); else go();
     }
     let energy = 50;
+    // A packed house: at 450 points, extra people pour in and dance all over the venue.
+    const PACKED_AT = 450;
+    let packed = false;
+    let packedShown = false;
+    let extras = [];
     function setState(p, state) {
       p.el.classList.remove('dance', 'idle', 'walk', 'run', 'mad');
       p.el.classList.add(state);
@@ -744,7 +749,7 @@
     if (!calm()) {
       setInterval(() => {
         if (document.hidden) return;
-        const dancing = [...crowd, ...reqs.values()].filter((c) => c.el.classList.contains('dance'));
+        const dancing = [...crowd, ...extras, ...reqs.values()].filter((c) => c.el.classList.contains('dance'));
         const switches = energy >= 90 ? 7 : energy >= 70 ? 5 : 3;
         for (let k = 0; k < switches && dancing.length; k += 1) setMove(dancing.splice(Math.floor(Math.random() * dancing.length), 1)[0]);
       }, 2600);
@@ -1331,6 +1336,43 @@
         move(p, to.x, to.y, { delay: 120 * k + r() * 200, then });
         k += 1;
       });
+      syncPacked(instant);
+    }
+
+    // The packed-house crowd fills the whole floor, both sides and the space beside the booth.
+    // They stay while the room is up (energy 60+) and leave when it dies down.
+    function packedSpots() {
+      const rows = [{ y: 47, n: 6 }, { y: 52, n: 8 }, { y: 58, n: 9 }, { y: 64, n: 9 }, { y: 70, n: 10 }, { y: 76, n: 10 }, { y: 82, n: 10 }, { y: 89, n: 11 }, { y: 96, n: 11 }];
+      const out = [];
+      rows.forEach(({ y, n }) => {
+        for (let k = 0; k < n; k += 1) {
+          let x = 3 + (k + 0.5 + (y % 2 ? 0.5 : 0)) * (94 / (n + 0.5)) + (r() - 0.5) * 3;
+          if (y < 50) x = k < n / 2 ? 4 + k * 10 + r() * 3 : 67 + (k - n / 2) * 10 + r() * 3; // keep clear of the booth
+          out.push({ x: Math.max(2.5, Math.min(97.5, x)), y: y + (r() - 0.5) * 2.4 });
+        }
+      });
+      return out;
+    }
+    function syncPacked(instant = false) {
+      const want = packed && energy >= 60;
+      if (want && !extras.length) {
+        extras = packedSpots().map((home) => {
+          const p = person({ clothes: pick(r, scene.clothes), skin: pick(r, SKIN), hair: pick(r, HAIR) });
+          p.home = home;
+          p.where = 'gone';
+          place(p, exitFor(home.x).x, home.y);
+          return p;
+        });
+      }
+      extras.forEach((p, i) => {
+        const where = want ? 'floor' : 'gone';
+        if (where === p.where) return;
+        p.where = where;
+        const to = where === 'floor' ? p.home : exitFor(p.home.x);
+        const then = where === 'floor' ? 'dance' : 'idle';
+        if (instant || calm()) { place(p, to.x, to.y); setState(p, then); return; }
+        move(p, to.x, to.y, { delay: 45 * i + r() * 300, then });
+      });
     }
 
     function clearFx() {
@@ -1353,7 +1395,13 @@
         place(p, to.x, to.y);
         setState(p, p.where === 'floor' ? 'dance' : 'idle');
       });
-      [...crowd, ...reqs.values()].forEach((p) => { p.el.classList.remove('say'); if (p.dest) { p.token += 1; place(p, p.dest.x, p.dest.y); setState(p, p.destState); } });
+      extras.forEach((p) => {
+        p.token += 1;
+        const to = p.where === 'floor' ? p.home : exitFor(p.home.x);
+        place(p, to.x, to.y);
+        setState(p, p.where === 'floor' ? 'dance' : 'idle');
+      });
+      [...crowd, ...extras, ...reqs.values()].forEach((p) => { p.el.classList.remove('say'); if (p.dest) { p.token += 1; place(p, p.dest.x, p.dest.y); setState(p, p.destState); } });
       dj.el.classList.remove('hit');
     }
 
@@ -1773,6 +1821,15 @@
           const arcade = sceneId === 'arcade';
           t.textContent = arcade ? (n < 0 ? `-${String(Math.abs(n)).padStart(5, '0')}` : String(n).padStart(6, '0')) : (n < 0 ? `−${Math.abs(n)}` : String(n));
         });
+        // 450 points packs the house: extra people pour in and dance everywhere.
+        const was = packed;
+        packed = n >= PACKED_AT;
+        if (packed === was) return;
+        if (packed && !packedShown) {
+          packedShown = true;
+          later(() => { stamp('PACKED HOUSE!', 'vip', 2600); confetti(40); snd('cheer'); }, 900);
+        }
+        syncPacked();
       },
 
       // The end of the night.
