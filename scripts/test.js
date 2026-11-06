@@ -7,7 +7,7 @@ import { startMockRaia } from './mock-raia.js';
 import { findYearPrompts, parseExamples, parseVerdict } from '../lib/game-rules.js';
 import { sceneFor, parseCrowdVerdict, isVipNight, VIPS, localCrowdVerdict, buildCrowdJudgePrompt } from '../lib/puzzles/crowd.js';
 import { addDays } from '../lib/dates.js';
-import { allSongs, cleanWant, findSong, scoreSong } from '../lib/songs/index.js';
+import { allSongs, builtInHasTitle, cleanWant, findSong, scoreSong } from '../lib/songs/index.js';
 import crowdGame from '../lib/puzzles/crowd.js';
 import { getConfig } from '../lib/config.js';
 
@@ -213,6 +213,8 @@ async function main() {
     check('the owner can see which picks skipped the judge', r.status === 200 && r.data.scoredWithoutJudge >= 3 && r.data.picks.some((p) => p.song === 'Mr. Brightside - The Killers'), JSON.stringify(r.data).slice(0, 200));
     check('the song list matches typos, artists and dropped g\'s', findSong('bohemain rhapsody')?.title === 'Bohemian Rhapsody' && findSong('dont stop believing')?.artist === 'Journey' && findSong('uptown funk bruno mars')?.title === 'Uptown Funk' && findSong('hello by lionel richie')?.artist === 'Lionel Richie');
     check('a named artist that doesn\'t match goes to the judge', findSong('september by taylor swift') === null);
+    check('songs players named are on the list with the right artists', findSong('how much i feel')?.artist === 'Ambrosia' && findSong('no flocking')?.artist === 'Kodak Black' && findSong('swag surf')?.artist.startsWith('F.L.Y.') && findSong('hit the quan')?.artist === 'iLoveMemphis' && findSong('river bishop briggs')?.year === 2016);
+    check('a title two built-in songs share isn\'t taken over by a learned song', builtInHasTitle('river') && findSong('river') === null && !builtInHasTitle('Some Obscure B-Side Nobody Knows'));
     check('the song list has 3,000+ songs', allSongs().length >= 3000, String(allSongs().length));
     r = await call(base, 'POST', '/api/judge', { body: { game: 'crowd', date: today, index: 7, answer: 'Hey Ya' } });
     check('a bad request number is refused', r.status === 400);
