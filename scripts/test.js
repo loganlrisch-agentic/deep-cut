@@ -319,6 +319,8 @@ async function main() {
         check('a famous song one decade off is still a good pick', offDecade && ['CROWD_PLEASER', 'SOLID_PICK'].includes(offDecade.tier), JSON.stringify(offDecade));
         const jazz = scoreSong(findSong('take five'), W({ energy: 1, tags: ['chill', 'romantic'] }));
         check('smooth jazz for a smooth request is not punished', jazz && ['SOLID_PICK', 'MIXED_REACTION'].includes(jazz.tier), JSON.stringify(jazz));
+        const chillRap = scoreSong(findSong('you know how we do it'), W({ energy: 1, tags: ['chill', 'romantic'], avoid: ['explicit'] }));
+        check('explicit lyrics alone don\'t make a chill song a trainwreck', chillRap && chillRap.tier === 'SOLID_PICK', JSON.stringify(chillRap));
         check('a request with nothing described still goes to the judge', scoreSong(findSong('take five'), W({})) === null);
         check('the writer is never offered the stadium', !crowdGame.buildPrompt('2026-11-20', [], '').includes('stadium'));
       }
