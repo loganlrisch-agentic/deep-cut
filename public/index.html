@@ -250,13 +250,17 @@ dialog.howto::backdrop { background: rgba(0, 0, 0, 0.65); }
   const vipIndex = () => (Number.isInteger(data.puzzle.vip) ? data.puzzle.vip : forceVip ? BASE() - 1 : -1);
   const streakAt = (i) => { let n = 0; for (let k = i; k >= 0; k -= 1) { const v = S.picks[k] && S.picks[k].verdict; if (v && v.tier === 'FLOOR_FILLER') n += 1; else break; } return n; };
   const streakMult = (n) => (n >= 3 ? 2 : n === 2 ? 1.5 : 1);
-  const pointsFor = (i) => {
+  const rawPoints = (i) => {
     const v = S.picks[i] && S.picks[i].verdict;
     if (!v) return 0;
     const base = (TIERS[v.tier] || TIERS.CLEARED_THE_FLOOR).points;
     const hot = v.tier === 'FLOOR_FILLER' ? streakMult(streakAt(i)) : 1;
     return Math.round(base * hot * (i === vipIndex() ? 2 : 1));
   };
+  // A request can set the most it's worth (a hand-written night's big song request, say).
+  const maxFor = (i) => { const max = reqs()[i] && reqs()[i].maxPoints; return Number.isFinite(max) ? max : Infinity; };
+  const pointsFor = (i) => Math.min(rawPoints(i), maxFor(i));
+  const capped = (i) => rawPoints(i) > maxFor(i);
   const streakLevel = () => { const last = S.picks.length - 1; const n = last >= 0 ? streakAt(last) : 0; return n >= 3 ? 2 : n === 2 ? 1 : 0; };
   const ENCORE_ENERGY = 85;
   const secs = () => data.puzzle.seconds || 25;
@@ -442,6 +446,7 @@ dialog.howto::backdrop { background: rgba(0, 0, 0, 0.65); }
     const bonuses = [];
     if (v.tier === 'FLOOR_FILLER' && streakAt(i) >= 2) bonuses.push(streakAt(i) >= 3 ? 'On fire ×2' : 'Hot streak ×1.5');
     if (i === vipIndex()) bonuses.push('VIP ×2');
+    if (capped(i)) bonuses.push(`Worth ${reqs()[i].maxPoints} max`);
     box.innerHTML = `<div class="verdict t-${esc(v.tier)}">
       <div class="verdict-top"><span>${t.emoji}</span><span>${esc(t.name)}</span><span class="pts">${signed(pointsFor(i))}</span></div>
       ${bonuses.length ? `<p class="bonus">${bonuses.map((b) => `<span>${b}</span>`).join('')}</p>` : ''}

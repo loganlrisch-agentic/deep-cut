@@ -299,6 +299,7 @@ async function main() {
         const shown = crowdGame.present(night, '2026-11-07');
         check('the gameday night is in the stadium with the coach as VIP', night.scene === 'stadium' && night.vip === 4 && night.requests[4].name === 'The Head Coach');
         check('players never see what a hand-written request wants', shown.requests.every((q) => !q.want && !q.exact && !q.lines));
+        check("the coach's song is worth 200 at most, and the page knows it", night.requests[4].maxPoints === 200 && shown.requests[4].maxPoints === 200);
         const exact = localCrowdVerdict(night.requests[4], "won't back down");
         check('the exact song asked for fills the floor without the judge', exact && exact.verdict.tier === 'FLOOR_FILLER' && exact.verdict.canonical === "I Won't Back Down - Tom Petty");
         const other = localCrowdVerdict(night.requests[4], 'mr brightside');
