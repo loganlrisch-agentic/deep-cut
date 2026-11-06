@@ -1,6 +1,7 @@
 // POST /api/judge  { date, index, answer, practice? }            Deep Cut answers
 // POST /api/judge  { game: 'crowd', date, index, answer }        Crowd Control song picks
 // Checks the verdict cache first. Only a new answer is sent to raia.
+import { createHash } from 'node:crypto';
 import { getConfig } from '../lib/config.js';
 import { AppError } from '../lib/errors.js';
 import { getStore } from '../lib/store.js';
@@ -75,7 +76,10 @@ async function judgeCrowd(store, cfg, request, body, date) {
   const record = await getPuzzle(store, 'crowd', date);
   const req = index === REQUESTS_PER_NIGHT ? record?.puzzle && (record.puzzle.encore || ENCORE) : record?.puzzle?.requests?.[index];
   if (!req) throw new AppError('not_ready', 404, "Tonight's requests aren't available.");
-  const key = `cd:ccv2:${date}:${index}:${norm}`;
+  // A hand-written night can be edited after people try it (in a preview, say), so its saved verdicts are
+  // tied to the request as written: change the request and its old verdicts no longer apply.
+  const version = record.source === 'special' ? `.${createHash('sha1').update(JSON.stringify(req)).digest('hex').slice(0, 8)}` : '';
+  const key = `cd:ccv2:${date}:${index}${version}:${norm}`;
   const saved = await store.cmd('GET', key);
   if (saved) return json({ ...JSON.parse(saved), cached: true });
 
