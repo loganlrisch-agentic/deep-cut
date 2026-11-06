@@ -254,6 +254,22 @@
     noise(t, 1.1).connect(bp).connect(g).connect(master);
   }
 
+  // A jet flyover: a low roar that swells as the jets pass overhead and fades away.
+  function jets() {
+    if (!on || !setup()) return;
+    const t = ctx.currentTime;
+    const lp = ctx.createBiquadFilter();
+    lp.type = 'lowpass';
+    lp.frequency.setValueAtTime(300, t);
+    lp.frequency.exponentialRampToValueAtTime(1400, t + 1.6);
+    lp.frequency.exponentialRampToValueAtTime(250, t + 3.4);
+    const g = ctx.createGain();
+    g.gain.setValueAtTime(0.0001, t);
+    g.gain.exponentialRampToValueAtTime(0.5, t + 1.5);
+    g.gain.exponentialRampToValueAtTime(0.0001, t + 3.6);
+    noise(t, 3.7).connect(lp).connect(g).connect(master);
+  }
+
   window.CCSound = {
     get on() { return on; },
     init() { try { on = window.localStorage.getItem(KEY) === 'on'; } catch { on = false; } return on; },
@@ -276,7 +292,7 @@
       else if (tier === 'TRAINWRECK') { scratch(); setTimeout(aww, 350); }
       else if (tier === 'RIOT') { scratch(); setTimeout(siren, 400); }
     },
-    cheer, scratch, fanfare, riser, horn, glass, siren,
+    cheer, scratch, fanfare, riser, horn, glass, siren, jets,
     chant() { cheer(0.7); setTimeout(() => cheer(0.8), 700); setTimeout(() => cheer(1), 1400); },
   };
   document.addEventListener('visibilitychange', () => { if (document.hidden) stopBeat(); else if (on && ctx) startBeat(); });

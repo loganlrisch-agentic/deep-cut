@@ -953,6 +953,18 @@
 .vip-stadium .hd::after { content: ""; position: absolute; left: -0.35cqw; top: 0.6cqw; width: 0.6cqw; height: 0.9cqw; border-radius: 0.3cqw; background: #222; box-shadow: 0.25cqw 0.75cqw 0 -0.12cqw #222; }
 .vip-stadium .bd { background: #0021a5; box-shadow: inset 0 0.5cqw 0 #fa4616; }
 .vip-stadium .lg i { background: #c9c3b6; }
+/* The flyover: four jets in a diamond cross the sky above the stands, trailing smoke. */
+.flyover { position: absolute; left: 0; top: 2%; width: 100%; height: 14%; pointer-events: none; }
+.flyover .jet { position: absolute; left: -16%; width: 8cqw; animation: flyover 3.2s cubic-bezier(0.35, 0, 0.65, 1) forwards; }
+.flyover .jet svg { display: block; width: 100%; }
+.flyover .jet::before { content: ""; position: absolute; right: 94%; top: 44%; width: 34cqw; height: 0.5cqw; border-radius: 1cqw; background: rgba(255, 255, 255, 0.5); }
+.flyover .lead { top: 34%; }
+.flyover .left { top: 6%; animation-delay: 0.14s; }
+.flyover .right { top: 62%; animation-delay: 0.14s; }
+.flyover .slot { top: 34%; animation-delay: 0.28s; }
+.flyover .slot::before { background: rgba(250, 70, 22, 0.55); } /* orange and blue smoke */
+.flyover .left::before, .flyover .right::before { background: rgba(80, 120, 255, 0.5); }
+@keyframes flyover { from { transform: translate(0, 40%); } to { transform: translate(140cqw, -30%); } }
 
 /* ---- Super yacht extras ---- */
 /* Out on the water, behind the deck: the rival party boat, dolphins, the megalodon's fin and the Coast Guard. */

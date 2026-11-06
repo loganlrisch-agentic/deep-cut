@@ -985,11 +985,24 @@
       rooftop() { return { filler() { fireworks(6); } }; },
       stadium() {
         const ref = extra('ref crossed', 90, 52, { clothes: '#111' });
+        // Four jets in a diamond fly over the stands, trailing smoke.
+        const JET = '<svg viewBox="0 0 60 24" aria-hidden="true"><path d="M22 10.6 L36 10.4 L24 1.5 L19 1.5 Z M22 13.4 L36 13.6 L24 22.5 L19 22.5 Z" fill="#6f788c"/><path d="M4 11 L12 10.8 L6 5 L3 5 Z M4 13 L12 13.2 L6 19 L3 19 Z" fill="#6f788c"/><path d="M3 10.4 L40 9.8 Q54 10.4 59 12 Q54 13.6 40 14.2 L3 13.6 Z" fill="#9aa3b5"/><path d="M42 10.4 Q48 10.4 51 11.5 L42 11.8 Z" fill="#cfe6ff"/><circle cx="2" cy="12" r="1.8" fill="#ff9f43"/></svg>';
+        let flown = false;
+        function flyover() {
+          const el = overlay('flyover tmp', ['lead', 'left', 'right', 'slot'].map((k) => `<i class="jet ${k}">${JET}</i>`).join(''));
+          snd('jets');
+          later(() => callout('FLYOVER!', 24, 30, 2000), 900);
+          later(() => el.remove(), 4400);
+        }
         return {
-          filler() {
+          // A flyover to start the set.
+          arrive(i, { encore }) { if (i === 0 && !encore && !flown) { flown = true; later(flyover, 700); } },
+          filler({ vip } = {}) {
             fireworks(6);
             venue.classList.add('wave');
             later(() => venue.classList.remove('wave'), 3600);
+            // The coach's song gets a second flyover.
+            if (vip) later(flyover, 900);
           },
           wreck() {
             later(() => { say(ref, 'FLAG! 🟨', 2600); callout('FLAG ON THE PLAY!', 50, 12, 2600); }, 400);
@@ -1377,7 +1390,7 @@
 
     function clearFx() {
       fx.innerHTML = '';
-      venue.querySelectorAll('.v-back .tmp').forEach((el) => el.remove());
+      venue.querySelectorAll('.v-back .tmp, .v-over .tmp').forEach((el) => el.remove());
       fxAnims.forEach((a) => a.cancel());
       fxAnims = [];
       venue.classList.remove('panic', 'scratch', 'riot', 'filler', 'boarding', 'departing', 'kraken', 'meg-up', 'meg-chomp', 'quake');
@@ -1642,6 +1655,7 @@
       arrive(i, name, { vip: isVip = false, encore = false } = {}) {
         flush();
         if (reqs.has(i)) return;
+        if (kit.arrive && !calm()) kit.arrive(i, { vip: isVip, encore });
         if (encore) return this.encore();
         if (isVip) return vipEntrance(i);
         const p = requester(i, name);
@@ -1682,7 +1696,7 @@
             confetti();
             venue.classList.add('filler');
             later(() => venue.classList.remove('filler'), 4500);
-            if (kit.filler && !calm()) kit.filler();
+            if (kit.filler && !calm()) kit.filler({ vip: Boolean(p && p.el.classList.contains('vip')) });
           }
         } else {
           crowd.filter((c) => c.where !== 'floor').slice(0, 3).forEach((c, k) => later(() => say(c, pick(r, BOOS[tier] || BOOS.CLEARED_THE_FLOOR), 1500), 200 + k * 200));
