@@ -214,6 +214,8 @@ async function main() {
     check('the song list matches typos, artists and dropped g\'s', findSong('bohemain rhapsody')?.title === 'Bohemian Rhapsody' && findSong('dont stop believing')?.artist === 'Journey' && findSong('uptown funk bruno mars')?.title === 'Uptown Funk' && findSong('hello by lionel richie')?.artist === 'Lionel Richie');
     check('a named artist that doesn\'t match goes to the judge', findSong('september by taylor swift') === null);
     check('songs players named are on the list with the right artists', findSong('how much i feel')?.artist === 'Ambrosia' && findSong('no flocking')?.artist === 'Kodak Black' && findSong('swag surf')?.artist.startsWith('F.L.Y.') && findSong('hit the quan')?.artist === 'iLoveMemphis' && findSong('river bishop briggs')?.year === 2016);
+    check('Swag Surf is Swag Surfin\', the famous hype song, however the artist is typed', ['swag surf', 'swag surf fly', 'swag surf - F.L.Y.', 'swag surfin by fast life yungstaz'].every((a) => findSong(a)?.title === "Swag Surfin'") && findSong('swag surf').fav && findSong('swag surf').tags.includes('hype'));
+    check('artists with initials match without the dots', findSong('whatever you like ti')?.artist === 'T.I.' && findSong('losing my religion rem')?.artist === 'R.E.M.');
     check('a title two built-in songs share isn\'t taken over by a learned song', builtInHasTitle('river') && findSong('river') === null && !builtInHasTitle('Some Obscure B-Side Nobody Knows'));
     check('the song list has 3,000+ songs', allSongs().length >= 3000, String(allSongs().length));
     r = await call(base, 'POST', '/api/judge', { body: { game: 'crowd', date: today, index: 7, answer: 'Hey Ya' } });
