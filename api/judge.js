@@ -6,6 +6,7 @@ import { AppError } from '../lib/errors.js';
 import { getStore } from '../lib/store.js';
 import { getGame, KEYS, VERDICT_TTL_SECONDS } from '../lib/games.js';
 import { addDays, todayIn } from '../lib/dates.js';
+import { canPreview } from '../lib/preview.js';
 import { askRaia } from '../lib/raia.js';
 import {
   PROMPTS_PER_DAY,
@@ -136,7 +137,8 @@ export async function POST(request) {
 
     const today = todayIn(cfg.timeZone);
     const date = String(body.date || '');
-    if (date !== today && date !== addDays(today, -1)) {
+    const preview = body.game === 'crowd' && canPreview(cfg, today, date, body.key);
+    if (date !== today && date !== addDays(today, -1) && !preview) {
       throw new AppError('wrong_date', 400, "That game has closed. Reload the page for today's prompts.");
     }
     if (body.game === 'crowd') return await judgeCrowd(store, cfg, request, body, date);

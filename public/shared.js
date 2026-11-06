@@ -15,6 +15,14 @@
   };
 
   const isPractice = (() => { try { return new URLSearchParams(location.search).has('practice'); } catch { return false; } })();
+  // An owner-only preview of an upcoming night: ?practice&preview=YYYY-MM-DD&key=ADMIN_SECRET.
+  const preview = (() => {
+    try {
+      const q = new URLSearchParams(location.search);
+      const date = q.get('preview') || '', key = q.get('key') || '';
+      return isPractice && /^\d{4}-\d{2}-\d{2}$/.test(date) && key ? { date, key } : null;
+    } catch { return null; }
+  })();
 
   function playerId() {
     let id = local.get(PLAYER_KEY);
@@ -190,8 +198,8 @@
 
   // Sends a finished result once (never for practice) and returns today's spread.
   async function submitResult(game, date, score) {
-    return api('/api/puzzle', { method: 'POST', body: { game, date, score, playerId: playerId(), ...(isPractice ? { practice: true } : {}) } });
+    return api('/api/puzzle', { method: 'POST', body: { game, date, score, playerId: playerId(), ...(isPractice ? { practice: true } : {}), ...(preview ? { key: preview.key } : {}) } });
   }
 
-  window.DC = { esc, local, isPractice, playerId, api, gate, openSignup, footerSignup, practiceBar, share, countdown, bars, submitResult };
+  window.DC = { esc, local, isPractice, preview, playerId, api, gate, openSignup, footerSignup, practiceBar, share, countdown, bars, submitResult };
 })();

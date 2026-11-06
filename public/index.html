@@ -245,6 +245,8 @@ dialog.howto::backdrop { background: rgba(0, 0, 0, 0.65); }
   const encoreReq = () => ({ encore: true, ...(data.puzzle.encore || { name: 'The whole crowd', who: 'Chanting for one more song', text: 'ONE MORE SONG! Close the night with the biggest song you\'ve got!' }) });
   const reqs = () => (S && S.encore ? [...data.puzzle.requests, encoreReq()] : data.puzzle.requests);
   const forceVip = DC.isPractice && new URLSearchParams(location.search).has('vip');
+  // ?practice&preview=YYYY-MM-DD&key=ADMIN_SECRET plays an upcoming night early (only for the site owner).
+  const preview = DC.preview;
   const vipIndex = () => (Number.isInteger(data.puzzle.vip) ? data.puzzle.vip : forceVip ? BASE() - 1 : -1);
   const streakAt = (i) => { let n = 0; for (let k = i; k >= 0; k -= 1) { const v = S.picks[k] && S.picks[k].verdict; if (v && v.tier === 'FLOOR_FILLER') n += 1; else break; } return n; };
   const streakMult = (n) => (n >= 3 ? 2 : n === 2 ? 1.5 : 1);
@@ -290,7 +292,8 @@ dialog.howto::backdrop { background: rgba(0, 0, 0, 0.65); }
   }
 
   function practiceHTML() {
-    return DC.isPractice ? '<div class="practice-bar"><p>Practice mode. Replay tonight as much as you like. Nothing here counts.</p><button class="btn btn-quiet btn-small" type="button" id="replay">Start over</button></div>' : '';
+    const note = preview ? `Preview of ${esc(preview.date)}. Only you can open this, and nothing here counts.` : 'Practice mode. Replay tonight as much as you like. Nothing here counts.';
+    return DC.isPractice ? `<div class="practice-bar"><p>${note}</p><button class="btn btn-quiet btn-small" type="button" id="replay">Start over</button></div>` : '';
   }
   function wirePractice() {
     const b = $('#replay');
@@ -395,7 +398,7 @@ dialog.howto::backdrop { background: rgba(0, 0, 0, 0.65); }
     p.status = 'pending';
     delete p.error;
     save();
-    const ask = () => DC.api('/api/judge', { method: 'POST', body: { game: 'crowd', date: S.date, index: i, answer: p.answer } });
+    const ask = () => DC.api('/api/judge', { method: 'POST', body: { game: 'crowd', date: S.date, index: i, answer: p.answer, ...(preview ? { key: preview.key } : {}) } });
     try {
       let v;
       try { v = await ask(); } catch (err) {
@@ -672,7 +675,7 @@ dialog.howto::backdrop { background: rgba(0, 0, 0, 0.65); }
 
   async function boot() {
     try {
-      data = await DC.api('/api/puzzle?game=crowd');
+      data = await DC.api(preview ? `/api/puzzle?game=crowd&date=${encodeURIComponent(preview.date)}&key=${encodeURIComponent(preview.key)}` : '/api/puzzle?game=crowd');
     } catch (err) {
       if (err.code === 'not_ready' && tries < 30) {
         tries += 1;

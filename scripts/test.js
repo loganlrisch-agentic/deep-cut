@@ -443,6 +443,21 @@ async function main() {
     r = await call(base, 'GET', `/api/admin/venue?key=${ADMIN}&date=${addDays(today, 5)}&room=boat`);
     check('a night further out saves the pick for later, and "boat" means the pirate ship', r.status === 200 && r.data.status === 'saved' && r.data.room === 'pirate');
 
+    console.log('Previewing an upcoming night');
+    r = await call(base, 'GET', `/api/puzzle?game=crowd&date=${tmrw}`);
+    check('a preview needs the key', r.status === 403 && r.data.error === 'no_preview');
+    r = await call(base, 'GET', `/api/puzzle?game=crowd&date=${addDays(today, 30)}&key=${ADMIN}`);
+    check('a preview can only look two weeks ahead', r.status === 403);
+    r = await call(base, 'GET', `/api/puzzle?game=crowd&date=${tmrw}&key=${ADMIN}`);
+    check('with the key, tomorrow loads early', r.status === 200 && r.data.date === tmrw && r.data.puzzle.scene === 'aquarium' && String(r.headers.get('cache-control')).includes('no-store'), JSON.stringify(r.data).slice(0, 200));
+    r = await call(base, 'POST', '/api/judge', { body: { game: 'crowd', date: tmrw, index: 0, answer: 'Mr. Brightside' } });
+    check('picks for a future night are refused without the key', r.status === 400 && r.data.error === 'wrong_date');
+    r = await call(base, 'POST', '/api/judge', { body: { game: 'crowd', date: tmrw, index: 0, answer: 'Mr. Brightside', key: ADMIN } });
+    // The test run has used up its per-connection judge limit by now, so a judge call may be rate limited; either way the date was accepted.
+    check('with the key, picks for the preview are accepted', (r.status === 200 && Boolean(r.data.tier)) || r.data.error === 'rate_limited', JSON.stringify(r.data));
+    r = await call(base, 'POST', '/api/puzzle', { body: { game: 'crowd', date: tmrw, score: 300, playerId: 'preview-player', practice: true, key: ADMIN } });
+    check('a finished preview is not counted', r.status === 200 && (r.data.scores?.total || 0) === 0, JSON.stringify(r.data));
+
     console.log('Static site');
     {
       const saved = process.env.CRON_GAMES;
