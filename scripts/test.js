@@ -458,7 +458,7 @@ async function main() {
       check('the home page plays the game in one window', home.includes('class="window"') && home.includes('id="stage"') && home.includes('id="view"') && home.includes("game=crowd"));
       check('the home page links to no other games', !/href="\/(deep-cut|rewind|lip-sync|throwback|crowd-control)\/"/.test(home) && !home.includes('moreGames'));
       check('the home page uses no gradients', !/gradient\(/.test(home));
-      check('the end screen ranks your points against every play', home.includes('Every set ever played') && home.includes('allTime') && !/Headliner|Banned for life/.test(home));
+      check('the end screen ranks your points against every play', home.includes('All sets') && home.includes('allTime') && !/Headliner|Banned for life/.test(home));
       check('sharing and practice point at the home page', home.includes('`${location.origin}/`') && home.includes("'/?practice'"));
     }
     r = await call(base, 'GET', '/?practice');

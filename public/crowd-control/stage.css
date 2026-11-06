@@ -956,7 +956,7 @@
 
 /* ---- Super yacht extras ---- */
 /* Out on the water, behind the deck: the rival party boat, dolphins, the megalodon's fin and the Coast Guard. */
-.v-back { position: absolute; inset: 0; z-index: 1; pointer-events: none; overflow: hidden; }
+.v-back { position: absolute; inset: 0; z-index: 1; pointer-events: none; overflow: hidden; clip-path: inset(3.6% 1.875% 65.4% 1.875%); } /* only the open water between the yacht's frame and its railing */
 .v-back .rival { position: absolute; left: 66%; top: 23.6%; width: 20cqw; }
 .v-back .rival svg, .v-back .cgboat svg, .v-back .dolphin svg, .v-back .chasefin svg { display: block; width: 100%; height: auto; }
 .rival .rg { animation: rgbop 0.5s ease-in-out infinite alternate; }

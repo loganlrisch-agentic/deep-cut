@@ -149,7 +149,7 @@ body { background-image: none; background-color: var(--w-bg); color: var(--w-ink
 .curve-plot { position: relative; }
 .curve svg { display: block; width: 100%; height: auto; overflow: visible; touch-action: pan-y; cursor: crosshair; }
 .curve .tick { fill: var(--w-soft); font: 400 13px var(--body); font-variant-numeric: tabular-nums; }
-.curve .you { fill: var(--w-ink); font: 700 15px var(--body); font-variant-numeric: tabular-nums; }
+.curve .you { fill: #1a0802; font: 700 13px var(--body); font-variant-numeric: tabular-nums; }
 .curve-tip { position: absolute; top: -6px; margin: 0; padding: 5px 9px; border-radius: 8px; background: #000; color: var(--w-ink); font-size: 13px; white-space: nowrap; pointer-events: none; }
 .curve-note { margin: 6px 0 0; font-size: 14px; color: var(--w-soft); }
 .bars .bar { background: #3a3a40; }
@@ -507,7 +507,7 @@ dialog.howto::backdrop { background: rgba(0, 0, 0, 0.65); }
       </div>
       <p class="rating" id="rank">${pending ? 'Still judging…' : 'Ranking your set…'}</p>
       ${ended >= 0 ? '<p class="ended-note">The crowd rioted and the venue shut the night down.</p>' : ''}
-      <section class="curve" id="curve" ${pending ? 'hidden' : ''} aria-labelledby="curve-title"><h3 id="curve-title">Every set ever played</h3><p class="curve-note">Loading…</p></section>
+      <section class="curve" id="curve" ${pending ? 'hidden' : ''} aria-labelledby="curve-title"><h3 id="curve-title">All sets</h3><p class="curve-note">Loading…</p></section>
       <div class="btns"><button class="btn" type="button" id="copy">Share</button><button class="btn btn-quiet" type="button" id="again">${DC.isPractice ? 'Play again' : 'Practice'}</button></div>
       <p class="copied" id="copied" role="status"></p>
       <ol class="setlist">${rows}</ol>
@@ -542,11 +542,11 @@ dialog.howto::backdrop { background: rgba(0, 0, 0, 0.65); }
       const rank = counts.reduce((sum, [k, n]) => sum + (k > score ? n : 0), 0) + 1;
       const top = Math.max(1, Math.ceil((rank / Math.max(of, 1)) * 100));
       standing = { rank, of: Math.max(of, 1), top };
-      $('#rank').textContent = `${DC.isPractice ? 'Would rank' : 'Ranked'} #${standing.rank.toLocaleString()} of ${standing.of.toLocaleString()} ${standing.of === 1 ? 'play' : 'plays'}`;
+      $('#rank').textContent = `${DC.isPractice ? 'Would rank' : 'Ranked'} #${standing.rank.toLocaleString()} of ${standing.of.toLocaleString()} ${standing.of === 1 ? 'set' : 'sets'}`;
       drawCurve($('#curve'), counts, score);
     } catch {
       $('#rank').textContent = `${num(score)} points`;
-      $('#curve').innerHTML = '<h3 id="curve-title">Every set ever played</h3><p class="curve-note">Scores couldn\'t be loaded. Reload to try again.</p>';
+      $('#curve').innerHTML = '<h3 id="curve-title">All sets</h3><p class="curve-note">Scores couldn\'t be loaded. Reload to try again.</p>';
     }
   }
 
@@ -555,7 +555,7 @@ dialog.howto::backdrop { background: rgba(0, 0, 0, 0.65); }
   function drawCurve(el, counts, mine) {
     el.hidden = false;
     // Drawn at the panel's real width, so the labels stay a readable size on phones.
-    const W = Math.max(280, Math.round(el.getBoundingClientRect().width) || 360), H = 178, top = 34, base = 146;
+    const W = Math.max(280, Math.round(el.getBoundingClientRect().width) || 360), H = 184, top = 46, base = 152;
     const n = counts.reduce((sum, [, c]) => sum + c, 0);
     const mean = n ? counts.reduce((sum, [k, c]) => sum + k * c, 0) / n : mine;
     const sd = n > 1 ? Math.sqrt(counts.reduce((sum, [k, c]) => sum + c * (k - mean) ** 2, 0) / (n - 1)) : 0;
@@ -576,19 +576,26 @@ dialog.howto::backdrop { background: rgba(0, 0, 0, 0.65); }
     const ticks = [];
     for (let t = Math.ceil(lo / step) * step; t <= hi; t += step) ticks.push(t);
     const mx = X(mine), my = Y(dens(mine));
-    const anchor = mx < 60 ? 'start' : mx > W - 60 ? 'end' : 'middle';
+    const curve = (list) => list.map(([v, d], i) => `${i ? 'L' : 'M'}${X(v).toFixed(1)},${Y(d).toFixed(1)}`).join(' ');
+    // Your marker: a ring on the curve, and a label pill above it that stays inside the chart.
+    const dotY = Math.max(top + 6, Math.min(my, base - 8));
+    const pillW = Math.round(`You · ${num(mine)}`.length * 8.2 + 22);
+    const pillX = Math.max(0, Math.min(W - pillW, mx - pillW / 2));
     const share = (v) => { const less = counts.reduce((sum, [k, c]) => sum + (k < v ? c : 0), 0); return n ? Math.round((less / n) * 100) : 0; };
     el.hidden = false;
-    el.innerHTML = `<h3 id="curve-title">Every set ever played</h3>
+    el.innerHTML = `<h3 id="curve-title">All sets</h3>
       <div class="curve-plot">
         <svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${n.toLocaleString()} counted sets, from ${num(Math.min(...counts.map(([k]) => k)))} to ${num(Math.max(...counts.map(([k]) => k)))} points. Yours, ${num(mine)} points, is marked.">
-          <path d="${area(pts)}" fill="#34343a"/>
-          ${below.length > 1 ? `<path d="${area(below)}" fill="#7a3216"/>` : ''}
-          <line x1="0" x2="${W}" y1="${base}" y2="${base}" stroke="rgba(255,255,255,0.18)" stroke-width="1"/>
+          ${ticks.map((t) => `<line x1="${X(t).toFixed(1)}" x2="${X(t).toFixed(1)}" y1="${top - 8}" y2="${base}" stroke="rgba(255,255,255,0.07)" stroke-width="1"/>`).join('')}
+          <path d="${area(pts)}" fill="rgba(255,255,255,0.05)"/>
+          ${below.length > 1 ? `<path d="${area(below)}" fill="rgba(255,255,255,0.13)"/>` : ''}
+          <path d="${curve(pts)}" fill="none" stroke="#ecebe5" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+          <line x1="0" x2="${W}" y1="${base}" y2="${base}" stroke="rgba(255,255,255,0.22)" stroke-width="1"/>
           ${ticks.map((t) => `<text x="${X(t).toFixed(1)}" y="${base + 20}" text-anchor="middle" class="tick">${num(t)}</text>`).join('')}
-          <line x1="${mx.toFixed(1)}" x2="${mx.toFixed(1)}" y1="${base}" y2="${(Math.min(my, base - 8) - 6).toFixed(1)}" stroke="#ff4d14" stroke-width="2.5" stroke-linecap="round"/>
-          <circle cx="${mx.toFixed(1)}" cy="${Math.min(my, base - 8).toFixed(1)}" r="5" fill="#ff4d14" stroke="#141416" stroke-width="2"/>
-          <text x="${mx.toFixed(1)}" y="${(Math.min(my, base - 8) - 16).toFixed(1)}" text-anchor="${anchor}" class="you">You · ${num(mine)}</text>
+          <line x1="${mx.toFixed(1)}" x2="${mx.toFixed(1)}" y1="${base}" y2="${(dotY - 7).toFixed(1)}" stroke="#ff4d14" stroke-width="2" stroke-dasharray="3 3"/>
+          <circle cx="${mx.toFixed(1)}" cy="${dotY.toFixed(1)}" r="5.5" fill="#141416" stroke="#ff4d14" stroke-width="3"/>
+          <rect x="${(pillX).toFixed(1)}" y="${(dotY - 38).toFixed(1)}" width="${pillW}" height="22" rx="11" fill="#ff4d14"/>
+          <text x="${(pillX + pillW / 2).toFixed(1)}" y="${(dotY - 22.5).toFixed(1)}" text-anchor="middle" class="you">You · ${num(mine)}</text>
           <line class="hair" x1="0" x2="0" y1="${top - 10}" y2="${base}" stroke="rgba(255,255,255,0.5)" stroke-width="1" visibility="hidden"/>
         </svg>
         <p class="curve-tip" hidden></p>
@@ -615,7 +622,7 @@ dialog.howto::backdrop { background: rgba(0, 0, 0, 0.65); }
   }
 
   function shareText() {
-    const rank = standing && !DC.isPractice ? `Ranked #${standing.rank.toLocaleString()} of ${standing.of.toLocaleString()} plays` : '';
+    const rank = standing && !DC.isPractice ? `Ranked #${standing.rank.toLocaleString()} of ${standing.of.toLocaleString()} sets` : '';
     return [`Crowd Control No. ${data.number} · ${num(total())} points${S.encore ? ' + encore' : ''}`, marks(), rank, DC.isPractice ? '' : `${location.origin}/`].filter(Boolean).join('\n');
   }
 
