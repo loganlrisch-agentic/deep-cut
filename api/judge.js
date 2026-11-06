@@ -63,6 +63,9 @@ async function spendJudgeCall(store, cfg, request, date) {
   if (used > cfg.judgeDailyCap) throw new AppError('judge_busy', 503, 'The judge has reached its limit for today. Try again tomorrow.');
 }
 
+// Bump this to drop saved verdicts on hand-written nights after a scoring change (FE!N became an anthem in v2).
+const SPECIAL_SCORING = 'v2';
+
 async function judgeCrowd(store, cfg, request, body, date) {
   const index = Number(body.index);
   // Index REQUESTS_PER_NIGHT is the encore.
@@ -78,7 +81,7 @@ async function judgeCrowd(store, cfg, request, body, date) {
   if (!req) throw new AppError('not_ready', 404, "Tonight's requests aren't available.");
   // A hand-written night can be edited after people try it (in a preview, say), so its saved verdicts are
   // tied to the request as written: change the request and its old verdicts no longer apply.
-  const version = record.source === 'special' ? `.${createHash('sha1').update(JSON.stringify(req)).digest('hex').slice(0, 8)}` : '';
+  const version = record.source === 'special' ? `.${createHash('sha1').update(`${SPECIAL_SCORING}:${JSON.stringify(req)}`).digest('hex').slice(0, 8)}` : '';
   const key = `cd:ccv2:${date}:${index}${version}:${norm}`;
   const saved = await store.cmd('GET', key);
   if (saved) return json({ ...JSON.parse(saved), cached: true });

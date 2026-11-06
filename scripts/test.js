@@ -216,6 +216,13 @@ async function main() {
     check('songs players named are on the list with the right artists', findSong('how much i feel')?.artist === 'Ambrosia' && findSong('no flocking')?.artist === 'Kodak Black' && findSong('swag surf')?.artist.startsWith('F.L.Y.') && findSong('hit the quan')?.artist === 'iLoveMemphis' && findSong('river bishop briggs')?.year === 2016);
     check('Swag Surf is Swag Surfin\', the famous hype song, however the artist is typed', ['swag surf', 'swag surf fly', 'swag surf - F.L.Y.', 'swag surfin by fast life yungstaz'].every((a) => findSong(a)?.title === "Swag Surfin'") && findSong('swag surf').fav && findSong('swag surf').tags.includes('hype'));
     check('artists with initials match without the dots', findSong('whatever you like ti')?.artist === 'T.I.' && findSong('losing my religion rem')?.artist === 'R.E.M.');
+    {
+      const fein = findSong('fein');
+      const W = (o) => cleanWant({ genres: [], decades: [], energy: null, tags: [], avoid: [], ...o });
+      check('fein is FE!N by Travis Scott, typed any way', fein?.title === 'FE!N' && findSong('FE!N') === fein && findSong('fein by travis scott') === fein && findSong('fien') === fein);
+      check('FE!N fills the floor for any high-energy request', [{ energy: 3 }, { tags: ['hype'] }, { tags: ['party'] }, { genres: ['country'], decades: ['1980s'], energy: 3 }].every((w) => scoreSong(fein, W(w))?.tier === 'FLOOR_FILLER'));
+      check('rags to riches and boys dont cry still mean the classics', findSong('rags to riches')?.artist === 'Tony Bennett' && findSong('boys dont cry')?.artist === 'The Cure');
+    }
     check('a title two built-in songs share isn\'t taken over by a learned song', builtInHasTitle('river') && findSong('river') === null && !builtInHasTitle('Some Obscure B-Side Nobody Knows'));
     check('the song list has 3,000+ songs', allSongs().length >= 3000, String(allSongs().length));
     r = await call(base, 'POST', '/api/judge', { body: { game: 'crowd', date: today, index: 7, answer: 'Hey Ya' } });
