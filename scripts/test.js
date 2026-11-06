@@ -5,7 +5,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { startMockRaia } from './mock-raia.js';
 import { findYearPrompts, parseExamples, parseVerdict } from '../lib/game-rules.js';
-import { sceneFor, parseCrowdVerdict, isVipNight, VIPS, localCrowdVerdict } from '../lib/puzzles/crowd.js';
+import { sceneFor, parseCrowdVerdict, isVipNight, VIPS, localCrowdVerdict, buildCrowdJudgePrompt } from '../lib/puzzles/crowd.js';
 import { addDays } from '../lib/dates.js';
 import { allSongs, cleanWant, findSong, scoreSong } from '../lib/songs/index.js';
 import crowdGame from '../lib/puzzles/crowd.js';
@@ -61,6 +61,7 @@ async function main() {
       DEV_AUTOSEED: '0',
       AUTO_GENERATE: process.env.TEST_AUTO_GENERATE || '0',
       CRON_GAMES: 'deepcut,crowd,lipsync,throwback,rewind',
+      SPECIAL_NIGHTS: '0', // so the room tests can use any date
       KV_REST_API_URL: '',
       KV_REST_API_TOKEN: '',
       UPSTASH_REDIS_REST_URL: '',
@@ -185,11 +186,14 @@ async function main() {
     check('a song that isn\'t in the list still goes to the judge', r.status === 200 && mock.prompts.length === before + 1);
     before = mock.prompts.length;
     r = await call(base, 'POST', '/api/judge', { body: { game: 'crowd', date: today, index: 3, answer: 'September' }, headers: { 'x-real-ip': '10.9.8.1' } });
-    check('a borderline pick still goes to the judge', r.status === 200 && mock.prompts.length === before + 1, JSON.stringify(r.data));
-    check('when the bank knows a borderline song, the judge is told which song it is', mock.prompts.some((p) => p.includes("Player's song: \"September\"") && p.includes('The site identified the song: "September - Earth, Wind & Fire" (1978)')));
+    check('a near miss from the song list is scored without the judge too', r.status === 200 && mock.prompts.length === before && ['SOLID_PICK', 'MIXED_REACTION', 'CLEARED_THE_FLOOR'].includes(r.data.tier), JSON.stringify(r.data));
+    check('a near miss says what the person wanted', /slow|asked for|wanted|hoping/i.test(r.data.reaction), r.data.reaction);
+    {
+      const p = buildCrowdJudgePrompt('A party', { name: 'Sam', who: 'Guest', text: 'Play a closer' }, 'September', '', { known: findSong('september') });
+      check('when the judge is asked about a song the list knows, it is told which song it is', p.includes('The site identified the song: "September - Earth, Wind & Fire" (1978)') && /^Tag the song: no$/m.test(p));
+    }
     console.log('Songs the judge tags');
     check('an unknown song asks the judge to tag it', mock.prompts.some((p) => p.includes("Player's song: \"Some Obscure B-Side Nobody Knows\"") && /^Tag the song: yes$/m.test(p)));
-    check('a song already in the list is not tagged again', mock.prompts.filter((p) => p.includes("Player's song: \"September\"")).every((p) => /^Tag the song: no$/m.test(p)));
     r = await call(base, 'GET', `/api/admin/songs?key=${ADMIN}&learned=1`);
     check('one judge description leaves the song pending', r.status === 200 && r.data.pending === 1 && r.data.active === 0 && r.data.songs[0].song === 'Some Obscure B-Side Nobody Knows - Mock Artist' && r.data.songs[0].genres.join() === 'pop', JSON.stringify(r.data));
     before = mock.prompts.length;
@@ -300,14 +304,22 @@ async function main() {
         check('players never see what a hand-written request wants', shown.requests.every((q) => !q.want && !q.exact && !q.lines));
         const exact = localCrowdVerdict(night.requests[4], "won't back down");
         check('the exact song asked for fills the floor without the judge', exact && exact.verdict.tier === 'FLOOR_FILLER' && exact.verdict.canonical === "I Won't Back Down - Tom Petty");
-        check('any other song for an exact request goes to the judge', localCrowdVerdict(night.requests[4], 'free fallin') === null);
+        const other = localCrowdVerdict(night.requests[4], 'mr brightside');
+        check('any other song for an exact request is at best a mixed reaction', other && other.verdict.tier === 'MIXED_REACTION' && other.verdict.reaction.includes('Back Down'), other && other.verdict.reaction);
         const W = (o) => cleanWant({ genres: [], decades: [], energy: null, tags: [], avoid: [], ...o });
         const near = scoreSong({ ...findSong('perfect ed sheeran'), energy: 2 }, W({ energy: 1, tags: ['romantic'] }));
         check('a song one energy step off that fits otherwise is a crowd pleaser', near && near.tier === 'CROWD_PLEASER');
-        check('two energy steps off still goes to the judge', scoreSong(findSong('hey ya'), W({ energy: 1, tags: ['romantic'] })) === null);
+        const far = scoreSong(findSong('hey ya'), W({ energy: 1, tags: ['romantic'] }));
+        check('two energy steps off is scored low without the judge', far && ['CLEARED_THE_FLOOR', 'MIXED_REACTION', 'TRAINWRECK'].includes(far.tier), JSON.stringify(far));
         const moodOnly = scoreSong(findSong('thriller'), W({ tags: ['spooky'] }));
         check('a famous song with the only mood asked for is a crowd pleaser', moodOnly && moodOnly.tier === 'CROWD_PLEASER');
-        check('a mood-only request still sends lesser-known songs to the judge', scoreSong({ ...findSong('thriller'), fav: false }, W({ tags: ['spooky'] })) === null);
+        const lesser = scoreSong({ ...findSong('thriller'), fav: false }, W({ tags: ['spooky'] }));
+        check('a lesser-known song with the only mood asked for is still a good pick', lesser && ['CROWD_PLEASER', 'SOLID_PICK'].includes(lesser.tier), JSON.stringify(lesser));
+        const offDecade = scoreSong(findSong('party in the usa'), W({ decades: ['2010s'], energy: 3, tags: ['party'] }));
+        check('a famous song one decade off is still a good pick', offDecade && ['CROWD_PLEASER', 'SOLID_PICK'].includes(offDecade.tier), JSON.stringify(offDecade));
+        const jazz = scoreSong(findSong('take five'), W({ energy: 1, tags: ['chill', 'romantic'] }));
+        check('smooth jazz for a smooth request is not punished', jazz && ['SOLID_PICK', 'MIXED_REACTION'].includes(jazz.tier), JSON.stringify(jazz));
+        check('a request with nothing described still goes to the judge', scoreSong(findSong('take five'), W({})) === null);
         check('the writer is never offered the stadium', !crowdGame.buildPrompt('2026-11-20', [], '').includes('stadium'));
       }
     }
