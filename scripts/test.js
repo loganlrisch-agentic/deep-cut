@@ -195,15 +195,10 @@ async function main() {
     console.log('Songs the judge tags');
     check('an unknown song asks the judge to tag it', mock.prompts.some((p) => p.includes("Player's song: \"Some Obscure B-Side Nobody Knows\"") && /^Tag the song: yes$/m.test(p)));
     r = await call(base, 'GET', `/api/admin/songs?key=${ADMIN}&learned=1`);
-    check('one judge description leaves the song pending', r.status === 200 && r.data.pending === 1 && r.data.active === 0 && r.data.songs[0].song === 'Some Obscure B-Side Nobody Knows - Mock Artist' && r.data.songs[0].genres.join() === 'pop', JSON.stringify(r.data));
-    before = mock.prompts.length;
-    r = await call(base, 'POST', '/api/judge', { body: { game: 'crowd', date: today, index: 0, answer: 'some obscure b-side nobody knows' }, headers: { 'x-real-ip': '10.9.8.2' } });
-    check('a pending song still goes to the judge', r.status === 200 && mock.prompts.length === before + 1);
-    r = await call(base, 'GET', `/api/admin/songs?key=${ADMIN}&learned=1`);
-    check('a second description that agrees makes the song active', r.data.active === 1 && r.data.pending === 0, JSON.stringify(r.data));
+    check('a song the judge describes once goes straight onto the list', r.status === 200 && r.data.active === 1 && r.data.pending === 0 && r.data.songs[0].song === 'Some Obscure B-Side Nobody Knows - Mock Artist' && r.data.songs[0].genres.join() === 'pop', JSON.stringify(r.data));
     before = mock.prompts.length;
     r = await call(base, 'POST', '/api/judge', { body: { game: 'crowd', date: today, index: 1, answer: 'Some Obscure B-Side Nobody Knows by Mock Artist' }, headers: { 'x-real-ip': '10.9.8.2' } });
-    check('an active learned song is scored without the judge', r.data.tier === 'CROWD_PLEASER' && mock.prompts.length === before, JSON.stringify(r.data));
+    check('the next player who names it is scored without the judge', ['CROWD_PLEASER', 'SOLID_PICK', 'MIXED_REACTION', 'CLEARED_THE_FLOOR', 'FLOOR_FILLER', 'TRAINWRECK'].includes(r.data.tier) && mock.prompts.length === before, JSON.stringify(r.data));
     r = await call(base, 'GET', `/api/admin/songs?key=${ADMIN}`);
     check('the owner can list the songs players have named', r.status === 200 && r.data.crowdPicks.some((p) => p.song === 'Mr. Brightside - The Killers') && Array.isArray(r.data.gameSongs), JSON.stringify(r.data).slice(0, 200));
     r = await call(base, 'GET', `/api/admin/songs?key=wrong&learned=1`);

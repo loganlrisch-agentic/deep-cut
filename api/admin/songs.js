@@ -1,8 +1,8 @@
 // Private song tools for the owner.
 //   GET /api/admin/songs?key=ADMIN_SECRET             every song players have named (from the verdict cache, which
 //                                                      keeps about 8 days) and every song the daily games have used
-//   GET /api/admin/songs?key=ADMIN_SECRET&learned=1   songs the judge has tagged: "active" ones are scored without the
-//                                                      judge; "pending" ones wait for a second judge call that agrees
+//   GET /api/admin/songs?key=ADMIN_SECRET&learned=1   songs the judge has tagged. Each is scored without the judge
+//                                                      from its first description ("unsure" ones never are)
 //   GET /api/admin/songs?key=ADMIN_SECRET&forget=ID   removes one learned song (IDs are in the learned list)
 import { getConfig } from '../../lib/config.js';
 import { AppError } from '../../lib/errors.js';
