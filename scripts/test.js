@@ -7,7 +7,7 @@ import { startMockRaia } from './mock-raia.js';
 import { findYearPrompts, parseExamples, parseVerdict } from '../lib/game-rules.js';
 import { sceneFor, parseCrowdVerdict, isVipNight, VIPS, localCrowdVerdict } from '../lib/puzzles/crowd.js';
 import { addDays } from '../lib/dates.js';
-import { allSongs, findSong } from '../lib/songs/index.js';
+import { allSongs, cleanWant, findSong, scoreSong } from '../lib/songs/index.js';
 import crowdGame from '../lib/puzzles/crowd.js';
 import { getConfig } from '../lib/config.js';
 
@@ -301,6 +301,13 @@ async function main() {
         const exact = localCrowdVerdict(night.requests[4], "won't back down");
         check('the exact song asked for fills the floor without the judge', exact && exact.verdict.tier === 'FLOOR_FILLER' && exact.verdict.canonical === "I Won't Back Down - Tom Petty");
         check('any other song for an exact request goes to the judge', localCrowdVerdict(night.requests[4], 'free fallin') === null);
+        const W = (o) => cleanWant({ genres: [], decades: [], energy: null, tags: [], avoid: [], ...o });
+        const near = scoreSong({ ...findSong('perfect ed sheeran'), energy: 2 }, W({ energy: 1, tags: ['romantic'] }));
+        check('a song one energy step off that fits otherwise is a crowd pleaser', near && near.tier === 'CROWD_PLEASER');
+        check('two energy steps off still goes to the judge', scoreSong(findSong('hey ya'), W({ energy: 1, tags: ['romantic'] })) === null);
+        const moodOnly = scoreSong(findSong('thriller'), W({ tags: ['spooky'] }));
+        check('a famous song with the only mood asked for is a crowd pleaser', moodOnly && moodOnly.tier === 'CROWD_PLEASER');
+        check('a mood-only request still sends lesser-known songs to the judge', scoreSong({ ...findSong('thriller'), fav: false }, W({ tags: ['spooky'] })) === null);
         check('the writer is never offered the stadium', !crowdGame.buildPrompt('2026-11-20', [], '').includes('stadium'));
       }
     }
