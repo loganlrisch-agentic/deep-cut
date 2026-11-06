@@ -953,3 +953,52 @@
 .vip-stadium .hd::after { content: ""; position: absolute; left: -0.35cqw; top: 0.6cqw; width: 0.6cqw; height: 0.9cqw; border-radius: 0.3cqw; background: #222; box-shadow: 0.25cqw 0.75cqw 0 -0.12cqw #222; }
 .vip-stadium .bd { background: #0021a5; box-shadow: inset 0 0.5cqw 0 #fa4616; }
 .vip-stadium .lg i { background: #c9c3b6; }
+
+/* ---- Super yacht extras ---- */
+/* Out on the water, behind the deck: the rival party boat, dolphins, the megalodon's fin and the Coast Guard. */
+.v-back { position: absolute; inset: 0; z-index: 1; pointer-events: none; overflow: hidden; }
+.v-back .rival { position: absolute; left: 66%; top: 23.6%; width: 20cqw; }
+.v-back .rival svg, .v-back .cgboat svg, .v-back .dolphin svg, .v-back .chasefin svg { display: block; width: 100%; height: auto; }
+.rival .rg { animation: rgbop 0.5s ease-in-out infinite alternate; }
+@keyframes rgbop { to { transform: translateY(-0.6px); } }
+.venue.dead .rival .rg { animation-duration: 0.25s; }
+.rival .rwake { animation: twinkle 0.8s ease-in-out infinite alternate; }
+.v-back .dolphin { position: absolute; width: 5cqw; }
+.v-back .chasefin { position: absolute; top: 31.2%; width: 3cqw; }
+.v-back .swimmer { position: absolute; font-size: 2.2cqw; line-height: 1; transform: translate(-50%, -50%); }
+.v-back .cgboat { position: absolute; left: 62%; top: 24.2%; width: 17cqw; }
+.cgboat .lb { animation: lbflash 0.5s steps(1) infinite; }
+.cgboat .lb.b { animation-delay: -0.25s; }
+@keyframes lbflash { 0% { opacity: 1; } 50% { opacity: 0.15; } }
+
+/* The champagne tower: one row per good pick, a bottle pouring on top at full height, and a fall on a trainwreck. */
+.prop.ctower { width: 9cqw; }
+.prop.ctower svg { display: block; width: 100%; height: auto; transform-origin: 50% 100%; }
+.ctower .lvl { opacity: 0; transform: translateY(-3px); transition: opacity 0.4s ease, transform 0.4s cubic-bezier(.2, .9, .3, 1.3); }
+.ctower.lv-1 .l1, .ctower.lv-2 .l2, .ctower.lv-3 .l3, .ctower.lv-4 .l4, .ctower.lv-5 .l5, .ctower.lv-6 .l6 { opacity: 1; transform: none; }
+.ctower .pour { stroke-dasharray: 2 1.2; animation: pour 0.5s linear infinite; }
+@keyframes pour { to { stroke-dashoffset: -3.2; } }
+.ctower.topple svg { animation: topple 1.2s ease-in forwards; }
+@keyframes topple { 0% { transform: none; } 25% { transform: rotate(-8deg); } 100% { transform: translate(30%, 18%) rotate(78deg); opacity: 0; } }
+
+/* The hot tub. */
+.prop.tub { width: 12cqw; }
+.prop.tub svg { display: block; width: 100%; height: auto; overflow: visible; }
+.tub .th { transform-box: fill-box; animation: bob 1.6s ease-in-out infinite alternate; transition: opacity 0.8s ease, transform 0.8s ease; }
+.venue.hype .tub .th { animation-duration: 0.45s; }
+.venue.dead .tub .th { opacity: 0; transform: translate(0, -5px); animation: none; }
+.tub .bub { transform-box: fill-box; animation: bub 1.4s ease-in infinite; }
+@keyframes bub { from { transform: translateY(0); opacity: 0.9; } to { transform: translateY(-3.5px); opacity: 0; } }
+.tub .drops circle { opacity: 0; transform-box: fill-box; }
+.tub.splash .drops circle { animation: tubsplash 0.8s ease-out 2; }
+@keyframes tubsplash { 0% { opacity: 1; transform: translate(0, 0); } 50% { opacity: 1; transform: translate(var(--dx), -8px); } 100% { opacity: 0; transform: translate(calc(var(--dx) * 2), 2px); } }
+
+/* The captain. */
+.p.captain .acc { display: block; top: -0.7cqw; width: 2.5cqw; height: 1.1cqw; border-radius: 0.9cqw 0.9cqw 0.15cqw 0.15cqw; background: #f4f1ea; box-shadow: inset 0 -0.35cqw 0 #111; }
+.p.captain .bd { box-shadow: inset 0 0.35cqw 0 #c9a24a; }
+
+/* The skyscraper top across the water follows the crowd: dim when the floor is empty, orange when it's on fire. */
+.scene-yacht:is(.mood-0, .mood-1) .deco-top { animation: none; fill: #3f5585; }
+.scene-yacht.mood-3 .deco-top { animation: none; fill: #ffd23f; }
+.scene-yacht.mood-4 .deco-top { animation: decohot 0.7s steps(1) infinite; }
+@keyframes decohot { 0% { fill: #ff4d14; } 50% { fill: #ffd23f; } }

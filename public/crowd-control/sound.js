@@ -192,6 +192,53 @@
       o.stop(s + 0.9);
     });
   }
+  // A big ship's horn: two low notes together, swelling in and fading out.
+  function horn() {
+    if (!on || !setup()) return;
+    const t = ctx.currentTime;
+    const lp = ctx.createBiquadFilter();
+    lp.type = 'lowpass';
+    lp.frequency.value = 700;
+    lp.connect(master);
+    [110, 138.6].forEach((f) => {
+      const o = ctx.createOscillator();
+      const g = ctx.createGain();
+      o.type = 'sawtooth';
+      o.frequency.value = f;
+      g.gain.setValueAtTime(0.0001, t);
+      g.gain.exponentialRampToValueAtTime(0.22, t + 0.12);
+      g.gain.setValueAtTime(0.22, t + 1.1);
+      g.gain.exponentialRampToValueAtTime(0.0001, t + 1.5);
+      o.connect(g).connect(lp);
+      o.start(t);
+      o.stop(t + 1.6);
+    });
+  }
+  // Glasses clinking (a level on the champagne tower) or smashing (when it falls).
+  function glass(smash = false) {
+    if (!on || !setup()) return;
+    const t = ctx.currentTime;
+    const notes = smash ? [2637, 3136, 2349, 3520, 2793, 3951] : [2637, 3520];
+    notes.forEach((f, k) => {
+      const o = ctx.createOscillator();
+      const g = ctx.createGain();
+      const s = t + k * (smash ? 0.045 : 0.09);
+      o.type = 'sine';
+      o.frequency.value = f;
+      env(g, s, smash ? 0.08 : 0.06, 0.002, 0.35);
+      o.connect(g).connect(master);
+      o.start(s);
+      o.stop(s + 0.5);
+    });
+    if (smash) {
+      const g = ctx.createGain();
+      env(g, t, 0.2, 0.005, 0.4);
+      const hp = ctx.createBiquadFilter();
+      hp.type = 'highpass';
+      hp.frequency.value = 3000;
+      noise(t, 0.5).connect(hp).connect(g).connect(master);
+    }
+  }
   function riser() {
     if (!on || !setup()) return;
     const t = ctx.currentTime;
@@ -229,7 +276,7 @@
       else if (tier === 'TRAINWRECK') { scratch(); setTimeout(aww, 350); }
       else if (tier === 'RIOT') { scratch(); setTimeout(siren, 400); }
     },
-    cheer, scratch, fanfare, riser,
+    cheer, scratch, fanfare, riser, horn, glass, siren,
     chant() { cheer(0.7); setTimeout(() => cheer(0.8), 700); setTimeout(() => cheer(1), 1400); },
   };
   document.addEventListener('visibilitychange', () => { if (document.hidden) stopBeat(); else if (on && ctx) startBeat(); });

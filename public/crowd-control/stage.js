@@ -1043,11 +1043,215 @@
         };
       },
       yacht() {
+        // Things out on the water sit behind the deck and the people: a rival party boat, dolphins, the Coast Guard.
+        const back = document.createElement('div');
+        back.className = 'v-back';
+        venue.querySelector('.v-art').after(back);
+        const guests = ['#ff6f91', '#ffd166', '#7ad7ff', '#f4f1ea', '#a3e635', '#ff9f1c'];
+        const rival = document.createElement('div');
+        rival.className = 'rival';
+        rival.innerHTML = `<svg viewBox="0 0 60 22" aria-hidden="true">
+          <path d="M8 13 L5 9 H18 L22 5 H44 L48 9 H57 L52 17 H12 Z" fill="#f4f1ea"/><path d="M10 15 H53 L52 17 H12 Z" fill="#c8102e"/>
+          <rect x="24" y="6" width="18" height="3" rx="0.6" fill="#1d2b53"/>
+          <path d="M6 9 Q31 5 57 9" stroke="#333" stroke-width="0.25" fill="none"/>${[...Array(9)].map((_, i) => `<circle class="bulb" style="animation-delay:${-i * 0.3}s" cx="${8 + i * 6}" cy="${8.4 - Math.sin((i / 8) * Math.PI) * 1.4}" r="0.55" fill="#fff6c4"/>`).join('')}
+          ${[0, 1, 2, 3, 4, 5].map((i) => `<g class="rg" style="animation-delay:${-i * 0.17}s"><rect x="${11 + i * 6.6}" y="${i % 2 ? 5.6 : 6.2}" width="2.2" height="3.4" rx="0.8" fill="${guests[i]}"/><circle cx="${12.1 + i * 6.6}" cy="${i % 2 ? 4.8 : 5.4}" r="1" fill="#e8b48e"/></g>`).join('')}
+          <path class="rwake" d="M54 17 q4 -1 6 1 q-3 0 -6 0z M50 18 q6 -1 10 1" stroke="#e6f4ff" stroke-width="0.4" fill="#e6f4ff" opacity="0.8"/></svg>`;
+        back.appendChild(rival);
+        const DRIFT = 42000;
+        let driftAnim = null;
+        if (!calm()) {
+          driftAnim = rival.animate([{ left: '108%' }, { left: '-32%' }], { duration: DRIFT, iterations: Infinity });
+          driftAnim.currentTime = r() * DRIFT;
+        } else rival.style.left = '66%';
+        const rivalLeft = () => (driftAnim ? 108 - 140 * ((driftAnim.currentTime % DRIFT) / DRIFT) : 66);
+        // Brings the rival boat into view if it has drifted off, then calls back with where it is.
+        function rivalInView(then) {
+          if (!driftAnim) { then(rivalLeft()); return; }
+          const x = rivalLeft();
+          if (x > 12 && x < 78) { then(x); return; }
+          driftAnim.currentTime = ((108 - 104) / 140) * DRIFT;
+          driftAnim.playbackRate = 9;
+          later(() => { driftAnim.playbackRate = 1; then(rivalLeft()); }, 1300);
+        }
+
+        // The champagne tower: a level for every good pick, so a hot streak builds it tall. A trainwreck knocks it down.
+        const row = (n, y) => [...Array(n)].map((_, i) => { const x = 15 - (n - 1) * 2.6 + i * 5.2; return `<g><path d="M${x - 2.3} ${y - 3.6} q2.3 2.6 4.6 0z" fill="#f6d36b"/><path d="M${x - 2.4} ${y - 3.7} h4.8" stroke="#f4f6fa" stroke-width="0.35"/><line x1="${x}" y1="${y - 2.4}" x2="${x}" y2="${y - 0.3}" stroke="#e6ecf2" stroke-width="0.4"/><line x1="${x - 1}" y1="${y - 0.2}" x2="${x + 1}" y2="${y - 0.2}" stroke="#e6ecf2" stroke-width="0.4"/></g>`; }).join('');
+        const tower = prop('ctower', 80, 52, `<svg viewBox="0 0 30 42" aria-hidden="true">
+          <rect x="3" y="38" width="24" height="1.4" rx="0.4" fill="#e6ecf2"/><rect x="5" y="39.4" width="1" height="2.6" fill="#c9d3de"/><rect x="24" y="39.4" width="1" height="2.6" fill="#c9d3de"/>
+          <g class="lvl l1">${row(5, 38)}</g><g class="lvl l2">${row(4, 33.6)}</g><g class="lvl l3">${row(3, 29.2)}</g><g class="lvl l4">${row(2, 24.8)}</g><g class="lvl l5">${row(1, 20.4)}</g>
+          <g class="lvl l6"><g transform="rotate(-38 15 10)"><rect x="13.4" y="2" width="3.2" height="9" rx="1" fill="#1f4a2a"/><rect x="14.2" y="-0.6" width="1.6" height="3" fill="#1f4a2a"/><rect x="13.4" y="5" width="3.2" height="2.4" fill="#f4f1ea"/></g><path class="pour" d="M19.6 9.6 q-1 3 -4.4 6.4" stroke="#f6d36b" stroke-width="0.7" fill="none"/></g>
+        </svg>`);
+        let level = 0;
+        function setLevel(n, { show = true } = {}) {
+          const grew = n > level;
+          level = Math.max(0, Math.min(6, n));
+          for (let k = 1; k <= 6; k += 1) tower.classList.toggle(`lv-${k}`, level >= k);
+          if (grew && show && !calm()) { burst('✨', 80, 40 - level * 2.2); snd('glass', false); }
+        }
+        function topple() {
+          if (calm() || level === 0) { setLevel(0); return; }
+          level = 0;
+          tower.classList.add('topple');
+          // Cleared when the fall ends (an event, so a new request can't leave it half-fallen).
+          tower.querySelector('svg').addEventListener('animationend', () => { tower.classList.remove('topple'); if (level === 0) setLevel(0); }, { once: true });
+          snd('glass', true);
+          later(() => { callout('CRASH!', 80, 30, 1400); burst('🥂', 78, 48); burst('💥', 83, 46); }, 350);
+        }
+
+        // The hot tub: people splash on big moments and climb out when the music dies.
+        const heads = [['#e8b48e', '#1b1410'], ['#a86b43', '#151515'], ['#f6dcc6', '#e2c071'], ['#c98d62', '#3a2516']];
+        const tub = prop('tub', 17, 57, `<svg viewBox="0 0 40 18" aria-hidden="true">
+          <ellipse cx="20" cy="10" rx="19.5" ry="7.6" fill="#e8e1d4"/><ellipse cx="20" cy="9.4" rx="16.6" ry="5.6" fill="#38b6e8"/>
+          ${heads.map(([sk, hr], k) => `<g class="th" style="animation-delay:${-k * 0.4}s"><circle cx="${9 + k * 7.4}" cy="${8.4 + (k % 2) * 1.4}" r="2" fill="${sk}"/><path d="M${7 + k * 7.4} ${7.8 + (k % 2) * 1.4} a2 2 0 0 1 4 0z" fill="${hr}"/></g>`).join('')}
+          <ellipse cx="20" cy="11.6" rx="16.6" ry="3.2" fill="#38b6e8" opacity="0.92"/>
+          ${[...Array(7)].map((_, k) => `<circle class="bub" style="animation-delay:${(-k * 0.37).toFixed(2)}s" cx="${7 + k * 4.4}" cy="11.4" r="0.6" fill="#e6f7ff"/>`).join('')}
+          <g class="drops">${[...Array(8)].map((_, k) => `<circle cx="${8 + k * 3.4}" cy="7" r="0.7" fill="#9fdcff" style="--dx:${(k - 3.5) * 1.6}px"/>`).join('')}</g>
+        </svg>`);
+        function splash() { tub.classList.remove('splash'); void tub.offsetWidth; tub.classList.add('splash'); later(() => tub.classList.remove('splash'), 1600); }
+
+        // The captain, up by the bridge. He blasts the horn on a floor filler.
+        const captain = extra('captain', 84.5, 46.5, { clothes: '#f4f1ea' });
+        function hornBlast() {
+          snd('horn');
+          say(captain, 'HOOOONK! 📯', 1800);
+        }
+
+        // Dolphins leap out of the water on a floor filler. On a bad pick the megalodon's fin chases them off.
+        const DOLPHIN = '<svg viewBox="0 0 20 9" aria-hidden="true"><path d="M1 6 Q6 0 14 2 L17 0.6 L16.4 3 Q19 4 19.6 5.4 L16.6 5.2 Q12 8 6 7 L3.6 8.6 L4 6.6Z" fill="#7d93a8"/><path d="M6 6.4 Q11 7.4 16 5" stroke="#c9d6e2" stroke-width="0.6" fill="none"/><circle cx="15.6" cy="3.6" r="0.35" fill="#111"/></svg>';
+        function dolphin(x0, dx, delay, ms = 1400) {
+          const d = document.createElement('i');
+          d.className = 'dolphin tmp';
+          d.innerHTML = DOLPHIN;
+          back.appendChild(d);
+          fxAnims.push(d.animate([
+            { left: `${x0}%`, top: '33%', transform: 'rotate(-35deg)', opacity: 0 },
+            { opacity: 1, offset: 0.1 },
+            { left: `${x0 + dx / 2}%`, top: '22%', transform: 'rotate(0deg)', offset: 0.5 },
+            { left: `${x0 + dx}%`, top: '33.5%', transform: 'rotate(40deg)', opacity: 1, offset: 0.92 },
+            { left: `${x0 + dx}%`, top: '34%', transform: 'rotate(45deg)', opacity: 0 },
+          ], { duration: ms, delay, easing: 'linear', fill: 'both' }));
+          later(() => { d.remove(); burst('💦', x0 + dx + 2, 32); }, delay + ms);
+        }
+        function dolphinShow() { for (let k = 0; k < 3; k += 1) dolphin(18 + k * 22 + r() * 8, 9 + r() * 4, k * 380 + r() * 200); }
+        function dolphinsFlee() {
+          for (let k = 0; k < 3; k += 1) dolphin(8 + k * 7, 20, 300 + k * 260, 1100);
+          const fin = document.createElement('i');
+          fin.className = 'chasefin tmp';
+          fin.innerHTML = '<svg viewBox="-4 -7 14 8" aria-hidden="true"><path d="M0 0 q2 -5 6 -6.4 q-1.4 3 0 6.4z" fill="#3d4a57"/><path d="M-3 0.3 q6 -1 12 0" stroke="#bfe3ff" stroke-width="0.25" fill="none"/></svg>';
+          back.appendChild(fin);
+          fxAnims.push(fin.animate([{ left: '-6%' }, { left: '72%' }], { duration: 2600, delay: 200, easing: 'ease-in', fill: 'both' }));
+          later(() => fin.remove(), 2900);
+          later(() => callout('🦈 !!', 30, 22, 1200), 900);
+        }
+
+        // People from the rival boat dive in and swim over to the better party.
+        const boarders = [];
+        function boardersSwimOver() {
+          rivalInView((bx) => {
+            const from = Math.max(8, Math.min(88, bx + 10));
+            burst('🤿', from, 30);
+            callout('WE’RE COMING OVER!', Math.max(16, Math.min(84, from)), 18, 1800);
+            for (let k = 0; k < 3; k += 1) {
+              const to = 26 + r() * 48;
+              const sw = document.createElement('i');
+              sw.className = 'swimmer tmp';
+              sw.textContent = '🏊';
+              back.appendChild(sw);
+              fxAnims.push(sw.animate([{ left: `${from + k * 3}%`, top: '31%' }, { left: `${to}%`, top: '33.5%' }], { duration: 2200, delay: 300 + k * 250, easing: 'ease-in-out', fill: 'both' }));
+              later(() => {
+                sw.remove();
+                if (boarders.length >= 6) return;
+                const b = person({ clothes: pick(r, guests), skin: pick(r, SKIN), hair: pick(r, HAIR), extra: 'boarder' });
+                boarders.push(b);
+                place(b, to, 43.5);
+                say(b, pick(r, ['WOOO!', 'Way better!', '🥂', 'Hi!']), 1400);
+                const spot = { x: 26 + r() * 48, y: 54 + r() * 30 };
+                move(b, spot.x, spot.y, { speed: 26, delay: 300, then: 'dance' });
+              }, 2600 + k * 250);
+            }
+          });
+        }
+        function rivalLaughs() {
+          rivalInView((bx) => {
+            const x = Math.max(10, Math.min(86, bx + 10));
+            callout('HAHAHA!', x, 18, 2200);
+            for (let k = 0; k < 4; k += 1) later(() => burst(pick(r, ['😂', '🤣', '😂']), x - 6 + r() * 12, 24 + r() * 4), 300 + k * 240);
+          });
+        }
+
+        // The Coast Guard shows up if the night ends in a riot.
+        const cg = document.createElement('div');
+        cg.className = 'cgboat';
+        cg.hidden = true;
+        cg.innerHTML = `<svg viewBox="0 0 50 20" aria-hidden="true"><path d="M4 12 L2 8 H20 L24 3 H38 L40 8 H48 L44 16 H8 Z" fill="#f4f1ea"/><path d="M12 9 L18 15 H22 L16 9Z" fill="#ff5a26"/><path d="M16 9 L22 15 H24 L18 9Z" fill="#1d3b6e"/><rect x="26" y="4.4" width="10" height="2.6" rx="0.5" fill="#1d2b53"/><rect class="lb r" x="28" y="0.6" width="2.6" height="2" rx="0.6" fill="#ff2e2e"/><rect class="lb b" x="31.4" y="0.6" width="2.6" height="2" rx="0.6" fill="#2e7dff"/></svg>`;
+        back.appendChild(cg);
+        function coastGuard(instant = false) {
+          cg.hidden = false;
+          cg.style.left = '62%';
+          if (instant || calm()) return;
+          fxAnims.push(cg.animate([{ left: '110%' }, { left: '62%' }], { duration: 2600, delay: 1200, easing: 'cubic-bezier(.2,.7,.3,1)', fill: 'both' }));
+          later(() => { snd('siren'); callout('COAST GUARD! 🚨', 72, 18, 2600); }, 2400);
+        }
+
         return {
           mob: false,
           cheers: ['🥂', 'YES!', '💸', 'WOOO!'],
-          filler() { rain('bill', 40); for (let k = 0; k < 6; k += 1) later(() => burst(pick(r, ['🍾', '🥂', '✨']), 12 + r() * 76, 40 + r() * 30), 200 + k * 260); later(() => callout('MAKE IT RAIN!', 50, 10, 2000), 300); },
-          wreck() { megalodon(); },
+          tier(t) {
+            if (t === 'FLOOR_FILLER' || t === 'CROWD_PLEASER' || t === 'SOLID_PICK') setLevel(level + 1);
+            else if ((t === 'MIXED_REACTION' || t === 'CLEARED_THE_FLOOR') && !calm()) dolphinsFlee();
+          },
+          filler() {
+            rain('bill', 40);
+            for (let k = 0; k < 6; k += 1) later(() => burst(pick(r, ['🍾', '🥂', '✨']), 12 + r() * 76, 40 + r() * 30), 200 + k * 260);
+            later(() => callout('MAKE IT RAIN!', 50, 10, 2000), 300);
+            later(hornBlast, 500);
+            later(splash, 200);
+            later(dolphinShow, 700);
+            later(boardersSwimOver, 1400);
+          },
+          // On a trainwreck, the megalodon attacks, people jump overboard, the tower falls and the rival boat laughs.
+          wreck() {
+            megalodon();
+            topple();
+            later(() => callout('MAN OVERBOARD!', 78, 26, 2400), 600);
+            later(rivalLaughs, 1800);
+            boarders.splice(0).forEach((b, k) => move(b, b.x < 50 ? -8 : 108, 60 + k * 5, { run: true, speed: 60, delay: k * 90, then: 'idle' }));
+          },
+          // Some people dive over the railing; the rest run for it.
+          flee(c, k) {
+            if (k % 3) {
+              const out = { x: exitFor(c.x).x, y: Math.max(48, Math.min(96, c.y + (r() - 0.5) * 10)) };
+              move(c, out.x, out.y, { run: true, speed: 55 + r() * 20, delay: 80 + r() * 300, then: 'idle' });
+              return out;
+            }
+            const x = Math.max(8, Math.min(92, c.x + (r() - 0.5) * 20)), y = 45.5;
+            const delay = 80 + k * 50;
+            move(c, x, y, { run: true, speed: 60, delay, then: 'idle' });
+            const t = delay + (Math.hypot(x - c.x, (y - c.y) * 0.625) / 60) * 1000;
+            later(() => {
+              c.el.querySelector('.pb').animate([{ transform: 'none', opacity: 1 }, { transform: 'translateY(-120%) rotate(-20deg)', opacity: 1, offset: 0.5 }, { transform: 'translateY(-40%) rotate(-40deg) scale(0.6)', opacity: 0 }], { duration: 700, easing: 'ease-out' }).onfinish = () => { const out = exitFor(c.x); place(c, out.x, out.y); };
+              later(() => burst('💦', x, 38), 450);
+            }, t + 100);
+            return exitFor(x);
+          },
+          riot() {
+            topple();
+            coastGuard();
+            boarders.splice(0).forEach((b, k) => move(b, b.x < 50 ? -8 : 108, 60 + k * 5, { run: true, speed: 60, delay: k * 90, then: 'idle' }));
+          },
+          // On a reload: rebuild the tower from the picks so far, and park the Coast Guard if the night rioted.
+          sync(picks) {
+            let n = 0;
+            picks.forEach((pk) => {
+              const t = pk && pk.verdict && pk.verdict.tier;
+              if (t === 'FLOOR_FILLER' || t === 'CROWD_PLEASER' || t === 'SOLID_PICK') n += 1;
+              if (t === 'TRAINWRECK' || t === 'RIOT') n = 0;
+            });
+            setLevel(n, { show: false });
+            boarders.splice(0).forEach((b) => b.el.remove());
+            if (picks.some((pk) => pk && pk.verdict && pk.verdict.tier === 'RIOT')) coastGuard(true);
+            else cg.hidden = true;
+          },
         };
       },
       house() {
@@ -1131,6 +1335,7 @@
 
     function clearFx() {
       fx.innerHTML = '';
+      venue.querySelectorAll('.v-back .tmp').forEach((el) => el.remove());
       fxAnims.forEach((a) => a.cancel());
       fxAnims = [];
       venue.classList.remove('panic', 'scratch', 'riot', 'filler', 'boarding', 'departing', 'kraken', 'meg-up', 'meg-chomp', 'quake');
@@ -1368,6 +1573,7 @@
         venue.classList.toggle('blackout', rioted);
         venue.classList.toggle('scarred', picks.some((pk) => pk && pk.verdict && pk.verdict.tier === 'TRAINWRECK'));
         setEnergy(e, { instant: true });
+        if (kit.sync) kit.sync(picks);
         reqs.forEach((p) => p.el.remove());
         reqs.clear();
         picks.forEach((pk, i) => {
@@ -1408,6 +1614,8 @@
       react(i, tier, newEnergy) {
         venue.classList.remove('scratch');
         snd('reaction', tier);
+        // Rooms can track the night as it goes (the yacht's champagne tower). Runs even with reduced motion.
+        if (kit.tier) kit.tier(tier);
         const p = reqs.get(i);
         if (tier === 'TRAINWRECK') return this.trainwreck(p, i, newEnergy);
         if (tier === 'RIOT') return this.riot(p, i);
@@ -1497,6 +1705,7 @@
         if (p) { present.push(p); p.el.classList.remove('current'); }
         const spots = Array.from({ length: 14 }, (_, k) => ({ x: 26 + (k % 7) * 8 + (r() - 0.5) * 3, y: 50 + Math.floor(k / 7) * 8 + r() * 2 }));
         const yells = ['😡', 'BOO!', '🤬', 'GET HIM!', 'HOW DARE YOU', 'GET OUT!', 'NOPE!', ...(kit.yells || [])];
+        if (kit.riot) kit.riot();
         if (calm()) { venue.classList.add('wrecked', 'blackout'); setEnergy(0, { instant: true }); return; }
         present.forEach((c, k) => {
           const spot = spots[k % spots.length];
