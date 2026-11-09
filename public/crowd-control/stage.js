@@ -279,9 +279,10 @@
       let out = '';
       for (let wy = y0; wy < y1; wy += dy) for (let wx = x0; wx < x1 - w; wx += dx) {
         const v = r();
-        if (v > on) continue;
+        if (v > Math.min(0.9, on * 1.8)) continue;
         const flick = v < 0.05;
-        out += `<rect class="rw${flick ? ' flick' : ''}" style="--d:${((wy - y0) * 0.04 + r() * 0.5).toFixed(2)}s${flick ? `;animation-delay:${(-r() * 9).toFixed(1)}s` : ''}" x="${wx.toFixed(1)}" y="${wy.toFixed(1)}" width="${w}" height="${h}" fill="${color}" opacity="0.85"/>`;
+        // --t: how late in the night this window switches on (see the rooftop kit).
+        out += `<rect class="rw${flick ? ' flick' : ''}" style="--t:${r().toFixed(2)};--d:${((wy - y0) * 0.04 + r() * 0.5).toFixed(2)}s${flick ? `;animation-delay:${(-r() * 9).toFixed(1)}s` : ''}" x="${wx.toFixed(1)}" y="${wy.toFixed(1)}" width="${w}" height="${h}" fill="${color}" opacity="0.85"/>`;
       }
       return out;
     };
@@ -356,9 +357,10 @@
       <radialGradient id="sunhalo"><stop offset="0" stop-color="#ffb36b" stop-opacity="0.55"/><stop offset="1" stop-color="#ffb36b" stop-opacity="0"/></radialGradient>
       <linearGradient id="glassg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ff9f7a"/><stop offset="0.18" stop-color="#5a4a8a"/><stop offset="1" stop-color="#16203f"/></linearGradient>
       <linearGradient id="beamg" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="#fff" stop-opacity="0.55"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient></defs>
-      <rect width="160" height="42" fill="url(#dusk)"/>${stars(r, 18, 13)}
-      <circle cx="56" cy="25" r="22" fill="url(#sunhalo)"/><circle cx="56" cy="25" r="9" fill="url(#sung)"/>
-      ${[26.5, 29, 31.2, 33].map((y, i) => `<rect x="46" y="${y - 3}" width="20" height="${0.5 + i * 0.25}" fill="#c2476a" opacity="0.8"/>`).join('')}
+      <clipPath id="abovehz"><rect x="0" y="-20" width="160" height="56"/></clipPath>
+      <rect width="160" height="42" fill="url(#dusk)"/><rect class="rt-night" width="160" height="42" fill="#0a0620"/><g class="rt-stars">${stars(r, 26, 16)}</g>
+      <g clip-path="url(#abovehz)"><g class="rt-sun"><circle class="rt-halo" cx="56" cy="25" r="22" fill="url(#sunhalo)"/><circle cx="56" cy="25" r="9" fill="url(#sung)"/>
+      ${[26.5, 29, 31.2, 33].map((y, i) => `<rect x="46" y="${y - 3}" width="20" height="${0.5 + i * 0.25}" fill="#c2476a" opacity="0.8"/>`).join('')}</g></g>
       ${beam(1, 24)}${beam(2, 92)}${beam(3, 128)}${blimp}${plane(1)}${plane(2)}
       ${far}${mid}${deco}${tank}${board}${glass}
       <rect y="34" width="160" height="8" fill="#ffffff" opacity="0.1"/><line x1="0" y1="34" x2="160" y2="34" stroke="#d8d4e8" stroke-width="0.6"/>
@@ -1187,7 +1189,18 @@
       // Rooftop: a floor filler lights up the whole skyline (searchlights go wild, the billboard reads ON FIRE);
       // a trainwreck shorts out the sign and the city turns its lights off on you, floor by floor.
       rooftop() {
+        // The night goes on: each round the sun sinks lower, the sky darkens and more windows switch on.
+        const wins = [...venue.querySelectorAll('.v-art .rw')].map((w) => [w, Number(w.style.getPropertyValue('--t')) || 0]);
+        function dusk(level) {
+          const k = Math.max(0, Math.min(5, level)) / 5;
+          venue.style.setProperty('--dusk', k.toFixed(2));
+          const lit = 0.32 + k * 0.68;
+          wins.forEach(([w, t]) => w.classList.toggle('off', t > lit));
+        }
+        dusk(0);
         return {
+          arrive(i, { encore }) { dusk(encore ? 5 : i); },
+          sync(picks) { dusk(picks.filter((pk) => pk && pk.verdict).length); },
           yells: ['BOOO!', 'WRONG ROOF!', 'NOISE COMPLAINT!', 'CUT IT!'],
           cheers: ["LET'S GOOO!", '🍾', 'ROOFTOP!!', 'THE CITY HEARD THAT!'],
           filler() {
