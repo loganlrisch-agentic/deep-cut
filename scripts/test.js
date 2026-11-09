@@ -221,6 +221,8 @@ async function main() {
       const fein = findSong('fein');
       const W = (o) => cleanWant({ genres: [], decades: [], energy: null, tags: [], avoid: [], ...o });
       check('fein is FE!N by Travis Scott, typed any way', fein?.title === 'FE!N' && findSong('FE!N') === fein && findSong('fein by travis scott') === fein && findSong('fien') === fein);
+      check('a right-decade, right-tempo song with an avoided mood is never a trainwreck', scoreSong(findSong('waterfalls tlc'), W({ decades: ['1990s'], energy: 2, tags: ['happy'], avoid: ['sad'] }))?.tier === 'MIXED_REACTION');
+      check('an avoided genre that fits nothing is still a trainwreck', scoreSong(findSong('master of puppets'), W({ energy: 1, tags: ['slowdance', 'romantic'], avoid: ['metal'] }))?.tier === 'TRAINWRECK');
       check('FE!N fills the floor for any high-energy request', [{ energy: 3 }, { tags: ['hype'] }, { tags: ['party'] }, { genres: ['country'], decades: ['1980s'], energy: 3 }].every((w) => scoreSong(fein, W(w))?.tier === 'FLOOR_FILLER'));
       check('rags to riches and boys dont cry still mean the classics', findSong('rags to riches')?.artist === 'Tony Bennett' && findSong('boys dont cry')?.artist === 'The Cure');
     }

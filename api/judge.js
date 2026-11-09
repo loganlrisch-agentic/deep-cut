@@ -65,7 +65,7 @@ async function spendJudgeCall(store, cfg, request, date) {
 }
 
 // Bump this to drop saved verdicts on hand-written nights after a scoring change (v2: FE!N became an anthem; v3: newer songs the judge doesn't know).
-const SPECIAL_SCORING = 'v3';
+const SPECIAL_SCORING = 'v4';
 
 async function judgeCrowd(store, cfg, request, body, date) {
   const index = Number(body.index);
