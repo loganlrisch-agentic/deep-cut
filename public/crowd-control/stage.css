@@ -1014,3 +1014,61 @@
 .scene-yacht.mood-3 .deco-top { animation: none; fill: #ffd23f; }
 .scene-yacht.mood-4 .deco-top { animation: decohot 0.7s steps(1) infinite; }
 @keyframes decohot { 0% { fill: #ff4d14; } 50% { fill: #ffd23f; } }
+
+/* ---- Aero lagoon ---- */
+.acloud { animation: drift 120s linear infinite; }
+.swoosh { transform-box: fill-box; animation: swoosh 9s ease-in-out infinite alternate; }
+.swoosh.s2 { animation-duration: 12s; animation-delay: -4s; }
+@keyframes swoosh { from { transform: translateX(-6px); opacity: 0.1; } to { transform: translateX(6px); opacity: 0.22; } }
+.abub { animation: abub 12s linear infinite; }
+@keyframes abub { from { transform: translateY(0); opacity: 0; } 10% { opacity: 1; } 85% { opacity: 1; } to { transform: translateY(-44px); opacity: 0; } }
+.orb { transform-box: fill-box; animation: bob 3.2s ease-in-out infinite alternate; }
+.dolphin { animation: dolphin 11s ease-in-out infinite; }
+@keyframes dolphin { 0%, 62% { transform: translate(40px, 42px) rotate(-30deg); } 70% { transform: translate(52px, 33px) rotate(-30deg); } 76% { transform: translate(62px, 29px) rotate(0deg); } 82% { transform: translate(72px, 33px) rotate(35deg); } 90%, 100% { transform: translate(82px, 44px) rotate(40deg); } }
+.scene-aero.filler .abub { animation-duration: 4s; }
+.gbub { position: absolute; z-index: 600; border-radius: 50%; pointer-events: none; background: radial-gradient(circle at 32% 28%, rgba(255, 255, 255, 0.95) 0 14%, rgba(220, 245, 255, 0.25) 16% 70%, rgba(255, 255, 255, 0.7) 72%); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.7); }
+.aero-error { position: absolute; left: 50%; top: 20%; z-index: 30; width: 42cqw; transform: translateX(-50%); padding: 1.2cqw 1.6cqw 1.4cqw; border-radius: 1cqw; background: rgba(235, 248, 255, 0.92); border: 1px solid #7fbde6; box-shadow: 0 1cqw 3cqw rgba(0, 40, 80, 0.35); color: #0b2a44; font: 600 max(10px, 1.7cqw)/1.3 Tahoma, Verdana, system-ui, sans-serif; text-align: center; animation: errpop 0.35s cubic-bezier(.2, .9, .3, 1.3); }
+.aero-error b { display: block; margin: -1.2cqw -1.6cqw 1cqw; padding: 0.7cqw 1.2cqw; border-radius: 1cqw 1cqw 0 0; background: #4aa3df; color: #fff; text-align: left; }
+.aero-error p { margin: 0 0 1cqw; }
+.aero-error span { display: inline-block; padding: 0.3cqw 2.4cqw; border-radius: 0.5cqw; background: #dff1fc; border: 1px solid #7fbde6; }
+@keyframes errpop { from { transform: translateX(-50%) scale(0.6); opacity: 0; } to { transform: translateX(-50%) scale(1); opacity: 1; } }
+.veh.bubble { bottom: -1.2cqw; width: 7cqw; height: 7cqw; transform: translateX(-50%); border-radius: 50%; background: radial-gradient(circle at 32% 28%, rgba(255, 255, 255, 0.9) 0 10%, rgba(200, 240, 255, 0.2) 12% 72%, rgba(255, 255, 255, 0.75) 74%); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.8); z-index: 3; }
+.veh.bubble.gone { opacity: 0; transform: translateX(-50%) scale(1.5); transition: opacity 0.25s, transform 0.25s; }
+.vip-aero .acc { display: block; top: 0.9cqw; width: 2.6cqw; height: 0.7cqw; border-radius: 0.4cqw; background: rgba(160, 230, 255, 0.85); box-shadow: inset 0 -0.2cqw 0 rgba(255, 255, 255, 0.6); }
+
+/* ---- The king's castle ---- */
+.banner { transform-box: fill-box; transform-origin: 50% 0; animation: sway 2.4s ease-in-out infinite alternate; }
+.pennant { transform-box: fill-box; transform-origin: 0 50%; animation: pennant 0.9s ease-in-out infinite alternate; }
+@keyframes pennant { from { transform: scaleX(0.85) skewY(-6deg); } to { transform: scaleX(1.05) skewY(6deg); } }
+.scene-castle.filler .pennant { animation-duration: 0.35s; }
+.portcullis { transform: translateY(-21px); transition: transform 0.6s ease-in-out; }
+.venue.gate-down .portcullis { transform: translateY(0); transition: transform 0.25s cubic-bezier(.6, 0, 1, .6); }
+.scene-castle .p.v0 .acc { display: block; top: -0.5cqw; width: 2.3cqw; height: 1.3cqw; background: var(--hat); clip-path: polygon(0 100%, 20% 30%, 50% 0, 80% 30%, 100% 100%); }
+.p.knight .acc { display: block !important; top: -0.6cqw; width: 2.4cqw; height: 2.4cqw; border-radius: 1.2cqw 1.2cqw 0.3cqw 0.3cqw; background: #9aa3b2; box-shadow: inset 0 -0.7cqw 0 #6d7585, inset 0 0.9cqw 0 -0.6cqw #2a2f3a; }
+.p.knight .pb::after { content: ""; position: absolute; left: -0.9cqw; bottom: 0; width: 0.3cqw; height: 7cqw; background: #6b4423; box-shadow: 0 -0.2cqw 0 #c0c6d0; }
+.vip-castle .acc { display: block; top: -1.2cqw; width: 2.4cqw; height: 1.3cqw; background: #ffd23f; clip-path: polygon(0 100%, 0 25%, 25% 65%, 50% 0, 75% 65%, 100% 25%, 100% 100%); }
+.vip-castle .bd { box-shadow: inset 0 -0.4cqw 0 #d4af37; }
+
+/* ---- Louisiana bayou ---- */
+.moss { transform-box: fill-box; transform-origin: 50% 0; animation: sway 3s ease-in-out infinite alternate; }
+.gator { animation: gator-r 40s linear infinite; }
+.gator.l { animation-name: gator-l; }
+/* Gators are drawn facing left, so the ones swimming right are flipped. */
+@keyframes gator-r { from { transform: translate(-30px, var(--y)) scaleX(-1); } to { transform: translate(190px, var(--y)) scaleX(-1); } }
+@keyframes gator-l { from { transform: translate(190px, var(--y)); } to { transform: translate(-30px, var(--y)); } }
+.scene-swamp.fly-swarm .firefly { animation-duration: 1.2s; }
+.biggator { transform: translateY(26px); transition: transform 0.5s cubic-bezier(.2, .9, .3, 1.1); }
+.venue.gator-up .biggator { transform: translateY(0); }
+.venue:not(.gator-up) .biggator { transition: transform 0.9s ease-in; }
+.bg-jaw { transform-box: fill-box; transform-origin: 0% 100%; transition: transform 0.15s; transform: rotate(-12deg); }
+.venue.gator-chomp .bg-jaw { transform: rotate(0deg); }
+.prop.gatorwalk { font-size: 4.4cqw; line-height: 1; animation: gatorwalk 30s linear infinite; animation-delay: -6s; }
+.prop.gatorwalk .gw { display: inline-block; transform: scaleX(-1); }
+@keyframes gatorwalk { 0% { left: -12%; } 70% { left: 112%; } 100% { left: 112%; } }
+.venue.panic .prop.gatorwalk { animation-duration: 6s; }
+.bead { position: absolute; top: -5%; width: 1.2cqw; height: 1.2cqw; border-radius: 50%; background: #6a3d8f; box-shadow: 1.5cqw 0.3cqw 0 #d4af37, 3cqw 0 0 #2f8f3a; }
+.scene-swamp .p:is(.v0, .v1) .acc { display: block; top: -0.55cqw; width: 2.3cqw; height: 1cqw; background: var(--hat); border-radius: 1cqw 1cqw 0.1cqw 0.1cqw; box-shadow: 0.9cqw 0.75cqw 0 -0.35cqw var(--hat); }
+.veh.airboat { bottom: -1.6cqw; width: 10cqw; height: 5.4cqw; transform: translateX(-50%); }
+.veh.airboat .wake { animation: flame 0.2s ease-in-out infinite alternate; transform-box: fill-box; transform-origin: 100% 100%; }
+.veh.airboat .prop-fan { transform-box: fill-box; transform-origin: center; animation: wheel 0.25s linear infinite; }
+.vip-swamp .acc { display: block; top: -0.6cqw; width: 2.4cqw; height: 1cqw; background: #8b2f2f; border-radius: 1cqw 1cqw 0.1cqw 0.1cqw; box-shadow: 0.9cqw 0.75cqw 0 -0.35cqw #8b2f2f; }

@@ -303,7 +303,7 @@ async function main() {
       check('a VIP night makes the last request the room\'s VIP', v.vip === 4 && v.requests[4].name === VIPS.barn.name && v.encore.text === 'One more for the cowboys!', JSON.stringify(v.requests[4]));
       const plain = crowdGame.parse(sample, { date: plainDay });
       check('a regular night has no VIP and still gets an encore', plain.vip === undefined && plain.encore.text.length > 8);
-      check('every venue has a VIP', Object.keys(VIPS).length === 22 && Object.keys(VIPS).every((k) => VIPS[k].name));
+      check('every venue has a VIP', Object.keys(VIPS).length === 25 && Object.keys(VIPS).every((k) => VIPS[k].name));
       {
         const night = crowdGame.special['2026-11-07'];
         const shown = crowdGame.present(night, '2026-11-07');
@@ -339,6 +339,8 @@ async function main() {
         check('explicit lyrics alone don\'t make a chill song a trainwreck', chillRap && chillRap.tier === 'SOLID_PICK', JSON.stringify(chillRap));
         check('a request with nothing described still goes to the judge', scoreSong(findSong('take five'), W({})) === null);
         check('the writer is never offered the stadium', !crowdGame.buildPrompt('2026-11-20', [], '').includes('stadium'));
+        check('the aero lagoon, the castle and the bayou are venues the writer can use, with a description', ['aero (', 'castle (', 'swamp ('].every((x) => crowdGame.buildPrompt('2026-11-20', [], '').includes(x)) && crowdGame.buildPrompt('2026-11-20', [], '', { venue: 'swamp' }).includes('Louisiana bayou'));
+        check('events about castles, swamps and bubbles get the right room', sceneFor('A royal feast at the king\'s castle', '') === 'castle' && sceneFor('A crawfish boil on the bayou', '') === 'swamp' && sceneFor('A glossy Frutiger Aero bubble party', '') === 'aero');
       }
     }
     check('a trainwreck stays a trainwreck even when the judge marks it invalid', parseCrowdVerdict({ valid: false, tier: 'TRAINWRECK' }).points === -50);

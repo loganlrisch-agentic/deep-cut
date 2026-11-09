@@ -56,6 +56,126 @@
       ${ground('#2f7d34', '#358a3a', `${lines}`)}`;
   }
 
+  // A glossy Frutiger Aero dreamworld: a bright sky with soft light swooshes, shiny bubbles drifting up,
+  // rolling green hills, a turquoise lagoon with a jumping dolphin, and a floor of glassy aqua tiles.
+  function aero(r) {
+    const bands = ['#2f9cf5', '#45aaf7', '#5db8f9', '#78c6fb', '#94d3fc', '#b2e1fd'].map((c, i) => `<rect y="${i * 5}" width="160" height="${i === 5 ? 12 : 5.2}" fill="${c}"/>`).join('');
+    const sun = `<circle cx="128" cy="9" r="11" fill="#fff" opacity="0.14"/><circle cx="128" cy="9" r="7.5" fill="#fff" opacity="0.22"/><circle cx="128" cy="9" r="4.4" fill="#fffbe6"/>`;
+    // Soft white light swooshes across the sky.
+    const swoosh = `<path class="swoosh" d="M-10 22 Q40 4 90 14 T170 6 L170 10 Q130 20 90 18 T-10 26Z" fill="#fff" opacity="0.18"/><path class="swoosh s2" d="M-10 30 Q50 14 100 22 T170 16 L170 18 Q120 28 100 25 T-10 32Z" fill="#fff" opacity="0.14"/>`;
+    const cloud = (x, y, s) => `<g class="acloud" style="animation-delay:${(-r() * 60).toFixed(1)}s"><g transform="translate(${x} ${y}) scale(${s})" fill="#fff"><circle cx="0" cy="0" r="3.4"/><circle cx="4" cy="-1.6" r="4.2"/><circle cx="8.6" cy="0" r="3.2"/><rect x="-3" y="0" width="14" height="3" rx="1.5"/></g></g>`;
+    const clouds = cloud(14, 8, 1) + cloud(56, 5, 0.8) + cloud(92, 11, 1.1) + cloud(150, 6, 0.9) + cloud(196, 9, 1);
+    // Rolling hills and the lagoon.
+    const hills = `<path d="M0 30 Q24 18 52 26 Q78 33 104 24 Q132 15 160 26 V36 H0Z" fill="#8fe063"/><path d="M0 33 Q30 25 62 31 Q96 37 124 29 Q144 24 160 30 V38 H0Z" fill="#5cc93f"/><path d="M8 27 Q24 21 40 25" stroke="#c8f5a8" stroke-width="0.6" fill="none" opacity="0.8"/><path d="M112 22 Q128 17 146 22" stroke="#c8f5a8" stroke-width="0.6" fill="none" opacity="0.8"/>`;
+    let shine = '';
+    for (let i = 0; i < 16; i += 1) shine += `<rect class="shim" style="animation-delay:${(-r() * 3).toFixed(2)}s" x="${(4 + r() * 150).toFixed(1)}" y="${(36.4 + r() * 4.6).toFixed(1)}" width="${(1 + r() * 2.6).toFixed(1)}" height="0.35" fill="#fff" opacity="0.7"/>`;
+    const lagoon = `<rect y="35.5" width="160" height="6.5" fill="#22c1d8"/><rect y="35.5" width="160" height="0.8" fill="#9df0ff" opacity="0.8"/>${shine}`;
+    const dolphin = `<g class="dolphin"><path d="M0 0 q5 -4 11 -2 l2 -2 l0 3 q2 1 3 2 l-3 0 q-6 2 -13 -1z" fill="#6aa9d8"/><path d="M1 0.4 q5 2 12 0.4" stroke="#d9f2ff" stroke-width="0.6" fill="none"/><path d="M5 -2.6 l1.6 -2.4 l1 2.2z" fill="#5b97c4"/><circle cx="12.4" cy="-0.6" r="0.35" fill="#123"/></g>`;
+    // Glossy bubbles drifting up: a see-through sphere, a bright rim and a highlight.
+    const bubble = (x, y, rad, delay, dur) => `<g class="abub" style="animation-delay:${delay}s;animation-duration:${dur}s"><circle cx="${x}" cy="${y}" r="${rad}" fill="#e6f8ff" opacity="0.28" stroke="#fff" stroke-width="0.3"/><ellipse cx="${(x - rad * 0.35).toFixed(2)}" cy="${(y - rad * 0.4).toFixed(2)}" rx="${(rad * 0.38).toFixed(2)}" ry="${(rad * 0.22).toFixed(2)}" fill="#fff" opacity="0.85" transform="rotate(-30 ${x} ${y})"/><circle cx="${(x + rad * 0.45).toFixed(2)}" cy="${(y + rad * 0.45).toFixed(2)}" r="${(rad * 0.12).toFixed(2)}" fill="#fff" opacity="0.6"/></g>`;
+    let bubbles = '';
+    for (let i = 0; i < 16; i += 1) bubbles += bubble(+(6 + r() * 148).toFixed(1), 40, +(0.9 + r() * 2.4).toFixed(2), (-r() * 14).toFixed(2), (9 + r() * 7).toFixed(1));
+    // A big glass orb with a sprout inside floats over the hills.
+    const orb = `<g class="orb"><circle cx="30" cy="16" r="5" fill="#d7f6ff" opacity="0.35" stroke="#fff" stroke-width="0.4"/><path d="M30 19.5 v-3.6" stroke="#3fae2a" stroke-width="0.5"/><path d="M30 16.4 q-2.4 -0.4 -2.6 -2.6 q2.2 0.2 2.6 2.6z M30 16 q2.2 -0.6 2.8 -2.8 q-2.4 0.2 -2.8 2.8z" fill="#6ad14a"/><ellipse cx="28" cy="13.4" rx="1.8" ry="0.9" fill="#fff" opacity="0.8" transform="rotate(-30 28 13.4)"/></g>`;
+    // The floor: glassy aqua tiles with soft reflections.
+    let tiles = '';
+    [48, 55, 63, 72, 82, 93].forEach((y) => { const l = 22 * (100 - y) / 58; tiles += `<line x1="${l.toFixed(1)}" y1="${y}" x2="${(160 - l).toFixed(1)}" y2="${y}" stroke="#fff" stroke-width="0.3" opacity="0.6"/>`; });
+    for (let i = 0; i <= 10; i += 1) { const t = i / 10; tiles += `<line x1="${(22 + 116 * t).toFixed(1)}" y1="42" x2="${(160 * t).toFixed(1)}" y2="100" stroke="#fff" stroke-width="0.3" opacity="0.6"/>`; }
+    const gloss = `<path d="M18 50 Q80 44 142 50 L146 56 Q80 50 14 56Z" fill="#fff" opacity="0.18"/>`;
+    return `${bands}${sun}${swoosh}${clouds}${orb}${hills}${lagoon}<g clip-path="url(#aeroclip)">${dolphin}</g><defs><clipPath id="aeroclip"><rect width="160" height="36.2"/></clipPath></defs>${bubbles}
+      ${ground('#8edcf0', '#b9ecf8', `${tiles}${gloss}`)}`;
+  }
+
+  // Medieval night in front of the king's grand castle: towers with waving banners, torches by the gate
+  // and a cobblestone courtyard.
+  function castle(r) {
+    const bands = ['#1d1838', '#2a2148', '#3d2c58', '#5a3a63', '#8a4f6e', '#c4705e'].map((c, i) => `<rect y="${i * 6}" width="160" height="${i === 5 ? 8 : 6.2}" fill="${c}"/>`).join('');
+    const moon = `<circle cx="20" cy="8" r="4.6" fill="#f4ecd0"/><circle cx="18.6" cy="7" r="0.9" fill="#e2d6b0"/><circle cx="21.6" cy="9.6" r="0.6" fill="#e2d6b0"/>`;
+    const STONE = '#7d7f8c', DARK = '#5f6170';
+    // Brick lines on a wall.
+    const bricks = (x, y, w, h) => { let s = ''; for (let yy = y + 2; yy < y + h; yy += 2.4) { s += `<line x1="${x}" y1="${yy.toFixed(1)}" x2="${x + w}" y2="${yy.toFixed(1)}" stroke="${DARK}" stroke-width="0.25"/>`; for (let xx = x + ((yy / 2.4) % 2 ? 2 : 4); xx < x + w; xx += 4.4) s += `<line x1="${xx.toFixed(1)}" y1="${(yy - 2.4).toFixed(1)}" x2="${xx.toFixed(1)}" y2="${yy.toFixed(1)}" stroke="${DARK}" stroke-width="0.2"/>`; } return s; };
+    const crenel = (x, y, w) => { let s = ''; for (let xx = x; xx < x + w - 0.5; xx += 3) s += `<rect x="${xx}" y="${y - 2}" width="1.8" height="2" fill="${STONE}"/>`; return s; };
+    const win = (x, y) => `<path d="M${x} ${y + 3} v-2 a1 1 0 0 1 2 0 v2z" fill="#ffcf6a" class="flick" style="animation-delay:${(-r() * 9).toFixed(1)}s"/>`;
+    const banner = (x, y, c) => `<g class="banner" style="animation-delay:${(-r() * 2).toFixed(2)}s"><path d="M${x} ${y} h5 v8 l-2.5 -1.6 l-2.5 1.6z" fill="${c}"/><path d="M${x + 1.2} ${y + 2.6} l1.3 1.3 l1.3 -1.3 l-1.3 2.4z" fill="#ffd23f"/></g>`;
+    const flag = (x, y, c) => `<line x1="${x}" y1="${y}" x2="${x}" y2="${y - 5}" stroke="#3a2a1a" stroke-width="0.35"/><path class="pennant" style="animation-delay:${(-r() * 1.4).toFixed(2)}s" d="M${x} ${y - 5} q3 0.6 6 0.4 q-3 1 -6 2.2z" fill="${c}"/>`;
+    const tower = (x, w, top, roof) => `<rect x="${x}" y="${top}" width="${w}" height="${36 - top}" fill="${STONE}"/>${bricks(x, top, w, 36 - top)}<path d="M${x - 1.2} ${top} L${x + w / 2} ${top - 10} L${x + w + 1.2} ${top}z" fill="${roof}"/>${flag(x + w / 2, top - 10, '#ffd23f')}${win(x + w / 2 - 1, top + 4)}${win(x + w / 2 - 1, top + 11)}`;
+    const torch = (x) => `<rect x="${x - 0.4}" y="27" width="0.8" height="3" fill="#3a2a1a"/><path class="flame" d="M${x - 1} 27 q1 -3.4 1 -4.4 q1.4 2 1 4.4z" fill="#ff9f1c"/><path class="flame" style="animation-delay:-0.15s" d="M${x - 0.5} 27 q0.5 -2 0.5 -2.6 q0.8 1.2 0.5 2.6z" fill="#ffe08a"/><circle cx="${x}" cy="25" r="3.4" fill="#ffb347" opacity="0.18"/>`;
+    // The gatehouse in the middle, with a portcullis that slams shut on a trainwreck.
+    let grid = '';
+    for (let gx = 71; gx <= 89; gx += 2.2) grid += `<line x1="${gx}" y1="16" x2="${gx}" y2="36" stroke="#2a2420" stroke-width="0.5"/>`;
+    for (let gy = 18; gy <= 36; gy += 2.4) grid += `<line x1="70" y1="${gy}" x2="90" y2="${gy}" stroke="#2a2420" stroke-width="0.5"/>`;
+    const gate = `<rect x="64" y="8" width="32" height="28" fill="${STONE}"/>${bricks(64, 8, 32, 28)}${crenel(64, 8, 32)}
+      <path d="M70 36 V22 a10 8 0 0 1 20 0 V36z" fill="#1c1410"/><path d="M71 36 V22.6 a9 7.2 0 0 1 18 0 V36z" fill="#ffb347" opacity="0.25"/>
+      <g clip-path="url(#gateclip)"><g class="portcullis">${grid}</g></g><defs><clipPath id="gateclip"><path d="M70 36 V22 a10 8 0 0 1 20 0 V36z"/></clipPath></defs>
+      ${banner(66, 11, '#8b1a1a')}${banner(89, 11, '#8b1a1a')}`;
+    const walls = `<rect x="22" y="16" width="116" height="20" fill="${STONE}"/>${bricks(22, 16, 116, 20)}${crenel(22, 16, 116)}${win(40, 22)}${win(52, 24)}${win(108, 24)}${win(120, 22)}${banner(44, 18, '#1d3b6e')}${banner(112, 18, '#1d3b6e')}`;
+    const keep = `<rect x="58" y="-2" width="44" height="12" fill="${DARK}"/>${crenel(58, -2, 44)}${win(66, 1)}${win(78, 0)}${win(90, 1)}`;
+    // Distant hills and pine trees on each side.
+    const pines = [4, 10, 146, 153].map((x, i) => `<path d="M${x} 36 l3.4 -9 l3.4 9z M${x + 0.6} 31 l2.8 -7 l2.8 7z" fill="${i % 2 ? '#1f3a2a' : '#24452f'}"/>`).join('');
+    // Cobblestones in the courtyard.
+    let cobbles = '';
+    for (let row = 0; row < 9; row += 1) {
+      const y = 45 + row * row * 0.75 + row * 2.4, s = 0.6 + row * 0.22;
+      for (let x = (row % 2) * 2.4; x < 160; x += 4.6 + row * 0.6) cobbles += `<ellipse cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" rx="${(1.6 * s).toFixed(2)}" ry="${(0.6 * s).toFixed(2)}" fill="#5c544b" opacity="0.7"/>`;
+    }
+    return `${bands}${stars(r, 14, 14)}${moon}<path d="M0 36 Q30 26 60 32 Q100 26 160 32 V36 H0Z" fill="#2c2a3e"/>${pines}
+      ${keep}${walls}${tower(16, 12, 6, '#8b1a1a')}${tower(132, 12, 6, '#8b1a1a')}${tower(46, 8, 10, '#1d3b6e')}${tower(106, 8, 10, '#1d3b6e')}${gate}${torch(66)}${torch(94)}
+      <rect y="36" width="160" height="6" fill="#4a4540"/><rect y="36" width="160" height="0.7" fill="#6b6359"/>
+      ${ground('#6b6258', '#7a7064', cobbles)}`;
+  }
+
+  // A Louisiana bayou at dusk: cypress trees dripping with Spanish moss, a stilt shack with string lights,
+  // fireflies, and alligators gliding through the water all around.
+  function swamp(r) {
+    const bands = ['#0f2420', '#163029', '#1f3d33', '#2c4d3c', '#3f6046', '#5b7650'].map((c, i) => `<rect y="${i * 5}" width="160" height="${i === 5 ? 12 : 5.2}" fill="${c}"/>`).join('');
+    const moon = `<circle cx="104" cy="14" r="10" fill="#f6e7b0" opacity="0.12"/><circle cx="104" cy="14" r="6" fill="#f6e7b0"/><circle cx="102" cy="12.6" r="1" fill="#e6d494"/>`;
+    const treeline = `<path d="M0 30 q4 -6 8 -2 q4 -7 9 -1 q5 -5 9 0 q6 -6 11 -1 q5 -4 10 1 q6 -6 12 -1 q5 -4 10 0 q6 -6 11 0 q5 -5 10 1 q6 -6 12 0 q5 -4 10 0 q6 -5 11 0 q5 -6 10 0 q5 -4 9 1 q4 -3 8 0 V34 H0Z" fill="#0f1f19"/>`;
+    // Cypress trees: flared trunks, flat canopies and swaying Spanish moss.
+    const moss = (x, y, len) => `<path class="moss" style="animation-delay:${(-r() * 3).toFixed(2)}s" d="M${x} ${y} q-0.8 ${len * 0.5} 0.4 ${len} q0.4 ${-len * 0.3} 0.6 0" stroke="#9fb39a" stroke-width="0.6" fill="none" opacity="0.85"/>`;
+    const cypress = (x, h, s) => {
+      let m = '';
+      for (let k = 0; k < 7; k += 1) m += moss(x - 7 * s + k * 2.2 * s, 36 - h + 3 * s, 3 + r() * 5);
+      return `<path d="M${x - 1.2 * s} ${36 - h + 4} L${x - 3 * s} 36 L${x + 3 * s} 36 L${x + 1.2 * s} ${36 - h + 4}z" fill="#3b2f25"/><path d="M${x - 3 * s} 36 l-1.4 1 M${x + 3 * s} 36 l1.4 1" stroke="#3b2f25" stroke-width="0.8"/>
+        <ellipse cx="${x}" cy="${36 - h + 2}" rx="${8 * s}" ry="${2.6 * s}" fill="#1f3a2a"/><ellipse cx="${x - 3 * s}" cy="${36 - h + 4.4}" rx="${5 * s}" ry="${1.8 * s}" fill="#24452f"/><ellipse cx="${x + 3.4 * s}" cy="${36 - h + 4}" rx="${5 * s}" ry="${1.8 * s}" fill="#24452f"/>${m}`;
+    };
+    // The stilt shack with string lights.
+    const shack = `<g><rect x="122" y="24" width="0.9" height="12" fill="#3b2f25"/><rect x="138" y="24" width="0.9" height="12" fill="#3b2f25"/><rect x="129" y="24" width="0.9" height="12" fill="#3b2f25"/>
+      <rect x="120" y="14" width="22" height="10" fill="#6b4a2e"/>${[0, 1, 2, 3].map((k) => `<line x1="120" y1="${16 + k * 2.2}" x2="142" y2="${16 + k * 2.2}" stroke="#56391f" stroke-width="0.25"/>`).join('')}
+      <path d="M118 14.4 L131 8 L144 14.4z" fill="#8a8f8f"/><path d="M121 13 L131 8.4 L141 13" stroke="#6d7272" stroke-width="0.3" fill="none"/>
+      <rect x="124" y="17" width="4" height="3.4" fill="#ffcf6a" class="flick"/><rect x="134" y="17" width="3" height="7" fill="#3b2a1a"/>
+      <rect x="118" y="24" width="26" height="1" fill="#56391f"/>
+      <path d="M100 18 Q112 22 124 18" stroke="#222" stroke-width="0.3" fill="none"/>${[0, 1, 2, 3, 4].map((k) => `<circle class="bulb" style="animation-delay:${-k * 0.4}s" cx="${102 + k * 4.4}" cy="${19.4 + Math.sin((k / 4) * Math.PI) * 1.6}" r="0.6" fill="#ffd77a"/>`).join('')}</g>`;
+    // Murky water with lily pads and gators. Each gator is a pair of eyes, a snout and a bumpy back.
+    let ripples = '';
+    for (let i = 0; i < 14; i += 1) ripples += `<path class="shim" style="animation-delay:${(-r() * 3).toFixed(2)}s" d="M${(r() * 150).toFixed(1)} ${(34 + r() * 7).toFixed(1)} q2 -0.6 4 0" stroke="#7fa08a" stroke-width="0.25" fill="none"/>`;
+    const pad = (x, y, s, flower) => `<path d="M${x} ${y} m${-2 * s} 0 a${2 * s} ${0.7 * s} 0 1 0 ${4 * s} 0 l${-2 * s} 0z" fill="#4f8a3e"/>${flower ? `<circle cx="${x - 0.4}" cy="${y - 0.4}" r="${0.5 * s}" fill="#ff9ec7"/>` : ''}`;
+    const gatorArt = (s) => `<g transform="scale(${s})"><path d="M0 0 q2 -1.2 6 -0.8 q2 0.2 3 0.8z" fill="#5f8a45"/><path d="M8 -0.2 q4 -1.4 9 -0.6 q4 0.4 7 0.8 q-8 0.8 -16 0.4z" fill="#557d3e"/>${[10, 12.6, 15.2, 17.8, 20.4].map((x) => `<path d="M${x} -0.8 l0.6 -0.8 l0.6 0.8z" fill="#3e5f2c"/>`).join('')}<circle cx="6.6" cy="-1.1" r="0.7" fill="#557d3e"/><circle cx="6.7" cy="-1.2" r="0.4" fill="#f2e04a"/><path d="M6.6 -1.4 v0.5" stroke="#111" stroke-width="0.12"/><circle cx="0.6" cy="-0.4" r="0.2" fill="#1f2c18"/><path d="M-1 0.4 q12 1.4 26 0" stroke="#9fc0a8" stroke-width="0.25" fill="none" opacity="0.7"/></g>`;
+    const gator = (y, dur, delay, dir, s) => `<g class="gator ${dir}" style="--y:${y}px;animation-duration:${dur}s;animation-delay:${delay}s">${gatorArt(s)}</g>`;
+    const gators = gator(34.6, 34, -6, 'r', 1.1) + gator(37.4, 42, -21, 'l', 1.4) + gator(40.2, 30, -12, 'r', 1.7) + gator(36, 50, -38, 'l', 1)
+      + gator(38.8, 38, -30, 'r', 1.5) + gator(41, 46, -4, 'l', 1.9);
+    // Gators basking on the muddy banks at each side.
+    const bask = (x, y, s, flip) => `<g transform="translate(${x} ${y}) scale(${flip ? -s : s} ${s})"><path d="M0 0 q1 -2 6 -2.2 l6 0.2 q4 -1.6 10 -0.4 q5 1 9 2.4 q-14 1.4 -31 0z" fill="#557d3e"/><path d="M0 0 q3 0.9 7 0.3 l-1 -1 q-3 0.6 -6 0.7z" fill="#e9e2c8"/>${[13, 15.6, 18.2, 20.8, 23.4].map((k) => `<path d="M${k} -2 l0.7 -0.9 l0.7 0.9z" fill="#3e5f2c"/>`).join('')}<circle cx="7.4" cy="-2.1" r="0.6" fill="#f2e04a"/><path d="M4 0 l-0.6 1.6 M10 0.2 l-0.6 1.6 M20 0.4 l-0.6 1.6 M26 0.6 l-0.6 1.4" stroke="#466b33" stroke-width="0.8" stroke-linecap="round"/></g>`;
+    const banks = `<path d="M0 42 L0 37 Q10 35 22 38 L26 42z" fill="#4a3a26"/><path d="M160 42 L160 36.6 Q148 35 136 38 L132 42z" fill="#4a3a26"/>${bask(2, 39.2, 0.62, false)}${bask(158, 38.8, 0.62, true)}`;
+    // The big gator that lunges out of the water behind the booth on a trainwreck.
+    let teeth = '';
+    for (let k = 0; k < 9; k += 1) teeth += `<path d="M${58 + k * 5} 20.6 l1.2 2.2 l1.2 -2.2z M${59.4 + k * 5} 25 l1.2 -2 l1.2 2z" fill="#f4efe0"/>`;
+    const big = `<g class="biggator"><path d="M50 42 Q50 26 58 22 L104 18 Q112 18 112 21 L104 24 Q110 26 108 30 Q90 34 62 32 Q58 34 58 42z" fill="#3e5a32"/>
+      <g class="bg-jaw"><path d="M56 24 L104 19 Q110 19 110 21 L104 22 Q80 22 58 25z" fill="#2f4826"/></g>
+      <path d="M58 25 Q82 23 104 23 Q102 28 80 29 Q64 29 58 27z" fill="#8a2a2a"/>${teeth}
+      <circle cx="62" cy="19.6" r="2" fill="#36502b"/><circle cx="62.3" cy="19.4" r="1.2" fill="#e8d44a"/><path d="M62.3 18.4 v2" stroke="#111" stroke-width="0.35"/>
+      ${[66, 72, 78, 84].map((x) => `<path d="M${x} 21.6 l1 -1.6 l1 1.6z" fill="#2c4224"/>`).join('')}</g>`;
+    const fireflies = [...Array(14)].map(() => `<circle class="firefly" style="animation-delay:${(-r() * 5).toFixed(2)}s;animation-duration:${(4 + r() * 3).toFixed(1)}s" cx="${(4 + r() * 152).toFixed(1)}" cy="${(6 + r() * 26).toFixed(1)}" r="0.45" fill="#e9ff7a"/>`).join('');
+    let planks = '';
+    [48, 54, 61, 69, 78, 88].forEach((y) => { const l = 22 * (100 - y) / 58; planks += `<line x1="${l.toFixed(1)}" y1="${y}" x2="${(160 - l).toFixed(1)}" y2="${y}" stroke="#3f2e20" stroke-width="0.35"/>`; });
+    for (let i = 0; i <= 14; i += 1) { const t = i / 14; planks += `<line x1="${(22 + 116 * t).toFixed(1)}" y1="42" x2="${(160 * t).toFixed(1)}" y2="100" stroke="#3f2e20" stroke-width="0.3" opacity="0.8"/>`; }
+    return `${bands}${stars(r, 8, 8)}${moon}${treeline}
+      <rect y="33" width="160" height="9" fill="#26402f"/><rect y="33" width="160" height="0.6" fill="#4d6b52"/>${ripples}
+      ${pad(20, 37, 1, true)}${pad(44, 40, 1.2)}${pad(90, 36, 0.9, true)}${pad(116, 39.6, 1.1)}${pad(146, 37.6, 1, true)}
+      <g clip-path="url(#swampclip)">${gators}${big}</g>${banks}<defs><clipPath id="swampclip"><rect width="160" height="42"/></clipPath></defs>
+      ${cypress(10, 30, 1.1)}${cypress(34, 24, 0.8)}${shack}${cypress(152, 32, 1.2)}${fireflies}
+      ${ground('#4a3828', '#5a4330', planks)}`;
+  }
+
   // Each venue: clothes colors, light colors and the backdrop drawing.
   const SCENES = {
     ballroom: { name: 'Ballroom', clothes: ['#1d2b53', '#111', '#7a1f3d', '#d4af37', '#2e5e4e', '#efe6d8', '#6a3d8f', '#b8452f'], beams: ['#ffd27a', '#ff8fb1'], art: ballroom, hello: 'Excuse me, DJ! 🎤' },
@@ -79,6 +199,9 @@
     subway: { name: 'Subway platform', clothes: ['#111', '#3b3b3b', '#c8102e', '#f2c14e', '#e9e4da', '#1d3b6e', '#2f5a3a', '#ff7a1e'], beams: ['#fff0b8', '#ff4d14'], art: subway, hello: 'Yo DJ! 🚇' },
     arcade: { name: 'Arcade', clothes: ['#ff2e88', '#2ee6ff', '#a855f7', '#ffd23f', '#111', '#f4f4f5', '#a3e635', '#ff9f1c'], beams: ['#a855f7', '#2ee6ff'], art: arcade, hello: 'Player 2, DJ! 🕹️' },
     stadium: { name: 'Football stadium', clothes: ['#fa4616', '#0021a5', '#fa4616', '#0021a5', '#f4f1ea', '#111', '#ff7a3d', '#1a3fc4'], beams: ['#fffbe6', '#ffd9a0'], art: stadium, hello: 'Hey DJ! 🏈' },
+    aero: { name: 'Aero lagoon', clothes: ['#2ec4ff', '#7ed957', '#f4fbff', '#c0d6e4', '#00a8a8', '#9be15d', '#5ab4ff', '#e6f7ff'], beams: ['#9df0ff', '#c8f5a8'], art: aero, hello: 'Hey DJ! 🫧' },
+    castle: { name: "The king's castle", clothes: ['#8b1a1a', '#1d3b6e', '#2f5a3a', '#6b4423', '#d4af37', '#e9e4d0', '#5a2a6b', '#4a4a52'], beams: ['#ffcf7a', '#ff9f4a'], art: castle, hello: 'Hark, DJ! 👑' },
+    swamp: { name: 'Louisiana bayou', clothes: ['#5b7a3a', '#8b2f2f', '#3f5f8a', '#c9b48a', '#6a3d8f', '#d4af37', '#f4f1ea', '#2f2f2f'], beams: ['#e9ff7a', '#ffcf6a'], art: swamp, hello: 'Hey DJ! 🐊' },
     volcano: { name: 'Volcano island', clothes: ['#ff6f61', '#ffd166', '#06d6a0', '#f4efe6', '#ff9f1c', '#118ab2', '#e85d4a', '#f78fb3'], beams: ['#ff7a1e', '#ffd166'], art: volcano, hello: 'Aloha DJ! 🌋' },
   };
 
@@ -579,6 +702,9 @@
     subway: { name: 'Conductor Lou', ride: 'train', line: 'All aboard the dance floor!', skin: '#a86b43', hair: '#9a9a9a', clothes: '#1d3b6e' },
     arcade: { name: 'PIXEL', ride: 'teleport', line: 'PLAYER 1 HAS ENTERED.', skin: '#e8b48e', hair: '#151515', clothes: '#a855f7' },
     volcano: { name: 'Ember', ride: 'lava', line: 'Things are about to heat up!', skin: '#a86b43', hair: '#1b1410', clothes: '#ff7a1e' },
+    aero: { name: 'Aqua', ride: 'bubble', line: 'Everything is so shiny!', skin: '#f6dcc6', hair: '#7ad7ff', clothes: '#2ec4ff' },
+    castle: { name: 'King Reginald', ride: 'throne', line: 'The King demands a banger!', skin: '#f3d2b3', hair: '#d8d8d8', clothes: '#8b1a1a' },
+    swamp: { name: 'Big Boudreaux', ride: 'airboat', line: "Ayyy! Let's pass a good time, cher!", skin: '#e8b48e', hair: '#3a2516', clothes: '#5b7a3a' },
     stadium: { name: 'The Head Coach', ride: 'tunnel', line: "Let's go! Who's ready?!", skin: '#f3d2b3', hair: '#6b4423', clothes: '#0021a5' },
     block: { name: 'Mrs. Delgado', ride: 'stoop', line: 'Play one for the whole block, sweetheart!', skin: '#c98d62', hair: '#d8d8d8', clothes: '#2e7dd8' },
   };
@@ -586,6 +712,8 @@
   const VIP_ENTRANCE_MS = 5600;
   // Vehicles that travel with the VIP, drawn under or around them.
   const VEHICLES = {
+    bubble: '<i class="veh bubble"></i>',
+    airboat: '<svg class="veh airboat" viewBox="0 0 56 30"><path class="wake" d="M0 26 Q10 16 20 24 Q14 20 6 28Z" fill="#cfe3d8"/><path d="M6 22 L50 21 Q54 21 53 24 L50 27 L8 27 Q4 26 6 22Z" fill="#9aa3a8"/><path d="M8 25 L50 24.4 L49.4 27 L9 27Z" fill="#6d767b"/><rect x="10" y="10" width="2" height="12" fill="#555"/><circle class="prop-fan" cx="11" cy="10" r="7" fill="none" stroke="#333" stroke-width="1.6" stroke-dasharray="4 3"/><rect x="34" y="14" width="1.4" height="8" fill="#555"/><rect x="31" y="13" width="8" height="1.4" fill="#555"/></svg>',
     throne: '<i class="veh throne"><b></b></i>',
     mower: '<svg class="veh mower" viewBox="0 0 40 20"><rect x="4" y="6" width="26" height="9" rx="3" fill="#2f8f3a"/><rect x="26" y="2" width="3" height="8" fill="#222"/><rect x="2" y="12" width="32" height="3" fill="#1f6b2a"/><circle cx="9" cy="16" r="3.4" fill="#222"/><circle cx="29" cy="16" r="3.4" fill="#222"/><circle class="puff" cx="1" cy="9" r="2" fill="#bbb"/></svg>',
     surf: '<svg class="veh surf" viewBox="0 0 60 30"><path class="wavecrest" d="M0 30 Q6 6 26 4 Q44 2 52 14 Q40 8 34 16 Q30 24 40 30Z" fill="#2b8fd9"/><path d="M8 26 Q20 20 34 22" stroke="#fff" stroke-width="2" fill="none"/><ellipse cx="30" cy="25" rx="16" ry="2.4" fill="#ffd166" stroke="#c8102e" stroke-width="0.8"/></svg>',
@@ -983,6 +1111,75 @@
         return { wreck() { say(dad, 'HEY!', 1800); } };
       },
       rooftop() { return { filler() { fireworks(6); } }; },
+      // Aero lagoon: glossy bubbles rise off the floor on a floor filler; a trainwreck pops up an error box.
+      aero() {
+        function bubbleUp(n) {
+          if (calm()) return;
+          for (let k = 0; k < n; k += 1) {
+            const b = document.createElement('i');
+            b.className = 'gbub';
+            const size = 1.4 + r() * 3.2;
+            b.style.width = `${size}cqw`;
+            b.style.height = `${size}cqw`;
+            b.style.left = `${4 + r() * 92}%`;
+            fx.appendChild(b);
+            b.animate([
+              { top: '104%', transform: 'translateX(0) scale(0.6)', opacity: 0 },
+              { opacity: 1, offset: 0.12 },
+              { top: `${-8 + r() * 30}%`, transform: `translateX(${(r() - 0.5) * 60}px) scale(1)`, opacity: 0.85 },
+            ], { duration: 2600 + r() * 2200, delay: r() * 900, easing: 'ease-out', fill: 'both' }).onfinish = () => b.remove();
+          }
+        }
+        return {
+          cheers: ['SO SHINY!', '✨', 'WOW!', '🫧', 'CRYSTAL CLEAR!'],
+          filler() { bubbleUp(36); later(() => callout('✨ CRYSTAL CLEAR ✨', 50, 12, 2200), 500); },
+          wreck() {
+            const box = overlay('aero-error tmp', '<b>Crowd Control</b><p>The crowd has stopped responding.</p><span>OK</span>');
+            snd('glass', true);
+            later(() => box.remove(), 3400);
+          },
+        };
+      },
+      // The king's castle: heralds blow trumpets for a floor filler; a trainwreck slams the gate and the
+      // knights call for the dungeon while tomatoes fly.
+      castle() {
+        const knights = [extra('knight crossed', 9, 52, { clothes: '#8b1a1a' }), extra('knight crossed', 91, 52, { clothes: '#8b1a1a' })];
+        return {
+          yells: ['BOO!', 'TO THE DUNGEON!', 'OFF WITH HIS HEAD!', 'HERETIC!'],
+          cheers: ['HUZZAH!', 'LONG LIVE THE KING!', '👑', 'HEAR HEAR!'],
+          filler() {
+            for (let k = 0; k < 4; k += 1) later(() => burst('🎺', k % 2 ? 76 : 24, 22 + (k % 2) * 3), k * 260);
+            later(() => callout('HUZZAH!', 50, 10, 2000), 400);
+            later(() => rain('coin', 40), 600);
+          },
+          wreck() {
+            venue.classList.add('gate-down');
+            later(() => venue.classList.remove('gate-down'), 6000);
+            later(() => { say(knights[0], 'SEIZE HIM!', 2200); say(knights[1], 'TO THE DUNGEON!', 2200); }, 500);
+            for (let k = 0; k < 6; k += 1) later(() => burst('🍅', 42 + r() * 16, 38 + r() * 8), 900 + k * 180);
+          },
+        };
+      },
+      // The bayou: a gator crawls along the front of the dock now and then. A floor filler sets the
+      // fireflies swirling and throws beads; a trainwreck brings the big gator lunging out of the water.
+      swamp() {
+        prop('gatorwalk', 0, 97, '<span class="gw">🐊</span>');
+        return {
+          yells: ['GATOR BAIT!', 'BOOO!', 'GET OUTTA DA BAYOU!', 'AWW NAH!'],
+          cheers: ['AYYYE!', "ÇA C'EST BON!", '🐊', 'YEAUX!'],
+          filler() {
+            venue.classList.add('fly-swarm');
+            later(() => venue.classList.remove('fly-swarm'), 3600);
+            later(() => callout('LAISSEZ LES BONS TEMPS ROULER!', 50, 10, 2400), 400);
+            later(() => rain('bead', 30), 600);
+          },
+          wreck() {
+            venue.classList.add('gator-up');
+            [700, 1300].forEach((t) => { later(() => venue.classList.add('gator-chomp'), t); later(() => venue.classList.remove('gator-chomp'), t + 300); });
+            later(() => venue.classList.remove('gator-up'), 3800);
+          },
+        };
+      },
       stadium() {
         const ref = extra('ref crossed', 90, 52, { clothes: '#111' });
         // Four jets in a diamond fly over the stands, trailing smoke.
@@ -1393,7 +1590,7 @@
       venue.querySelectorAll('.v-back .tmp, .v-over .tmp').forEach((el) => el.remove());
       fxAnims.forEach((a) => a.cancel());
       fxAnims = [];
-      venue.classList.remove('panic', 'scratch', 'riot', 'filler', 'boarding', 'departing', 'kraken', 'meg-up', 'meg-chomp', 'quake');
+      venue.classList.remove('panic', 'scratch', 'riot', 'filler', 'boarding', 'departing', 'kraken', 'meg-up', 'meg-chomp', 'quake', 'gate-down', 'gator-up', 'gator-chomp', 'fly-swarm');
       layer.querySelectorAll('.p.attacker').forEach((el) => el.remove());
     }
     function flush() {
@@ -1558,6 +1755,23 @@
           later(() => rope.animate([{ transform: 'rotate(0deg)', opacity: 1 }, { transform: 'rotate(-50deg)', opacity: 0 }], { duration: 900, easing: 'ease-out', fill: 'forwards' }), T + 1600);
           later(() => cannons([...venue.querySelectorAll('.prop.cannon')]), T + 1500);
           arrive(T + 1600);
+          break;
+        }
+        case 'bubble': {
+          // Floats down from the sky inside a giant glossy bubble, which pops at the booth.
+          place(p, 50, -16);
+          later(() => move(p, ...end, { speed: 10, then: 'idle' }), T);
+          later(() => { for (let k = 0; k < 8; k += 1) burst('🫧', 44 + r() * 12, 34 + r() * 14); snd('glass'); }, T + 4300);
+          arrive(T + 4400);
+          break;
+        }
+        case 'airboat': {
+          // Roars in across the bayou on an airboat and hops onto the dock.
+          place(p, -12, 33);
+          later(() => flyTo(p, [[-12, 33], [12, 33.6], [30, 33], [42, 18], [50, 48]], 2300), T);
+          later(() => burst('💦', 30, 31), T + 1100);
+          later(() => { burst('🐊', 20, 34); burst('💦', 50, 46); }, T + 2300);
+          arrive(T + 2400);
           break;
         }
         case 'jetski': {
