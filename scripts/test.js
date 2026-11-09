@@ -319,7 +319,7 @@ async function main() {
         const roof = crowdGame.special['2026-11-10'];
         const yacht = roof.requests[1];
         const lv = (q, x) => localCrowdVerdict(q, x)?.verdict;
-        check('the rooftop night: jazz, yacht rock, the 80s, house, then the VIP wants 2020s pop', roof.scene === 'rooftop' && roof.vip === 4 && roof.requests.length === 5 && /jazz/.test(roof.requests[0].text) && /yacht rock/i.test(yacht.text) && /'80s/.test(roof.requests[2].text) && /house/.test(roof.requests[3].text) && /2020s/.test(roof.requests[4].text));
+        check('the rooftop night: jazz, yacht rock, the 80s, house, then 2020s pop, with no VIP', roof.scene === 'rooftop' && roof.vip === undefined && roof.requests.length === 5 && /jazz/.test(roof.requests[0].text) && /yacht rock/i.test(yacht.text) && /'80s/.test(roof.requests[2].text) && /house/.test(roof.requests[3].text) && /2020s/.test(roof.requests[4].text));
         check('yacht rock classics fill the floor without the judge, even typed by title alone', ['sailing', 'what a fool believes', 'peg', 'africa', 'steal away', 'kiss on my list', 'so into you'].every((x) => lv(yacht, x)?.tier === 'FLOOR_FILLER') && lv(yacht, 'so into you').canonical.includes('Atlanta Rhythm Section'));
         check('a song that is not yacht rock is at best a mixed reaction, even a named artist\'s other song', lv(yacht, 'september')?.tier === 'MIXED_REACTION' && lv(yacht, 'so into you by tamia')?.tier === 'MIXED_REACTION');
         check('players never see the yacht rock list', crowdGame.present(roof, '2026-11-10').requests.every((q) => !q.songs && !q.artists && !q.style && !q.want));
