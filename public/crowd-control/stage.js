@@ -1160,20 +1160,9 @@
           },
         };
       },
-      // The bayou: a gator crawls along the front of the dock now and then. A floor filler sets the
-      // fireflies swirling and throws beads; a trainwreck brings the big gator lunging out of the water.
+      // The bayou: a floor filler sets the fireflies swirling and throws beads; a trainwreck brings the
+      // big gator lunging out of the water.
       swamp() {
-        // A drawn gator (not an emoji) crawls along the front of the dock, legs and tail moving.
-        prop('gatorwalk', 0, 97, `<svg class="gw" viewBox="0 0 64 16" aria-hidden="true">
-          <g class="gtail"><path d="M40 9 Q50 7 63 10 Q52 12 40 12z" fill="#557d3e"/>${[44, 48, 52, 56].map((x) => `<path d="M${x} 8.4 l1 -1.3 l1 1.3z" fill="#3e5f2c"/>`).join('')}</g>
-          <g class="gleg a"><path d="M10 11 l-2 4 h3 l1 -4z M32 11 l-2 4 h3 l1 -4z" fill="#466b33"/></g>
-          <g class="gleg b"><path d="M14 11 l2 4 h3 l-2 -4z M36 11 l2 4 h3 l-2 -4z" fill="#3e5f2c"/></g>
-          <path d="M1 9.4 Q2 6.6 9 6.4 L14 6 Q26 4 40 8 L41 12 Q26 13.6 12 12.6 L2 11.6 Q0 10.8 1 9.4z" fill="#5f8a45"/>
-          <path d="M2 11.2 Q7 12.6 13 12.2 L13 11.2 Q7 11.6 2.4 10.4z" fill="#e9e2c8"/>
-          ${[17, 21, 25, 29, 33, 37].map((x) => `<path d="M${x} ${5.6 + (x > 30 ? 1 : 0)} l1.1 -1.4 l1.1 1.4z" fill="#3e5f2c"/>`).join('')}
-          <circle cx="9.6" cy="6.3" r="1.1" fill="#5f8a45"/><circle cx="9.8" cy="6.1" r="0.6" fill="#f2e04a"/><path d="M9.8 5.6 v1" stroke="#111" stroke-width="0.25"/>
-          <path d="M3 10.2 h9" stroke="#2c4224" stroke-width="0.3"/><circle cx="1.8" cy="9" r="0.3" fill="#1f2c18"/>${[3.6, 5.4, 7.2, 9].map((x) => `<path d="M${x} 10.2 l0.5 0.9 l0.5 -0.9z" fill="#fff"/>`).join('')}
-        </svg>`);
         return {
           yells: ['GATOR BAIT!', 'BOOO!', 'GET OUTTA DA BAYOU!', 'AWW NAH!'],
           cheers: ['AYYYE!', "ÇA C'EST BON!", '🐊', 'YEAUX!'],
