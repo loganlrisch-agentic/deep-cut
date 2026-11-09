@@ -245,6 +245,8 @@ dialog.howto::backdrop { background: rgba(0, 0, 0, 0.65); }
   const encoreReq = () => ({ encore: true, ...(data.puzzle.encore || { name: 'The whole crowd', who: 'Chanting for one more song', text: 'ONE MORE SONG! Close the night with the biggest song you\'ve got!' }) });
   const reqs = () => (S && S.encore ? [...data.puzzle.requests, encoreReq()] : data.puzzle.requests);
   const forceVip = DC.isPractice && new URLSearchParams(location.search).has('vip');
+  // Practice only: ?practice&room=castle shows tonight's requests in another room, to try out a venue.
+  const roomTry = DC.isPractice ? (new URLSearchParams(location.search).get('room') || '') : '';
   // ?practice&preview=YYYY-MM-DD&key=ADMIN_SECRET plays an upcoming night early (only for the site owner).
   const preview = DC.preview;
   const vipIndex = () => (Number.isInteger(data.puzzle.vip) ? data.puzzle.vip : forceVip ? BASE() - 1 : -1);
@@ -690,6 +692,11 @@ dialog.howto::backdrop { background: rgba(0, 0, 0, 0.65); }
         view.innerHTML = `<p>Couldn't load tonight's gig. ${esc(err.message || '')} Try again in a moment.</p>`;
       }
       return;
+    }
+    if (roomTry && window.CrowdStage && window.CrowdStage.SCENES.includes(roomTry)) {
+      data.puzzle.scene = roomTry;
+      const vi = data.puzzle.vip;
+      if (Number.isInteger(vi) && data.puzzle.requests[vi]) data.puzzle.requests[vi] = { ...data.puzzle.requests[vi], name: window.CrowdStage.VIPS[roomTry].name };
     }
     if (forceVip && !Number.isInteger(data.puzzle.vip) && window.CrowdStage && window.CrowdStage.VIPS) {
       const v = window.CrowdStage.VIPS[data.puzzle.scene] || window.CrowdStage.VIPS.club;
