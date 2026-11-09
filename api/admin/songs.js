@@ -1,9 +1,11 @@
 // Private song tools for the owner.
 //   GET /api/admin/songs?key=ADMIN_SECRET             every song players have named (from the verdict cache, which
 //                                                      keeps about 8 days) and every song the daily games have used
-//   GET /api/admin/songs?key=ADMIN_SECRET&learned=1   songs the judge has tagged, newest first. Each is scored without
-//                                                      the judge from its first description ("unsure" ones never are)
-//       add &days=N for only the songs learned in the last N days (&days=1 is today and yesterday)
+//   GET /api/admin/songs?key=ADMIN_SECRET&judged=1    every song the judge has scored (kept for good), newest first:
+//                                                      what the player typed, what the judge took it to be, how often.
+//       add &days=N for only the last N days (&days=1 is today and yesterday)
+//   GET /api/admin/songs?key=ADMIN_SECRET&learned=1   songs the judge tagged before tagging was turned off (Nov 9).
+//                                                      They're no longer used for scoring; add &days=N as above
 //   GET /api/admin/songs?key=ADMIN_SECRET&forget=ID   removes one learned song (IDs are in the learned list)
 import { getConfig } from '../../lib/config.js';
 import { AppError } from '../../lib/errors.js';
@@ -12,6 +14,7 @@ import { addDays, todayIn } from '../../lib/dates.js';
 import { fail, json, safeEqual } from '../../lib/http.js';
 import { PKEYS } from '../../lib/puzzles/engine.js';
 import { forgetLearned, listLearned } from '../../lib/songs/learned.js';
+import { listJudged } from '../../lib/songs/judged.js';
 
 const FIRST_DAY = '2026-11-01';
 
@@ -43,6 +46,11 @@ export async function GET(request) {
 
     const forget = url.searchParams.get('forget');
     if (forget) return json({ ok: true, removed: await forgetLearned(store, forget) });
+    if (url.searchParams.get('judged')) {
+      const days = Math.max(0, Math.min(365, Number(url.searchParams.get('days')) || 0));
+      const since = days ? addDays(todayIn(cfg.timeZone), -days) : '';
+      return json({ ok: true, ...(since ? { since } : {}), ...(await listJudged(store, since)) });
+    }
     if (url.searchParams.get('learned')) {
       const days = Math.max(0, Math.min(365, Number(url.searchParams.get('days')) || 0));
       const since = days ? addDays(todayIn(cfg.timeZone), -days) : '';

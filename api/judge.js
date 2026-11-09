@@ -22,7 +22,7 @@ import { taskRules } from '../lib/task-rules.js';
 import { extractJson } from '../lib/game-rules.js';
 import { getPuzzle } from '../lib/puzzles/engine.js';
 import { findSong } from '../lib/songs/index.js';
-import { findLearned, recordLearned } from '../lib/songs/learned.js';
+import { logJudged } from '../lib/songs/judged.js';
 import { buildCrowdJudgePrompt, crowdVerdict, localCrowdVerdict, parseCrowdVerdict, REQUESTS_PER_NIGHT, ENCORE } from '../lib/puzzles/crowd.js';
 
 async function judgeWithRaia(promptText, answer) {
@@ -86,21 +86,15 @@ async function judgeCrowd(store, cfg, request, body, date) {
   const saved = await store.cmd('GET', key);
   if (saved) return json({ ...JSON.parse(saved), cached: true });
 
-  // Clear-cut picks from the song list (built-in, or learned from earlier judge calls) are scored here,
-  // with no judge call.
-  let song = findSong(answer);
-  let tagSong = false;
-  if (!song) {
-    const learned = await findLearned(store, answer);
-    song = learned.song;
-    tagSong = learned.askToTag;
-  }
+  // Picks the song list knows are scored here, with no judge call. Songs the judge sees are only logged
+  // (see logJudged), never learned: the owner reviews the log and adds songs to the list by hand.
+  const song = findSong(answer);
   const local = song ? localCrowdVerdict(req, answer, { encore: index === REQUESTS_PER_NIGHT, song }) : null;
   if (local) {
     const logKey = `cd:cclocal:${date}`;
     await store.pipeline([
       ['SET', key, JSON.stringify(local.verdict), 'NX', 'EX', VERDICT_TTL_SECONDS],
-      ['LPUSH', logKey, JSON.stringify({ i: index, answer: answer.slice(0, 80), song: local.verdict.canonical, tier: local.verdict.tier, why: local.why, learned: Boolean(song.status) })],
+      ['LPUSH', logKey, JSON.stringify({ i: index, answer: answer.slice(0, 80), song: local.verdict.canonical, tier: local.verdict.tier, why: local.why, })],
       ['LTRIM', logKey, 0, 999],
       ['EXPIRE', logKey, 60 * 24 * 60 * 60],
     ]);
@@ -108,9 +102,8 @@ async function judgeCrowd(store, cfg, request, body, date) {
   }
 
   await spendJudgeCall(store, cfg, request, date);
-  // Songs the bank doesn't know get described by the judge in the same reply, so the bank can learn them.
-  // When the bank knows the song, the judge is told which one it is, so it can't mistake it for another.
-  const prompt = buildCrowdJudgePrompt(record.puzzle.event, req, answer, taskRules('crowd-judge'), { tagSong, known: song });
+  // When the list knows the song, the judge is told which one it is, so it can't mistake it for another.
+  const prompt = buildCrowdJudgePrompt(record.puzzle.event, req, answer, taskRules('crowd-judge'), { known: song });
   let verdict;
   let reply;
   try {
@@ -127,10 +120,7 @@ async function judgeCrowd(store, cfg, request, body, date) {
     }
   }
   if (song && verdict.tier !== 'RIOT' && verdict.tier !== 'CLEARED_THE_FLOOR') verdict.canonical = `${song.title} - ${song.artist}`;
-  // Riots and non-songs are never learned.
-  if (tagSong && reply?.song && verdict.tier !== 'RIOT' && verdict.tier !== 'CLEARED_THE_FLOOR') {
-    await recordLearned(store, reply.song).catch(() => null);
-  }
+  await logJudged(store, date, answer, verdict).catch(() => null);
   const ok = await store.cmd('SET', key, JSON.stringify(verdict), 'NX', 'EX', VERDICT_TTL_SECONDS);
   if (ok !== 'OK') verdict = JSON.parse((await store.cmd('GET', key)) || JSON.stringify(verdict));
   return json({ ...verdict, cached: false });

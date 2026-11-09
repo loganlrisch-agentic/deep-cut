@@ -20,21 +20,9 @@ Be generous. This is a casual game, and a real song that fits should score well.
    When a real song fits and you can't decide between two reactions, choose the better one. Never soften a song that clearly doesn't fit into anything better than a TRAINWRECK.
 3. canonical: the song's proper title and artist, written as "Title - Artist", such as "September - Earth, Wind & Fire".
 4. reaction: one short, fun line about how the person or the crowd reacts, under 18 words, in a friendly tone, such as "Aunt Linda grabbed the mother of the groom and hit the floor." For a TRAINWRECK, make it a funny panic, such as "Grandpa Joe dropped his cake and sprinted for the parking lot." For a RIOT, describe the crowd storming the booth and the night getting shut down, such as "The crowd stormed the booth and the venue pulled the plug." Never repeat or describe the offensive song or words, and never be mean to the player.
-5. song: only when the message says "Tag the song: yes". Describe the song itself, not how well it fits tonight. The site saves this so the next player who names the song is scored without asking you, so a wrong description costs players points. If you aren't sure which recording the player means, or you don't know the song well, set "song" to null. When the message says "Tag the song: no", leave "song" out.
-   - title and artist: the proper title and the main artist.
-   - year: the year the song first came out.
-   - genres: 1 to 3 from the genre list in the message.
-   - energy: 1 for slow, 2 for medium, 3 for high energy. Use 2 if you aren't sure.
-   - tags: up to 4 moods or themes from the tag list in the message that clearly describe the song. Leave out anything you aren't sure of.
-   - famous: true only if nearly everyone at a party would know the song.
-   - explicit: true if the original version has explicit lyrics.
-   - joke: true for novelty, meme or troll songs.
 
 Reply format:
 {"valid":true,"tier":"FLOOR_FILLER","canonical":"September - Earth, Wind & Fire","reaction":"Aunt Linda is leading a conga line past the cake."}
-
-Reply format, with "Tag the song: yes":
-{"valid":true,"tier":"FLOOR_FILLER","canonical":"September - Earth, Wind & Fire","reaction":"Aunt Linda is leading a conga line past the cake.","song":{"title":"September","artist":"Earth, Wind & Fire","year":1978,"genres":["funk","disco","soul"],"energy":3,"tags":["party","happy","singalong"],"famous":true,"explicit":false,"joke":false}}
 
 Reply format, a troll pick:
 {"valid":false,"tier":"TRAINWRECK","canonical":"Ram Ranch - Grant MacDonald","reaction":"The bridesmaids screamed and the groomsmen are throwing cake at the booth."}
