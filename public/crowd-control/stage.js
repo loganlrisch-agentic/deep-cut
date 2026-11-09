@@ -274,23 +274,97 @@
       ${ground('#2c5527', '#9b6b3f', rays(14, '#7a5230'))}`;
   }
   function rooftop(r) {
-    let city = '';
-    let x = -2;
-    while (x < 162) {
-      const w = 8 + r() * 12, h = 10 + r() * 22;
-      city += `<rect x="${x.toFixed(1)}" y="${(36 - h).toFixed(1)}" width="${w.toFixed(1)}" height="${h.toFixed(1)}" fill="#1b1530"/>`;
-      for (let wy = 36 - h + 2; wy < 34; wy += 3) for (let wx = x + 1.5; wx < x + w - 1.5; wx += 2.6) {
-        const on = r();
-        if (on > 0.55) city += `<rect class="${on > 0.9 ? 'flick' : ''}" style="${on > 0.9 ? `animation-delay:${(-r() * 9).toFixed(1)}s` : ''}" x="${wx.toFixed(1)}" y="${wy.toFixed(1)}" width="1.2" height="1.4" fill="#ffd77a" opacity="0.85"/>`;
+    // Lit windows. Each gets its own delay so the city can black out (or light up) floor by floor.
+    const windows = (x0, x1, y0, y1, { on = 0.5, color = '#ffd77a', dx = 2.6, dy = 3, w = 1.2, h = 1.4 } = {}) => {
+      let out = '';
+      for (let wy = y0; wy < y1; wy += dy) for (let wx = x0; wx < x1 - w; wx += dx) {
+        const v = r();
+        if (v > on) continue;
+        const flick = v < 0.05;
+        out += `<rect class="rw${flick ? ' flick' : ''}" style="--d:${((wy - y0) * 0.04 + r() * 0.5).toFixed(2)}s${flick ? `;animation-delay:${(-r() * 9).toFixed(1)}s` : ''}" x="${wx.toFixed(1)}" y="${wy.toFixed(1)}" width="${w}" height="${h}" fill="${color}" opacity="0.85"/>`;
       }
-      x += w + 1;
+      return out;
+    };
+    // Far skyline: hazy purple shapes with a few dim lights.
+    let far = '';
+    for (let x = -3; x < 162;) {
+      const w = 6 + r() * 9, h = x > 40 && x < 68 ? 5 + r() * 5 : 9 + r() * 15;
+      far += `<rect x="${x.toFixed(1)}" y="${(34 - h).toFixed(1)}" width="${w.toFixed(1)}" height="${h.toFixed(1)}" fill="#4a2e6b"/>`;
+      if (r() > 0.6) far += `<line x1="${(x + w / 2).toFixed(1)}" y1="${(34 - h).toFixed(1)}" x2="${(x + w / 2).toFixed(1)}" y2="${(31 - h).toFixed(1)}" stroke="#4a2e6b" stroke-width="0.4"/>`;
+      far += windows(x + 1, x + w - 0.5, 34 - h + 1.5, 33, { on: 0.18, color: '#ffb98a', dx: 2.2, dy: 2.6, w: 0.8, h: 0.9 });
+      x += w + 0.6;
     }
+    // Middle skyline: plain towers with warm windows, behind the landmarks.
+    let mid = '';
+    for (let x = -2; x < 162;) {
+      const w = 7 + r() * 10, nearSun = x > 40 && x < 70, h = nearSun ? 4 + r() * 4 : 7 + r() * 11;
+      const top = 36 - h;
+      mid += `<rect x="${x.toFixed(1)}" y="${top.toFixed(1)}" width="${w.toFixed(1)}" height="${h.toFixed(1)}" fill="#22183b"/>`;
+      if (r() > 0.7) mid += `<rect x="${(x + w * 0.25).toFixed(1)}" y="${(top - 2).toFixed(1)}" width="${(w * 0.5).toFixed(1)}" height="2" fill="#22183b"/>`;
+      mid += windows(x + 1.4, x + w - 0.6, top + 2, 34, { on: 0.42 });
+      x += w + 0.8;
+    }
+    // Landmarks. An art deco spire with a blinking beacon.
+    const deco = `<g transform="translate(-6 0)"><rect x="12" y="13" width="15" height="23" fill="#1d1533"/><rect x="14" y="8.5" width="11" height="4.6" fill="#1d1533"/><rect x="16" y="5" width="7" height="3.6" fill="#1d1533"/>
+      <path d="M17.5 5 L19.5 -1.5 L21.5 5 Z" fill="#1d1533"/><line x1="19.5" y1="-1.5" x2="19.5" y2="-5" stroke="#1d1533" stroke-width="0.4"/><circle class="blink" cx="19.5" cy="-5" r="0.55" fill="#ff3b3b"/>
+      <path d="M12 13 H27 M14 8.5 H25 M16 5 H23" stroke="#e2b04a" stroke-width="0.35"/>
+      ${[0, 1, 2].map((k) => `<path d="M${17.5 + k * 1.3} 4.6 l0.65 -1.6 l0.65 1.6" stroke="#e2b04a" stroke-width="0.25" fill="none"/>`).join('')}
+      ${windows(13.2, 26.4, 14.5, 34, { on: 0.55, dx: 2.2 })}${windows(15, 24.4, 9.6, 12.5, { on: 0.6, dx: 2 })}</g>`;
+    // A glass tower that catches the sunset.
+    const glass = `<g transform="translate(16 0)"><polygon points="118,9 136,3 136,36 118,36" fill="url(#glassg)"/><polygon points="121,8 125,6.6 125,36 121,36" fill="#fff" opacity="0.07"/><polygon points="129,4.4 131,3.7 131,36 129,36" fill="#fff" opacity="0.09"/>
+      ${[...Array(10)].map((_, i) => `<line x1="118" y1="${(12 + i * 2.5).toFixed(1)}" x2="136" y2="${(9 + i * 2.5).toFixed(1)}" stroke="#7ad7ff" stroke-width="0.12" opacity="0.6"/>`).join('')}
+      ${[0, 1, 2, 3, 4, 5].map((i) => `<line x1="${121 + i * 3}" y1="${(8 - i).toFixed(1)}" x2="${121 + i * 3}" y2="36" stroke="#7ad7ff" stroke-width="0.12" opacity="0.5"/>`).join('')}
+      <line x1="134" y1="3.6" x2="134" y2="0" stroke="#22183b" stroke-width="0.35"/><circle class="blink alt" cx="134" cy="0" r="0.5" fill="#ff3b3b"/>
+      <polygon class="glass-glint" points="118,9 136,3 136,8 118,14" fill="#ffd2a8" opacity="0.18"/></g>`;
+    // A New York water tower on a squat brick building.
+    const tank = `<g transform="translate(-17 0)"><rect x="45" y="22" width="18" height="14" fill="#2a1a2e"/>${windows(46.4, 62, 24, 34, { on: 0.5, dx: 2.4 })}
+      <line x1="50" y1="22" x2="50.6" y2="17" stroke="#3a2a2a" stroke-width="0.45"/><line x1="58" y1="22" x2="57.4" y2="17" stroke="#3a2a2a" stroke-width="0.45"/><line x1="50" y1="20" x2="58" y2="18" stroke="#3a2a2a" stroke-width="0.25"/>
+      <rect x="49.6" y="11" width="8.8" height="6.2" rx="0.4" fill="#5a3a2a"/><path d="M49.6 12.4 h8.8 M49.6 14.6 h8.8" stroke="#3a2418" stroke-width="0.3"/><polygon points="49.2,11 54,7.4 58.8,11" fill="#3a2418"/><line x1="54" y1="7.4" x2="54" y2="6.2" stroke="#3a2418" stroke-width="0.3"/></g>`;
+    // A neon billboard. It reads ROOFTOP, switches to ON FIRE for a floor filler, and shorts out on a trainwreck.
+    const board = `<g transform="translate(28 0)"><rect x="70" y="24" width="20" height="12" fill="#1d1533"/>${windows(71.2, 89.4, 26, 34, { on: 0.45, dx: 2.4 })}
+      <line x1="73" y1="24" x2="73" y2="20.5" stroke="#2c2340" stroke-width="0.5"/><line x1="87" y1="24" x2="87" y2="20.5" stroke="#2c2340" stroke-width="0.5"/>
+      <rect x="66" y="13.4" width="28" height="7.4" rx="0.6" fill="#120c22" stroke="#2c2340" stroke-width="0.4"/>
+      <g class="neon"><rect x="67" y="14.3" width="26" height="5.6" rx="0.5" fill="none" stroke="#ff4fb4" stroke-width="0.35"/>
+      <text class="bb-a" x="80" y="18.6" text-anchor="middle" font-family="Arial Black, Arial, sans-serif" font-weight="900" font-size="4" letter-spacing="0.4" fill="#ffd1ec" stroke="#ff4fb4" stroke-width="0.2">ROOFTOP</text>
+      <text class="bb-b" x="80" y="18.6" text-anchor="middle" font-family="Arial Black, Arial, sans-serif" font-weight="900" font-size="4" letter-spacing="0.3" fill="#fff3b0" stroke="#ff9f1c" stroke-width="0.2">ON FIRE</text></g></g>`;
+    // Searchlights sweep up from behind the skyline.
+    const beam = (k, x) => `<polygon class="slight s${k}" style="transform-origin:${x}px 34px" points="${x - 0.6},34 ${x + 0.6},34 ${x + 7},-6 ${x - 7},-6" fill="url(#beamg)"/>`;
+    // A blimp drifts across with a light strip.
+    const blimp = `<g class="blimp"><ellipse cx="0" cy="0" rx="7.5" ry="2.5" fill="#d8d4e8"/><ellipse cx="0" cy="-0.6" rx="6.8" ry="1.2" fill="#fff" opacity="0.25"/><path d="M-7 0 l-2 -2 v4 z" fill="#b9b3cf"/>
+      <rect x="-1.6" y="2.2" width="3.2" height="1" rx="0.3" fill="#8f88a8"/><rect class="blimp-led" x="-4.5" y="-0.45" width="9" height="0.9" rx="0.3" fill="#ff4fb4"/></g>`;
     const plane = (k) => `<g class="plane p${k}"><path d="M0 0 h4 l1 -0.5 v1 z" fill="#2a2440"/><circle class="blink" cx="0" cy="0.2" r="0.45" fill="#fff"/><circle class="blink alt" cx="4.6" cy="0" r="0.4" fill="#ff3b3b"/></g>`;
-    return `<defs><linearGradient id="dusk" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2b1b4f"/><stop offset="0.6" stop-color="#9b3f6c"/><stop offset="1" stop-color="#f0875a"/></linearGradient></defs>
-      <rect width="160" height="42" fill="url(#dusk)"/>${stars(r, 14, 12)}${plane(1)}${plane(2)}${city}
+    // On the roof: a disco ball, a hot tub, a bar, palms, heat lamps and a helipad painted on the floor.
+    let facets = '';
+    for (let fy = -2; fy <= 2; fy += 1) for (let fx = -2; fx <= 2; fx += 1) {
+      if (fx * fx + fy * fy > 5) continue;
+      facets += `<rect class="sparkle" style="animation-delay:${(-r() * 2).toFixed(2)}s" x="${(80 + fx * 1.15 - 0.45).toFixed(2)}" y="${(10 + fy * 1.15 - 0.45).toFixed(2)}" width="0.9" height="0.9" fill="${pick(r, ['#ffffff', '#cfe8ff', '#ffd1ec', '#e8e8f0'])}"/>`;
+    }
+    const ball = `<line x1="80" y1="0" x2="80" y2="7.2" stroke="#222" stroke-width="0.3"/><circle cx="80" cy="10" r="3" fill="#9aa0b4"/>${facets}<g class="dglints">${[0, 1, 2, 3, 4, 5].map((k) => `<circle class="dglint" style="animation-delay:${-k * 0.5}s" cx="${(80 + Math.cos(k) * 9).toFixed(1)}" cy="${(14 + Math.sin(k) * 3).toFixed(1)}" r="0.45" fill="#fff"/>`).join('')}</g>`;
+    let bubbles = '';
+    for (let k = 0; k < 9; k += 1) bubbles += `<circle class="tubbub" style="animation-delay:${(-r() * 2.4).toFixed(2)}s" cx="${(5 + r() * 13).toFixed(1)}" cy="46.6" r="${(0.3 + r() * 0.3).toFixed(2)}" fill="#e6fbff"/>`;
+    const tub = `<rect x="1.5" y="43.6" width="20" height="6.4" rx="2.2" fill="#5a4636"/><rect x="3" y="44.4" width="17" height="3.8" rx="1.6" fill="#2ec4d6"/><rect x="3" y="44.4" width="17" height="1.2" rx="0.6" fill="#8ff0ff" opacity="0.6"/>${bubbles}
+      ${[0, 1, 2].map((k) => `<path class="steam" style="animation-delay:${-k * 1.1}s" d="M${6 + k * 5} 44 q-1 -2 0 -3.4 q1 -1.4 0 -3" stroke="#fff" stroke-width="0.5" fill="none" opacity="0.5"/>`).join('')}`;
+    const bottles = ['#2f7a3a', '#c9a24a', '#7a2a2a', '#e8e4f0', '#2f7a3a', '#3a5a8a'].map((c, k) => `<rect x="${126.8 + k * 1.9}" y="${40.4 - (k % 2) * 0.6}" width="0.9" height="${2.4 + (k % 2) * 0.6}" rx="0.3" fill="${c}"/>`).join('');
+    const bar = `<rect x="125" y="42.8" width="15" height="4.4" rx="0.4" fill="#1c1824"/><rect x="125" y="42.8" width="15" height="0.6" fill="#3a3346"/><line class="neon-strip" x1="125.4" y1="46.2" x2="139.6" y2="46.2" stroke="#7ad7ff" stroke-width="0.4"/>${bottles}`;
+    const palm = (x, flip) => `<g transform="translate(${x} 0) scale(${flip ? -1 : 1} 1)"><rect x="-2.4" y="38.4" width="4.8" height="3.8" rx="0.5" fill="#7a4a2a"/><path d="M0 38.6 q0.6 -6 -0.6 -12" stroke="#6b4a2a" stroke-width="0.7" fill="none"/>
+      <g class="frond">${[[-6, -1.5], [-4, -4], [0, -5], [4, -3.5], [6, -0.6]].map(([dx, dy]) => `<path d="M-0.6 26.6 q${dx * 0.5} ${dy - 2} ${dx} ${dy + 2.6}" stroke="#2f7a4a" stroke-width="1" fill="none" stroke-linecap="round"/>`).join('')}</g></g>`;
+    const heater = (x) => `<line x1="${x}" y1="47" x2="${x}" y2="33" stroke="#8f8a9a" stroke-width="0.6"/><ellipse cx="${x}" cy="47.2" rx="1.6" ry="0.5" fill="#5a5666"/><path d="M${x - 2.6} 33 h5.2 l-1 -1.2 h-3.2 z" fill="#8f8a9a"/><circle class="heatglow" cx="${x}" cy="34.4" r="1.8" fill="#ff7a1e" opacity="0.55"/><rect x="${x - 0.5}" y="33.2" width="1" height="2.4" fill="#ffb347"/>`;
+    const pad = `<g opacity="0.55"><ellipse cx="80" cy="76" rx="24" ry="8" fill="none" stroke="#f2c14e" stroke-width="0.7"/><ellipse cx="80" cy="76" rx="21.5" ry="7" fill="none" stroke="#f2c14e" stroke-width="0.25" stroke-dasharray="1.2 1.2"/>
+      <path d="M74.5 73.2 v5.6 M85.5 73.2 v5.6 M74.5 76 h11" stroke="#f2c14e" stroke-width="1.2"/></g>`;
+    return `<defs><linearGradient id="dusk" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1e1442"/><stop offset="0.45" stop-color="#5a2a6b"/><stop offset="0.8" stop-color="#c2476a"/><stop offset="1" stop-color="#f59a5a"/></linearGradient>
+      <radialGradient id="sung"><stop offset="0" stop-color="#fff1b8"/><stop offset="0.6" stop-color="#ffb36b"/><stop offset="1" stop-color="#ff7a5a"/></radialGradient>
+      <radialGradient id="sunhalo"><stop offset="0" stop-color="#ffb36b" stop-opacity="0.55"/><stop offset="1" stop-color="#ffb36b" stop-opacity="0"/></radialGradient>
+      <linearGradient id="glassg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ff9f7a"/><stop offset="0.18" stop-color="#5a4a8a"/><stop offset="1" stop-color="#16203f"/></linearGradient>
+      <linearGradient id="beamg" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="#fff" stop-opacity="0.55"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient></defs>
+      <rect width="160" height="42" fill="url(#dusk)"/>${stars(r, 18, 13)}
+      <circle cx="56" cy="25" r="22" fill="url(#sunhalo)"/><circle cx="56" cy="25" r="9" fill="url(#sung)"/>
+      ${[26.5, 29, 31.2, 33].map((y, i) => `<rect x="46" y="${y - 3}" width="20" height="${0.5 + i * 0.25}" fill="#c2476a" opacity="0.8"/>`).join('')}
+      ${beam(1, 24)}${beam(2, 92)}${beam(3, 128)}${blimp}${plane(1)}${plane(2)}
+      ${far}${mid}${deco}${tank}${board}${glass}
       <rect y="34" width="160" height="8" fill="#ffffff" opacity="0.1"/><line x1="0" y1="34" x2="160" y2="34" stroke="#d8d4e8" stroke-width="0.6"/>
       ${[...Array(9)].map((_, i) => `<line x1="${i * 20}" y1="34" x2="${i * 20}" y2="42" stroke="#d8d4e8" stroke-width="0.4"/>`).join('')}
-      ${stringLights(4, 7, '#fff0b8')}${ground('#24222b', '#33303b', rays(10, '#45414f'))}`;
+      ${palm(6, false)}${palm(154, true)}${stringLights(4, 7, '#fff0b8')}${ball}
+      ${ground('#24222b', '#33303b', rays(10, '#45414f') + pad)}${tub}${bar}${heater(24)}${heater(146)}`;
   }
   function club(r) {
     let led = '';
@@ -1110,7 +1184,27 @@
         overlay('sprink l'); overlay('sprink r');
         return { wreck() { say(dad, 'HEY!', 1800); } };
       },
-      rooftop() { return { filler() { fireworks(6); } }; },
+      // Rooftop: a floor filler lights up the whole skyline (searchlights go wild, the billboard reads ON FIRE);
+      // a trainwreck shorts out the sign and the city turns its lights off on you, floor by floor.
+      rooftop() {
+        return {
+          yells: ['BOOO!', 'WRONG ROOF!', 'NOISE COMPLAINT!', 'CUT IT!'],
+          cheers: ["LET'S GOOO!", '🍾', 'ROOFTOP!!', 'THE CITY HEARD THAT!'],
+          filler() {
+            venue.classList.add('rt-lit');
+            later(() => venue.classList.remove('rt-lit'), 4600);
+            fireworks(6);
+            later(() => burst('🍾', 84, 41), 300);
+            later(() => callout('🏙️ THE WHOLE CITY HEARD THAT 🏙️', 50, 9, 2400), 500);
+          },
+          wreck() {
+            venue.classList.add('rt-out');
+            later(() => venue.classList.remove('rt-out'), 5200);
+            later(() => burst('⚡', 67.5, 16), 250);
+            for (let k = 0; k < 4; k += 1) later(() => burst('🐦', 30 + r() * 40, 20 + r() * 8), 500 + k * 160);
+          },
+        };
+      },
       // Aero lagoon: glossy bubbles rise off the floor on a floor filler; a trainwreck pops up an error box.
       aero() {
         function bubbleUp(n) {
@@ -1589,7 +1683,7 @@
       venue.querySelectorAll('.v-back .tmp, .v-over .tmp').forEach((el) => el.remove());
       fxAnims.forEach((a) => a.cancel());
       fxAnims = [];
-      venue.classList.remove('panic', 'scratch', 'riot', 'filler', 'boarding', 'departing', 'kraken', 'meg-up', 'meg-chomp', 'quake', 'gate-down', 'gator-up', 'gator-chomp', 'fly-swarm');
+      venue.classList.remove('panic', 'scratch', 'riot', 'filler', 'boarding', 'departing', 'kraken', 'meg-up', 'meg-chomp', 'quake', 'gate-down', 'gator-up', 'gator-chomp', 'fly-swarm', 'rt-lit', 'rt-out');
       layer.querySelectorAll('.p.attacker').forEach((el) => el.remove());
     }
     function flush() {

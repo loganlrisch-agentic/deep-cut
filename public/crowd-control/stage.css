@@ -1068,3 +1068,44 @@
 .veh.airboat .wake { animation: flame 0.2s ease-in-out infinite alternate; transform-box: fill-box; transform-origin: 100% 100%; }
 .veh.airboat .prop-fan { transform-box: fill-box; transform-origin: center; animation: wheel 0.25s linear infinite; }
 .vip-swamp .acc { display: block; top: -0.6cqw; width: 2.4cqw; height: 1cqw; background: #8b2f2f; border-radius: 1cqw 1cqw 0.1cqw 0.1cqw; box-shadow: 0.9cqw 0.75cqw 0 -0.35cqw #8b2f2f; }
+
+/* Rooftop: searchlights, blimp, neon billboard, disco ball, hot tub, heat lamps. */
+.slight { transform-box: view-box; opacity: calc(0.18 + var(--e, 0.5) * 0.3); animation: sweep 7s ease-in-out infinite alternate; }
+.slight.s2 { animation-duration: 9s; animation-delay: -4s; }
+.slight.s3 { animation-duration: 8s; animation-delay: -2s; }
+@keyframes sweep { from { transform: rotate(-26deg); } to { transform: rotate(26deg); } }
+.venue.hype .slight { animation-duration: 3s; }
+.blimp { animation: blimp 80s linear infinite; }
+@keyframes blimp { from { transform: translate(-14px, 9px); } to { transform: translate(176px, 6px); } }
+.blimp-led { animation: blimpled 2.4s steps(4) infinite; }
+@keyframes blimpled { 0% { fill: #ff4fb4; } 25% { fill: #7ad7ff; } 50% { fill: #ffd23f; } 75% { fill: #a3e635; } }
+.glass-glint { animation: glint 6s ease-in-out infinite; }
+@keyframes glint { 0%, 100% { opacity: 0.08; } 50% { opacity: 0.26; } }
+.neon { filter: drop-shadow(0 0 0.6px #ff4fb4) drop-shadow(0 0 1.6px #ff4fb4); animation: neonbuzz 7s steps(1) infinite; }
+@keyframes neonbuzz { 0%, 100% { opacity: 1; } 61% { opacity: 0.35; } 62% { opacity: 1; } 64% { opacity: 0.5; } 65% { opacity: 1; } }
+.bb-b { opacity: 0; }
+.neon-strip { filter: drop-shadow(0 0 0.8px #7ad7ff); }
+.dglint { animation: twinkle 0.8s ease-in-out infinite alternate; }
+.venue.hype .dglints { animation: dspin 1.6s linear infinite; transform-box: view-box; transform-origin: 80px 10px; }
+@keyframes dspin { to { transform: rotate(360deg); } }
+.tubbub { animation: tubbub 2.4s ease-in infinite; }
+@keyframes tubbub { 0% { transform: translateY(0); opacity: 0; } 20% { opacity: 1; } 100% { transform: translateY(-2.2px); opacity: 0; } }
+.steam { animation: steam 3.3s ease-out infinite; }
+@keyframes steam { 0% { transform: translateY(1px); opacity: 0; } 30% { opacity: 0.45; } 100% { transform: translateY(-3px); opacity: 0; } }
+.heatglow { animation: heatglow 1.3s ease-in-out infinite alternate; }
+@keyframes heatglow { from { opacity: 0.35; } to { opacity: 0.7; } }
+.frond { transform-box: fill-box; transform-origin: 50% 100%; animation: frond 4s ease-in-out infinite alternate; }
+@keyframes frond { from { transform: rotate(-3deg); } to { transform: rotate(3deg); } }
+.rw { transition: opacity 0.25s var(--d, 0s), fill 0.25s var(--d, 0s); }
+/* Floor filler: the skyline lights up and the billboard reads ON FIRE. */
+.scene-rooftop.rt-lit .rw { opacity: 1; fill: #fff3b0; animation: none; }
+.scene-rooftop.rt-lit .slight { animation-duration: 1.4s; opacity: 0.6; fill: #ff7ad9; }
+.scene-rooftop.rt-lit .bb-a { opacity: 0; }
+.scene-rooftop.rt-lit .bb-b { opacity: 1; }
+.scene-rooftop.rt-lit .neon { filter: drop-shadow(0 0 0.8px #ff9f1c) drop-shadow(0 0 2.4px #ff9f1c); animation: none; }
+/* Trainwreck: the sign shorts out and the city goes dark, floor by floor. */
+.scene-rooftop.rt-out .rw { opacity: 0.04; animation: none; }
+.scene-rooftop.rt-out .neon { animation: neondie 1.4s steps(1) forwards; }
+@keyframes neondie { 0% { opacity: 1; } 15% { opacity: 0.1; } 25% { opacity: 1; } 40% { opacity: 0.2; } 50% { opacity: 0.9; } 60%, 100% { opacity: 0.06; } }
+.scene-rooftop.rt-out .slight { opacity: 0; transition: opacity 0.4s 0.6s; }
+@media (prefers-reduced-motion: reduce) { .slight, .blimp, .neon, .tubbub, .steam, .frond, .dglints { animation: none; } }
