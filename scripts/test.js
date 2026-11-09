@@ -196,6 +196,8 @@ async function main() {
     check('an unknown song asks the judge to tag it', mock.prompts.some((p) => p.includes("Player's song: \"Some Obscure B-Side Nobody Knows\"") && /^Tag the song: yes$/m.test(p)));
     r = await call(base, 'GET', `/api/admin/songs?key=${ADMIN}&learned=1`);
     check('a song the judge describes once goes straight onto the list', r.status === 200 && r.data.active === 1 && r.data.pending === 0 && r.data.songs[0].song === 'Some Obscure B-Side Nobody Knows - Mock Artist' && r.data.songs[0].genres.join() === 'pop', JSON.stringify(r.data));
+    r = await call(base, 'GET', `/api/admin/songs?key=${ADMIN}&learned=1&days=1`);
+    check('the learned list shows when each song was learned, and can show just the latest', r.status === 200 && r.data.shown === 1 && /^\d{4}-\d{2}-\d{2}$/.test(r.data.songs[0].learned), JSON.stringify(r.data));
     before = mock.prompts.length;
     r = await call(base, 'POST', '/api/judge', { body: { game: 'crowd', date: today, index: 1, answer: 'Some Obscure B-Side Nobody Knows by Mock Artist' }, headers: { 'x-real-ip': '10.9.8.2' } });
     check('the next player who names it is scored without the judge', ['CROWD_PLEASER', 'SOLID_PICK', 'MIXED_REACTION', 'CLEARED_THE_FLOOR', 'FLOOR_FILLER', 'TRAINWRECK'].includes(r.data.tier) && mock.prompts.length === before, JSON.stringify(r.data));

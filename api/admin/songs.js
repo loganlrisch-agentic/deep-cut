@@ -1,8 +1,9 @@
 // Private song tools for the owner.
 //   GET /api/admin/songs?key=ADMIN_SECRET             every song players have named (from the verdict cache, which
 //                                                      keeps about 8 days) and every song the daily games have used
-//   GET /api/admin/songs?key=ADMIN_SECRET&learned=1   songs the judge has tagged. Each is scored without the judge
-//                                                      from its first description ("unsure" ones never are)
+//   GET /api/admin/songs?key=ADMIN_SECRET&learned=1   songs the judge has tagged, newest first. Each is scored without
+//                                                      the judge from its first description ("unsure" ones never are)
+//       add &days=N for only the songs learned in the last N days (&days=1 is today and yesterday)
 //   GET /api/admin/songs?key=ADMIN_SECRET&forget=ID   removes one learned song (IDs are in the learned list)
 import { getConfig } from '../../lib/config.js';
 import { AppError } from '../../lib/errors.js';
@@ -42,7 +43,11 @@ export async function GET(request) {
 
     const forget = url.searchParams.get('forget');
     if (forget) return json({ ok: true, removed: await forgetLearned(store, forget) });
-    if (url.searchParams.get('learned')) return json({ ok: true, ...(await listLearned(store)) });
+    if (url.searchParams.get('learned')) {
+      const days = Math.max(0, Math.min(365, Number(url.searchParams.get('days')) || 0));
+      const since = days ? addDays(todayIn(cfg.timeZone), -days) : '';
+      return json({ ok: true, ...(since ? { since } : {}), ...(await listLearned(store, since)) });
+    }
 
     // Songs players named in Crowd Control, with how often and how it went.
     const picks = new Map();
