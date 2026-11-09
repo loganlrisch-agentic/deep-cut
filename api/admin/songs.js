@@ -4,6 +4,8 @@
 //   GET /api/admin/songs?key=ADMIN_SECRET&judged=1    every song the judge has scored (kept for good), newest first:
 //                                                      what the player typed, what the judge took it to be, how often.
 //       add &days=N for only the last N days (&days=1 is today and yesterday)
+//   GET /api/admin/songs?key=ADMIN_SECRET&tokens=1    raia tokens per day (judge and writer), last 14 days;
+//                                                      add &days=N for more
 //   GET /api/admin/songs?key=ADMIN_SECRET&learned=1   songs the judge tagged before tagging was turned off (Nov 9).
 //                                                      They're no longer used for scoring; add &days=N as above
 //   GET /api/admin/songs?key=ADMIN_SECRET&forget=ID   removes one learned song (IDs are in the learned list)
@@ -15,6 +17,7 @@ import { fail, json, safeEqual } from '../../lib/http.js';
 import { PKEYS } from '../../lib/puzzles/engine.js';
 import { forgetLearned, listLearned } from '../../lib/songs/learned.js';
 import { listJudged } from '../../lib/songs/judged.js';
+import { readTokens } from '../../lib/usage.js';
 
 const FIRST_DAY = '2026-11-01';
 
@@ -46,6 +49,13 @@ export async function GET(request) {
 
     const forget = url.searchParams.get('forget');
     if (forget) return json({ ok: true, removed: await forgetLearned(store, forget) });
+    if (url.searchParams.get('tokens')) {
+      const days = Math.max(1, Math.min(120, Number(url.searchParams.get('days')) || 14));
+      const today = todayIn(cfg.timeZone);
+      const list = await readTokens(store, Array.from({ length: days }, (_, i) => addDays(today, -i)));
+      const sum = (k) => list.reduce((a, d) => a + d[k], 0);
+      return json({ ok: true, days, totals: { judgeCalls: sum('judgeCalls'), judgeTokens: sum('judgeTokens'), writerCalls: sum('writerCalls'), writerTokens: sum('writerTokens'), total: sum('total') }, byDay: list });
+    }
     if (url.searchParams.get('judged')) {
       const days = Math.max(0, Math.min(365, Number(url.searchParams.get('days')) || 0));
       const since = days ? addDays(todayIn(cfg.timeZone), -days) : '';

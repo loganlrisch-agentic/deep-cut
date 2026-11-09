@@ -23,7 +23,8 @@ import { extractJson } from '../lib/game-rules.js';
 import { getPuzzle } from '../lib/puzzles/engine.js';
 import { findSong } from '../lib/songs/index.js';
 import { logJudged } from '../lib/songs/judged.js';
-import { buildCrowdJudgePrompt, crowdVerdict, localCrowdVerdict, parseCrowdVerdict, REQUESTS_PER_NIGHT, ENCORE } from '../lib/puzzles/crowd.js';
+import { recordTokens } from '../lib/usage.js';
+import { buildCrowdJudgePrompt, crowdVerdict, judgedReaction, localCrowdVerdict, parseCrowdVerdict, REQUESTS_PER_NIGHT, ENCORE } from '../lib/puzzles/crowd.js';
 
 async function judgeWithRaia(promptText, answer) {
   const prompt = buildJudgePrompt(promptText, answer, taskRules('judge'));
@@ -105,20 +106,24 @@ async function judgeCrowd(store, cfg, request, body, date) {
   // When the list knows the song, the judge is told which one it is, so it can't mistake it for another.
   const prompt = buildCrowdJudgePrompt(record.puzzle.event, req, answer, taskRules('crowd-judge'), { known: song });
   let verdict;
-  let reply;
+  const ask = async (text) => {
+    const res = await askRaia(text);
+    await recordTokens(store, todayIn(cfg.timeZone), 'judge', res.tokens).catch(() => null);
+    return extractJson(res.text);
+  };
   try {
-    reply = extractJson((await askRaia(prompt)).text);
-    verdict = parseCrowdVerdict(reply, answer);
+    verdict = parseCrowdVerdict(await ask(prompt), answer);
   } catch (e) {
     if (e instanceof AppError) throw e;
     try {
-      reply = extractJson((await askRaia(`${prompt}\nReply with the JSON object only.`)).text);
-      verdict = parseCrowdVerdict(reply, answer);
+      verdict = parseCrowdVerdict(await ask(`${prompt}\nReply with the JSON object only.`), answer);
     } catch (e2) {
       if (e2 instanceof AppError) throw e2;
       throw new AppError('judge_unreadable', 502, "The judge's reply couldn't be read. Try again.");
     }
   }
+  // The judge only picks the tier and names the song; the site writes the reaction.
+  verdict.reaction = judgedReaction(verdict.tier, req, answer);
   if (song && verdict.tier !== 'RIOT' && verdict.tier !== 'CLEARED_THE_FLOOR') verdict.canonical = `${song.title} - ${song.artist}`;
   await logJudged(store, date, answer, verdict).catch(() => null);
   const ok = await store.cmd('SET', key, JSON.stringify(verdict), 'NX', 'EX', VERDICT_TTL_SECONDS);

@@ -110,7 +110,7 @@ function crowd(prompt) {
 }
 
 function crowdJudge(prompt) {
-  const line = prompt.match(/^Player's song: (.*)$/m);
+  const line = prompt.match(/^Pick: (.*)$/m);
   let song = '';
   try { song = line ? JSON.parse(line[1]) : ''; } catch { song = line ? line[1] : ''; }
   const n = norm(song);
@@ -120,10 +120,7 @@ function crowdJudge(prompt) {
   if (/riot test/.test(n)) return JSON.stringify({ valid: false, tier: 'RIOT', canonical: 'Riot Test Song', reaction: 'Mock judge: the crowd stormed the booth.' });
   if (/ram ranch/.test(n)) return JSON.stringify({ valid: false, tier: 'TRAINWRECK', canonical: 'Ram Ranch - Grant MacDonald', reaction: 'Mock judge: everyone is running.' });
   const tiers = ['FLOOR_FILLER', 'CROWD_PLEASER', 'SOLID_PICK', 'MIXED_REACTION'];
-  const tag = /^Tag the song: yes$/m.test(prompt)
-    ? { song: { title: titleCase(song), artist: 'Mock Artist', year: 2015, genres: ['pop', 'nonsense'], energy: 3, tags: ['party', 'hype'], famous: false, explicit: false, joke: false } }
-    : {};
-  return JSON.stringify({ valid: true, tier: tiers[hash(n) % tiers.length], canonical: `${titleCase(song)} - Mock Artist`, reaction: 'Mock judge: the crowd sings along.', ...tag });
+  return JSON.stringify({ tier: tiers[hash(n) % tiers.length], canonical: `${titleCase(song)} - Mock Artist` });
 }
 
 
@@ -226,7 +223,7 @@ function reply(prompt) {
   const text = String(prompt || '');
   let response = '{"error":"unknown task"}';
   if (/^TASK: GENERATE$/m.test(text)) response = generate(text);
-  else if (/^TASK: JUDGE$/m.test(text) && /Rules for TASK: JUDGE \(Crowd Control\)/.test(text)) response = crowdJudge(text);
+  else if (/^# TASK: JUDGE \(Crowd Control\)$/m.test(text)) response = crowdJudge(text);
   else if (/^TASK: JUDGE$/m.test(text)) response = judge(text);
   else if (/^TASK: CROWD$/m.test(text)) response = crowd(text);
   else if (/^TASK: REWIND$/m.test(text)) response = rewind(text);

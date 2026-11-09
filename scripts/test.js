@@ -153,7 +153,8 @@ async function main() {
     mock.keys.length = 0;
     r = await call(base, 'POST', '/api/judge', { body: { game: 'crowd', date: today, index: 0, answer: 'September' } });
     check('a song pick gets a crowd reaction', r.status === 200 && typeof r.data.points === 'number' && r.data.reaction && r.data.cached === false, JSON.stringify(r.data));
-    check('the judge agent judges Crowd Control', mock.keys[0] === 'test-key' && mock.prompts[0].includes('Rules for TASK: JUDGE (Crowd Control)') && mock.prompts[0].includes('Aunt Linda'));
+    check('the judge agent judges Crowd Control', mock.keys[0] === 'test-key' && mock.prompts[0].includes('# TASK: JUDGE (Crowd Control)') && mock.prompts[0].includes('Pick: "September"'));
+    check('the judge gets a short prompt (under 450 words) and the site writes the reaction', mock.prompts[0].split(/\s+/).length < 450 && !/Mock judge/.test(r.data.reaction) && r.data.reaction.length > 10, `${mock.prompts[0].split(/\s+/).length} words; ${r.data.reaction}`);
     const firstPick = r.data;
     r = await call(base, 'POST', '/api/judge', { body: { game: 'crowd', date: today, index: 0, answer: 'september!' } });
     check('the same pick is reused from the cache', r.data.cached === true && r.data.tier === firstPick.tier && mock.prompts.length === 1);
@@ -205,6 +206,8 @@ async function main() {
     check('nothing new is learned', r.status === 200 && r.data.total === 0, JSON.stringify(r.data));
     r = await call(base, 'GET', `/api/admin/songs?key=${ADMIN}`);
     check('the owner can list the songs players have named', r.status === 200 && r.data.crowdPicks.some((p) => p.song === 'Mr. Brightside - The Killers') && Array.isArray(r.data.gameSongs), JSON.stringify(r.data).slice(0, 200));
+    r = await call(base, 'GET', `/api/admin/songs?key=${ADMIN}&tokens=1&days=2`);
+    check('the owner can see raia tokens per day', r.status === 200 && r.data.byDay[0].judgeCalls > 0 && r.data.byDay[0].judgeTokens > 0 && r.data.byDay[0].perJudgeCall > 0 && r.data.totals.total >= r.data.byDay[0].judgeTokens, JSON.stringify(r.data).slice(0, 300));
     r = await call(base, 'GET', `/api/admin/songs?key=wrong&judged=1`);
     check('the song tools need the key', r.status === 401);
     r = await call(base, 'GET', `/api/admin/venue?key=${ADMIN}&date=${today}&log=1`);
