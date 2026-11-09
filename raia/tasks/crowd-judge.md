@@ -12,6 +12,7 @@ TRAINWRECK: nowhere near the request (death metal for a slow dance, a kids' song
 RIOT: only a pick built on slurs or hate, or a typed slur. Crude or political alone is a TRAINWRECK.
 CLEARED_THE_FLOOR: not a real song.
 If torn between two tiers for a real song, choose the better one.
+A song you don't know may just be newer than you: if its artist suits the request, give it at least SOLID_PICK.
 
 Reply: {"tier":"CROWD_PLEASER","canonical":"Title - Artist"}
 For RIOT and CLEARED_THE_FLOOR, "canonical" is "".

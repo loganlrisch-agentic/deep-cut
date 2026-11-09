@@ -21,7 +21,7 @@ import { clientIp, fail, json, readJson } from '../lib/http.js';
 import { taskRules } from '../lib/task-rules.js';
 import { extractJson } from '../lib/game-rules.js';
 import { getPuzzle } from '../lib/puzzles/engine.js';
-import { findSong } from '../lib/songs/index.js';
+import { findSong, songsTitled } from '../lib/songs/index.js';
 import { logJudged } from '../lib/songs/judged.js';
 import { recordTokens } from '../lib/usage.js';
 import { buildCrowdJudgePrompt, crowdVerdict, judgedReaction, localCrowdVerdict, parseCrowdVerdict, REQUESTS_PER_NIGHT, ENCORE } from '../lib/puzzles/crowd.js';
@@ -64,8 +64,8 @@ async function spendJudgeCall(store, cfg, request, date) {
   if (used > cfg.judgeDailyCap) throw new AppError('judge_busy', 503, 'The judge has reached its limit for today. Try again tomorrow.');
 }
 
-// Bump this to drop saved verdicts on hand-written nights after a scoring change (FE!N became an anthem in v2).
-const SPECIAL_SCORING = 'v2';
+// Bump this to drop saved verdicts on hand-written nights after a scoring change (v2: FE!N became an anthem; v3: newer songs the judge doesn't know).
+const SPECIAL_SCORING = 'v3';
 
 async function judgeCrowd(store, cfg, request, body, date) {
   const index = Number(body.index);
@@ -90,7 +90,15 @@ async function judgeCrowd(store, cfg, request, body, date) {
   // Picks the song list knows are scored here, with no judge call. Songs the judge sees are only logged
   // (see logJudged), never learned: the owner reviews the log and adds songs to the list by hand.
   const song = findSong(answer);
-  const local = song || req?.songs ? localCrowdVerdict(req, answer, { encore: index === REQUESTS_PER_NIGHT, song }) : null;
+  let local = song || req?.songs ? localCrowdVerdict(req, answer, { encore: index === REQUESTS_PER_NIGHT, song }) : null;
+  // A title shared by several songs ("Free Your Mind": En Vogue, or Prospa & Cloonee): if exactly one of
+  // them clearly fits the request, that's the one the player meant, so no judge call is needed.
+  if (!local && !song) {
+    const RANK = { FLOOR_FILLER: 6, CROWD_PLEASER: 5, SOLID_PICK: 4, MIXED_REACTION: 3, CLEARED_THE_FLOOR: 2, TRAINWRECK: 1 };
+    const tried = songsTitled(answer).map((s) => localCrowdVerdict(req, answer, { encore: index === REQUESTS_PER_NIGHT, song: s })).filter(Boolean);
+    const good = tried.filter((t) => RANK[t.verdict.tier] >= 5);
+    if (tried.length > 1 && good.length === 1 && tried.every((t) => t === good[0] || RANK[t.verdict.tier] <= 3)) local = { ...good[0], why: `${good[0].why}; the only song with that title that fits` };
+  }
   if (local) {
     const logKey = `cd:cclocal:${date}`;
     await store.pipeline([
