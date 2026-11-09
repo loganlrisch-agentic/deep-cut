@@ -898,9 +898,12 @@
       if (delay && !calm()) later(go, delay); else go();
     }
     let energy = 50;
-    // A packed house: at 450 points, extra people pour in and dance all over the venue.
+    // The crowd grows with the score: at 300 points a first wave of extra people comes in, and at 450 the
+    // house is packed, with people dancing all over the venue.
+    const GROWING_AT = 300;
     const PACKED_AT = 450;
-    let packed = false;
+    let crowdLevel = 0; // 0, 1 (300+) or 2 (450+)
+    let grewShown = false;
     let packedShown = false;
     let extras = [];
     function setState(p, state) {
@@ -1655,41 +1658,135 @@
       syncPacked(instant);
     }
 
-    // The packed-house crowd fills the whole floor, both sides and the space beside the booth.
-    // They stay while the room is up (energy 60+) and leave when it dies down.
+    // The extra crowd fills the whole floor, both sides and the space beside the booth. Every fourth spot
+    // fills at 300 points; the rest pour in at 450. They stay while the room is up (energy 60+) and leave
+    // when it dies down.
     function packedSpots() {
-      const rows = [{ y: 47, n: 6 }, { y: 52, n: 8 }, { y: 58, n: 9 }, { y: 64, n: 9 }, { y: 70, n: 10 }, { y: 76, n: 10 }, { y: 82, n: 10 }, { y: 89, n: 11 }, { y: 96, n: 11 }];
+      const rows = [{ y: 47, n: 6 }, { y: 51, n: 8 }, { y: 55, n: 9 }, { y: 59, n: 10 }, { y: 63, n: 10 }, { y: 67, n: 11 }, { y: 71, n: 11 }, { y: 75, n: 12 }, { y: 80, n: 12 }, { y: 85, n: 12 }, { y: 90, n: 12 }, { y: 96, n: 13 }];
       const out = [];
-      rows.forEach(({ y, n }) => {
+      rows.forEach(({ y, n }, row) => {
         for (let k = 0; k < n; k += 1) {
-          let x = 3 + (k + 0.5 + (y % 2 ? 0.5 : 0)) * (94 / (n + 0.5)) + (r() - 0.5) * 3;
-          if (y < 50) x = k < n / 2 ? 4 + k * 10 + r() * 3 : 67 + (k - n / 2) * 10 + r() * 3; // keep clear of the booth
-          out.push({ x: Math.max(2.5, Math.min(97.5, x)), y: y + (r() - 0.5) * 2.4 });
+          let x = 3 + (k + 0.5 + (row % 2 ? 0.5 : 0)) * (94 / (n + 0.5)) + (r() - 0.5) * 3;
+          if (y < 53) x = k < n / 2 ? 4 + k * (24 / (n / 2)) + r() * 3 : 68 + (k - n / 2) * (24 / (n / 2)) + r() * 3; // keep clear of the booth
+          out.push({ x: Math.max(2.5, Math.min(97.5, x)), y: y + (r() - 0.5) * 2.4, tier: (k + row) % 4 === 0 ? 1 : 2 });
         }
       });
       return out;
     }
     function syncPacked(instant = false) {
-      const want = packed && energy >= 60;
-      if (want && !extras.length) {
+      if (crowdLevel > 0 && energy >= 60 && !extras.length) {
         extras = packedSpots().map((home) => {
           const p = person({ clothes: pick(r, scene.clothes), skin: pick(r, SKIN), hair: pick(r, HAIR) });
           p.home = home;
+          p.tier = home.tier;
           p.where = 'gone';
           place(p, exitFor(home.x).x, home.y);
           return p;
         });
       }
-      extras.forEach((p, i) => {
-        const where = want ? 'floor' : 'gone';
+      let k = 0;
+      extras.forEach((p) => {
+        const where = crowdLevel >= p.tier && energy >= 60 ? 'floor' : 'gone';
         if (where === p.where) return;
         p.where = where;
         const to = where === 'floor' ? p.home : exitFor(p.home.x);
         const then = where === 'floor' ? 'dance' : 'idle';
         if (instant || calm()) { place(p, to.x, to.y); setState(p, then); return; }
-        move(p, to.x, to.y, { delay: 45 * i + r() * 300, then });
+        move(p, to.x, to.y, { delay: 45 * k + r() * 300, then });
+        k += 1;
       });
     }
+
+    // Now and then people dance together: high fives, twirls, slow dancing as a pair, hip bumps, a dance-off
+    // with people cheering around it, or a few people suddenly in sync. Busier when the room is hyped.
+    const DUO = ['duo-hi5l', 'duo-hi5r', 'duo-lead', 'duo-twirl', 'duo-pairl', 'duo-pairr', 'duo-bumpl', 'duo-bumpr', 'duo-cheer', 'duo-cheerl', 'duo-cheerr', 'duo-solo', 'duo-sync'];
+    let duoTimer = null;
+    let duoStarted = false;
+    const duoEnds = new Set();
+    function free(p) {
+      return p.where === 'floor' && p.el.classList.contains('dance') && !p.el.classList.contains('req') && !DUO.some((c) => p.el.classList.contains(c));
+    }
+    function floorPeople() { return [...crowd, ...extras].filter(free); }
+    function nearest(p, list, n, maxD = 14) {
+      return list.filter((q) => q !== p).map((q) => [q, Math.hypot(q.x - p.x, (q.y - p.y) * 1.6)]).filter(([, d]) => d < maxD).sort((a, b) => a[1] - b[1]).slice(0, n).map(([q]) => q);
+    }
+    function headOf(p) { return { x: p.x, y: p.y - 9 * Number(p.el.style.getPropertyValue('--s') || 1) }; }
+    // Gives people a temporary partner pose, then puts them back the way they were.
+    function pose(list, ms) {
+      list.forEach(([p, cls, extra]) => {
+        p.duoSaved = { dl: p.el.style.getPropertyValue('--dl'), mv: [...p.el.classList].filter((c) => c.startsWith('mv-')) };
+        if (extra && extra.dl !== undefined) p.el.style.setProperty('--dl', extra.dl);
+        if (extra && extra.mv) { p.el.classList.remove(...ALL_MOVES); p.el.classList.add(extra.mv); }
+        p.el.classList.add(...cls.split(' '));
+      });
+      const t = setTimeout(() => { duoEnds.delete(t); unpose(list.map(([p]) => p)); }, ms);
+      duoEnds.add(t);
+    }
+    function unpose(people) {
+      people.forEach((p) => {
+        p.el.classList.remove(...DUO);
+        if (!p.duoSaved) return;
+        p.el.style.setProperty('--dl', p.duoSaved.dl);
+        p.el.classList.remove(...ALL_MOVES);
+        if (p.el.classList.contains('dance')) p.el.classList.add(...p.duoSaved.mv);
+        p.duoSaved = null;
+      });
+    }
+    function stopDuos() {
+      duoEnds.forEach((t) => clearTimeout(t));
+      duoEnds.clear();
+      unpose([...crowd, ...extras]);
+    }
+    function duoMoment() {
+      const people = floorPeople();
+      if (people.length < 4) return;
+      const a = pick(r, people);
+      const near = nearest(a, people, 6);
+      if (!near.length) return;
+      const b = near[0];
+      const [l, rt] = a.x <= b.x ? [a, b] : [b, a];
+      const mid = { x: (headOf(l).x + headOf(rt).x) / 2, y: Math.min(headOf(l).y, headOf(rt).y) - 1 };
+      // Partner moves need someone right next to them; otherwise it's a group moment.
+      const close = Math.hypot(b.x - a.x, (b.y - a.y) * 1.6) < 8;
+      const kind = !close ? pick(r, ['sync', 'off']) : pick(r, energy >= 75 ? ['hi5', 'twirl', 'bump', 'off', 'off', 'sync', 'sync', 'pair'] : ['hi5', 'hi5', 'twirl', 'pair', 'pair', 'bump', 'sync', 'off']);
+      if (kind === 'hi5') {
+        pose([[l, 'duo-hi5l'], [rt, 'duo-hi5r']], 1500);
+        setTimeout(() => burst('✋', mid.x, mid.y), 650);
+      } else if (kind === 'twirl') {
+        pose([[l, 'duo-lead'], [rt, 'duo-twirl', { mv: 'mv-spin' }]], 2600);
+        setTimeout(() => burst('✨', headOf(rt).x, headOf(rt).y - 2), 500);
+      } else if (kind === 'pair') {
+        const dl = `${(-r()).toFixed(2)}s`;
+        pose([[l, 'duo-pairl', { dl }], [rt, 'duo-pairr', { dl }]], 5200);
+        if (r() < 0.5) setTimeout(() => burst('💕', mid.x, mid.y - 1), 900);
+      } else if (kind === 'bump') {
+        pose([[l, 'duo-bumpl'], [rt, 'duo-bumpr']], 1800);
+        setTimeout(() => burst('💥', mid.x, (l.y + rt.y) / 2 - 4), 700);
+      } else if (kind === 'off') {
+        const fans = near.slice(0, 4);
+        pose([[a, 'duo-solo', { mv: pick(r, ['mv-headspin', 'mv-moonwalk', 'mv-spin', 'mv-robot']) }], ...fans.map((q) => [q, `duo-cheer ${q.x < a.x ? 'duo-cheerr' : 'duo-cheerl'}`])], 4200);
+        for (let k = 0; k < 3; k += 1) setTimeout(() => burst(pick(r, ['👏', '🔥', '🙌']), headOf(a).x - 5 + r() * 10, headOf(a).y - 2), 500 + k * 800);
+      } else {
+        const group = [a, ...near.slice(0, 5)];
+        const mv = pick(r, ['mv-ymca', 'mv-floss', 'mv-sprinkler', 'mv-cancan', 'mv-roof', 'mv-starjump']);
+        pose(group.map((q) => [q, 'duo-sync', { mv, dl: '0s' }]), 4800);
+      }
+    }
+    function duoLoop() {
+      clearTimeout(duoTimer);
+      const busy = energy >= 75 ? 2600 : 4400;
+      duoTimer = setTimeout(() => {
+        if (duoStarted && !venue.isConnected) return; // this stage was replaced
+        duoStarted = true;
+        const ok = !calm() && !document.hidden && energy >= 40 && !venue.classList.contains('panic') && !venue.classList.contains('riot') && !venue.classList.contains('wrecked');
+        if (ok) {
+          duoMoment();
+          if (energy >= 75 && crowdLevel > 0) setTimeout(duoMoment, 900);
+        }
+        duoLoop();
+      }, busy + Math.random() * 2400);
+    }
+    duoLoop();
 
     function clearFx() {
       fx.innerHTML = '';
@@ -1698,6 +1795,7 @@
       fxAnims = [];
       venue.classList.remove('panic', 'scratch', 'riot', 'filler', 'boarding', 'departing', 'kraken', 'meg-up', 'meg-chomp', 'quake', 'gate-down', 'gator-up', 'gator-chomp', 'fly-swarm', 'rt-lit', 'rt-out');
       layer.querySelectorAll('.p.attacker').forEach((el) => el.remove());
+      stopDuos();
     }
     function flush() {
       timers.forEach((t) => clearTimeout(t));
@@ -2155,11 +2253,15 @@
           const arcade = sceneId === 'arcade';
           t.textContent = arcade ? (n < 0 ? `-${String(Math.abs(n)).padStart(5, '0')}` : String(n).padStart(6, '0')) : (n < 0 ? `−${Math.abs(n)}` : String(n));
         });
-        // 450 points packs the house: extra people pour in and dance everywhere.
-        const was = packed;
-        packed = n >= PACKED_AT;
-        if (packed === was) return;
-        if (packed && !packedShown) {
+        // 300 points brings in more people; 450 packs the house and they dance everywhere.
+        const was = crowdLevel;
+        crowdLevel = n >= PACKED_AT ? 2 : n >= GROWING_AT ? 1 : 0;
+        if (crowdLevel === was) return;
+        if (crowdLevel === 1 && was === 0 && !grewShown) {
+          grewShown = true;
+          later(() => { callout('MORE PEOPLE ARE SHOWING UP!', 50, 12, 2400); snd('cheer'); }, 900);
+        }
+        if (crowdLevel === 2 && !packedShown) {
           packedShown = true;
           later(() => { stamp('PACKED HOUSE!', 'vip', 2600); confetti(40); snd('cheer'); }, 900);
         }

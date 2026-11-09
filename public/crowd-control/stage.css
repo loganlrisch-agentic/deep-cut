@@ -1115,3 +1115,23 @@
 .rt-night { opacity: calc(var(--dusk, 0) * 0.55); transition: opacity 3.5s; }
 .rt-stars { opacity: calc(0.4 + var(--dusk, 0) * 0.6); transition: opacity 3.5s; }
 .rw.off { opacity: 0; animation: none; }
+
+/* People dancing together (see duoMoment in stage.js). Arms: .al is on the viewer's left, .arr on the right. */
+.p.dance[class*="duo-"] .pb { transition: rotate 0.3s ease; }
+.p.dance.duo-hi5l .arr { animation: none; transform: rotate(-138deg); transition: transform 0.25s; }
+.p.dance.duo-hi5r .al { animation: none; transform: rotate(138deg); transition: transform 0.25s; }
+.p.dance.duo-hi5l .pb { rotate: 7deg; } .p.dance.duo-hi5r .pb { rotate: -7deg; }
+.p.dance.duo-lead .arr { animation: none; transform: rotate(-172deg); }
+.p.dance.duo-lead .pb { rotate: 5deg; }
+.p.dance.duo-pairl .pb, .p.dance.duo-pairr .pb { animation: pairsway calc(var(--beat) * 2) ease-in-out infinite alternate; animation-delay: var(--dl); }
+.p.dance.duo-pairl .arr { animation: none; transform: rotate(-80deg); } .p.dance.duo-pairl .al { animation: none; transform: rotate(20deg); }
+.p.dance.duo-pairr .al { animation: none; transform: rotate(80deg); } .p.dance.duo-pairr .arr { animation: none; transform: rotate(-20deg); }
+@keyframes pairsway { from { transform: translateX(-4%) rotate(-4deg); } to { transform: translateX(4%) rotate(4deg); } }
+.p.dance.duo-bumpl .pb { animation: bumpl 0.9s ease-in-out 2; }
+.p.dance.duo-bumpr .pb { animation: bumpr 0.9s ease-in-out 2; }
+@keyframes bumpl { 0%, 100% { transform: none; } 45%, 55% { transform: translateX(22%) rotate(-10deg); } }
+@keyframes bumpr { 0%, 100% { transform: none; } 45%, 55% { transform: translateX(-22%) rotate(10deg); } }
+.p.dance.duo-cheer .pb { animation: cheerhop 0.45s ease-in-out infinite alternate; }
+.p.dance.duo-cheer .al { animation: none; transform: rotate(160deg); } .p.dance.duo-cheer .arr { animation: none; transform: rotate(-160deg); }
+.p.dance.duo-cheerl .pb { rotate: -8deg; } .p.dance.duo-cheerr .pb { rotate: 8deg; }
+@keyframes cheerhop { from { transform: translateY(0); } to { transform: translateY(-9%); } }
