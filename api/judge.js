@@ -90,7 +90,7 @@ async function judgeCrowd(store, cfg, request, body, date) {
   // Picks the song list knows are scored here, with no judge call. Songs the judge sees are only logged
   // (see logJudged), never learned: the owner reviews the log and adds songs to the list by hand.
   const song = findSong(answer);
-  const local = song ? localCrowdVerdict(req, answer, { encore: index === REQUESTS_PER_NIGHT, song }) : null;
+  const local = song || req?.songs ? localCrowdVerdict(req, answer, { encore: index === REQUESTS_PER_NIGHT, song }) : null;
   if (local) {
     const logKey = `cd:cclocal:${date}`;
     await store.pipeline([
