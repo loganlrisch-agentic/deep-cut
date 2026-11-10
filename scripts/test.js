@@ -238,6 +238,9 @@ async function main() {
     }
     check('a title two built-in songs share isn\'t taken over by a learned song', builtInHasTitle('river') && findSong('river') === null && !builtInHasTitle('Some Obscure B-Side Nobody Knows'));
     check('the song list has 3,000+ songs', allSongs().length >= 3000, String(allSongs().length));
+    const recent = allSongs().filter((x) => x.year >= 2024);
+    check('the recent-songs file is loaded and stays in 2024 to 2026', recent.length >= 800 && recent.every((x) => x.year <= 2026) && findSong('House Tour')?.artist === 'Sabrina Carpenter' && findSong('La Mudanza')?.year === 2025, String(recent.length));
+    check('a new song sharing a title with a famous old one leaves the old one as the answer', findSong('Loser')?.artist === 'Beck' && findSong('loser tame impala')?.year === 2025 && findSong('Times Like These')?.artist === 'Foo Fighters');
     r = await call(base, 'POST', '/api/judge', { body: { game: 'crowd', date: today, index: 7, answer: 'Hey Ya' } });
     check('a bad request number is refused', r.status === 400);
     r = await call(base, 'POST', '/api/puzzle', { body: { game: 'crowd', date: today, score: 375, playerId: 'crowdplayer1' } });
