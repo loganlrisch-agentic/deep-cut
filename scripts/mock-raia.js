@@ -162,6 +162,9 @@ const MB_SONGS = new Map([
   ['little dark age|mgmt', '2017-10-17'], ['venus in furs|velvet underground', '1971-06-01'], ['ceremony|new order', '1981-03-01'],
   ['hey ya|outkast', '2003-08-25'], ['dancing queen|abba', '1976-08-16'], ['creep|radiohead', '1992-09-21'],
   ['roxanne|police', '1978-04-07'], ['motion sickness|phoebe bridgers', '2017-01-11'],
+  // Real songs by artists the song list doesn't know (the only picks the judge should see).
+  ['riot test song|offenders', '2001-01-01'], ['some obscure b side nobody knows|nobodies', '1999-05-05'], ['harbor lights|nobodies', '2012-03-03'],
+  ...Array.from({ length: 12 }, (_, i) => [`real song ${i}|nobodies`, '2010-01-01']),
 ]);
 const MB_ALBUMS = new Set(['ok computer|radiohead', 'kid a|radiohead', 'amnesiac|radiohead', 'bends|radiohead', 'in rainbows|radiohead']);
 const quoted = (q, field) => ((q.match(new RegExp(`${field}:"([^"]*)"`)) || [])[1] || '');
@@ -178,11 +181,18 @@ function musicbrainz(url) {
     const artist = quoted(q, 'artist');
     return { 'release-groups': MB_ALBUMS.has(`${norm(title)}|${norm(artist)}`) ? [{ title, 'artist-credit': [{ name: artist }] }] : [] };
   }
+  const rec = (key) => { const [t, a] = key.split('|'); return { title: titleCase(t), 'first-release-date': MB_SONGS.get(key), 'artist-credit': [{ name: titleCase(a) }] }; };
   if (!/recording:"Billie Jean"/.test(q)) {
     const title = quoted(q, 'recording');
     const artist = quoted(q, 'artist');
+    // A search with no field names ("harbor lights nobodies"): anything whose title and artist are those words.
+    if (!/recording:|artist:/.test(q)) return { recordings: [...MB_SONGS.keys()].filter((k) => k.replace('|', ' ') === norm(q)).map(rec) };
+    // recording:(loose words) AND artist:"x": everything by that artist, for typo matching.
+    if (/recording:\(/.test(q)) return { recordings: [...MB_SONGS.keys()].filter((k) => k.endsWith(`|${norm(artist)}`)).map(rec) };
+    // A title with no artist: every recording with that title.
+    if (!artist) return { recordings: [...MB_SONGS.keys()].filter((k) => k.startsWith(`${norm(title)}|`)).map(rec) };
     const date = MB_SONGS.get(`${norm(title)}|${norm(artist)}`);
-    return { recordings: date ? [{ title, 'first-release-date': date, 'artist-credit': [{ name: artist }] }] : [] };
+    return { recordings: date ? [{ title: titleCase(title), 'first-release-date': date, 'artist-credit': [{ name: artist }] }] : [] };
   }
   if (/recording:"Billie Jean"/.test(q)) {
     return { recordings: [

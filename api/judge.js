@@ -21,11 +21,11 @@ import { clientIp, fail, json, readJson } from '../lib/http.js';
 import { taskRules } from '../lib/task-rules.js';
 import { extractJson } from '../lib/game-rules.js';
 import { getPuzzle } from '../lib/puzzles/engine.js';
-import { findSong, looksLikeJunk, profileSong, songKey, songsByArtist, songsTitled, artistKey } from '../lib/songs/index.js';
-import { findRecording, recordingsTitled } from '../lib/musicbrainz.js';
+import { findSong, looksLikeJunk, profileSong, songKey, songsByArtist, songsMatching, artistKey } from '../lib/songs/index.js';
+import { findRecording, findRecordingLoose, findRecordingNear, recordingsTitled, useMbCache } from '../lib/musicbrainz.js';
 import { logJudged } from '../lib/songs/judged.js';
-import { recordTokens } from '../lib/usage.js';
-import { buildCrowdJudgePrompt, crowdVerdict, judgedReaction, localCrowdVerdict, parseCrowdVerdict, REQUESTS_PER_NIGHT, ENCORE } from '../lib/puzzles/crowd.js';
+import { monthTokens, recordTokens, recordWhy } from '../lib/usage.js';
+import { buildCrowdJudgePrompt, crowdVerdict, judgedReaction, unknownReaction, localCrowdVerdict, parseCrowdVerdict, tierInText, REQUESTS_PER_NIGHT, ENCORE } from '../lib/puzzles/crowd.js';
 
 async function judgeWithRaia(promptText, answer) {
   const prompt = buildJudgePrompt(promptText, answer, taskRules('judge'));
@@ -70,6 +70,14 @@ const SPECIAL_SCORING = 'v4';
 
 const RANK = { FLOOR_FILLER: 6, CROWD_PLEASER: 5, SOLID_PICK: 4, MIXED_REACTION: 3, CLEARED_THE_FLOOR: 2, TRAINWRECK: 1, RIOT: 0 };
 
+// The better of two local verdicts: higher tier first, then the famous song.
+const fitScore = (v) => RANK[v.verdict.tier] * 2 + (v.song?.fav ? 1 : 0);
+const bestFit = (list) => list.reduce((best, v) => (!best || fitScore(v) > fitScore(best) ? v : best), null);
+
+// One saved verdict for every way of typing the same pick: "Levitating by Dua Lipa", "levitating - dua lipa"
+// and "Levitating Dua Lipa ft. DaBaby" all share a key, so only the first one can reach the judge.
+export const pickKey = (answer) => normalizeAnswer(String(answer).replace(/\s+(?:by|[-–—:|])\s+/gi, ' ').replace(/[([]?\b(?:feat\.?|ft\.?|featuring)\b.*$/i, ' ')) || normalizeAnswer(answer);
+
 // The player typed only an artist ("Prospa"): score their song that fits the request best, famous songs
 // first on a tie. This is what the judge was told to do, without the call.
 function artistOnly(req, answer, encore) {
@@ -80,38 +88,64 @@ function artistOnly(req, answer, encore) {
   for (const s of list.slice(0, 120)) {
     const v = localCrowdVerdict(req, answer, { encore, song: s });
     if (!v) continue;
-    const score = RANK[v.verdict.tier] * 2 + (s.fav ? 1 : 0);
+    const score = fitScore({ ...v, song: s });
     if (!best || score > best.score) best = { ...v, score };
   }
   return best && { verdict: best.verdict, song: best.song, why: `only the artist was typed; ${best.why}` };
 }
 
-// A song the list doesn't have, by an artist it knows ("Body Heat by Prospa"). MusicBrainz must confirm the
-// recording exists (so "asdf by Taylor Swift" still goes to the judge), and it's scored from the artist's
-// usual sound and the song's real year. With no artist typed, it's used only when exactly one artist the
-// list knows has a recording with that title. It's never famous, so a want-based request tops out at CROWD_PLEASER.
-const MB_WAIT_MS = 3500;
-const inTime = (p) => Promise.race([p, new Promise((r) => setTimeout(() => r(undefined), MB_WAIT_MS))]);
-async function profiledSong(req, answer, encore) {
+// A pick the list doesn't have. MusicBrainz says whether it's a real recording, and that decides who scores it:
+//   - a real song by an artist the list knows ("Body Heat by Prospa"): scored here from the artist's usual
+//     sound and the song's real year. Never famous, so it tops out at CROWD_PLEASER.
+//   - a real song by an artist the list doesn't know: the only kind of pick the judge is asked about.
+//   - nothing in MusicBrainz ("asdf by Taylor Swift"): not a song, scored here.
+// A small typo in the title is forgiven, and so is leaving out "by" ("body heat prospa").
+const MB_WAIT_MS = 4500;
+
+// Words at the end (or start) of a pick typed with no "by" that name an artist the list knows.
+function artistSplit(answer) {
+  const w = songKey(answer).split(' ').filter(Boolean);
+  for (let n = Math.min(5, w.length - 1); n >= 1; n -= 1) {
+    if (songsByArtist(w.slice(-n).join(' ')).length >= 2) return [w.slice(0, -n).join(' '), w.slice(-n).join(' ')];
+    if (songsByArtist(w.slice(0, n).join(' ')).length >= 2) return [w.slice(n).join(' '), w.slice(0, n).join(' ')];
+  }
+  return null;
+}
+
+// Returns { local } (scored here), { real } (a real song the site can't describe), { reached: true }
+// (MusicBrainz has no such song) or { reached: false } (MusicBrainz didn't answer in time).
+async function lookUp(req, answer, encore) {
   const scored = (s) => {
     const v = localCrowdVerdict(req, answer, { encore, song: s });
     if (!v) return null;
     return { ...v, why: `not in the list; scored from ${s.artist}'s usual sound (MusicBrainz year ${s.year})` };
   };
+  const deadline = Date.now() + MB_WAIT_MS;
+  const inTime = (p) => Promise.race([p, new Promise((r) => setTimeout(() => r(undefined), Math.max(0, deadline - Date.now())))]);
   const by = String(answer).split(/\s+by\s+/i);
   const dash = String(answer).split(/\s+[-–—]\s+/);
-  const pairs = by.length === 2 ? [by] : dash.length === 2 ? [dash, [dash[1], dash[0]]] : [];
+  const typedPairs = by.length === 2 ? [by] : dash.length === 2 ? [dash, [dash[1], dash[0]]] : [];
+  const split = typedPairs.length ? null : artistSplit(answer);
+  const pairs = split ? [split] : typedPairs;
+  let real = null;
   try {
-    for (const [title, artist] of pairs) {
-      if (songsByArtist(artist).length < 2 || songKey(title).length < 2 || songsTitled(title).length) continue;
-      const rec = await inTime(findRecording(title.trim(), artist.trim()));
-      if (rec === undefined) return null;
-      const s = rec && profileSong(rec.title, artist, rec.year);
-      if (s) return scored(s);
+    for (let i = 0; i < pairs.length; i += 1) {
+      const [title, artist] = pairs[i].map((x) => x.trim());
+      if (songKey(title).length < 2 || !artistKey(artist) || songsMatching(`${title} by ${artist}`).length) continue;
+      let rec = await inTime(findRecording(title, artist));
+      if (rec === null && i === 0) rec = await inTime(findRecordingNear(title, artist));
+      if (rec === undefined) return { reached: false };
+      if (!rec) continue;
+      const s = songsByArtist(artist).length >= 2 ? profileSong(rec.title, artist, rec.year) : null;
+      const v = s && scored(s);
+      if (v) return { local: v };
+      real = real || { title: rec.title, artist: rec.artist || artist, year: rec.year };
     }
-    if (!pairs.length && songKey(answer).length >= 2 && songKey(answer).split(' ').length <= 8) {
+    if (real) return { real };
+    if (typedPairs.length) return { reached: true };
+    if (songKey(answer).length >= 2 && songKey(answer).split(' ').length <= 8) {
       const recs = await inTime(recordingsTitled(answer.trim()));
-      if (!recs) return null;
+      if (recs === undefined) return { reached: false };
       const known = new Map();
       for (const r of recs) {
         for (const a of r.artists) {
@@ -121,16 +155,32 @@ async function profiledSong(req, answer, encore) {
           if (!prev || (r.year && (!prev.year || r.year < prev.year))) known.set(k, { name: a, year: r.year, title: r.title });
         }
       }
-      if (known.size === 1) {
-        const [{ name, year, title }] = known.values();
-        const s = profileSong(title, name, year);
-        if (s) return scored(s);
+      // Several artists the list knows have a song with this title: the one that fits the request best.
+      const fits = [...known.values()].slice(0, 12).map(({ name, year, title }) => profileSong(title, name, year)).filter(Boolean).map(scored).filter(Boolean);
+      if (fits.length) return { local: bestFit(fits) };
+      if (recs.length) return { real: { title: recs[0].title, artist: recs[0].artists.join(' & '), year: recs[0].year } };
+      const loose = split ? null : await inTime(findRecordingLoose(answer));
+      if (loose === undefined) return { reached: false };
+      if (loose) {
+        const s = songsByArtist(loose.artist).length >= 2 ? profileSong(loose.title, loose.artist, loose.year) : null;
+        const v = s && scored(s);
+        return v ? { local: v } : { real: loose };
       }
     }
+    return { reached: true };
   } catch {
-    return null; // MusicBrainz unreachable: the judge decides
+    return { reached: false }; // MusicBrainz unreachable
   }
-  return null;
+}
+
+// Who scores a pick the song list couldn't: 'judge', 'not-a-song' (scored here, 0 points) or 'fallback'
+// (scored here as a song the crowd doesn't know). JUDGE_MODE: "real" (default) asks the judge only about
+// real songs; "all" also sends it picks MusicBrainz has never heard of; "off" never calls it.
+export function routePick(mode, { real = false, reached = true, listed = false } = {}) {
+  if (listed) return mode === 'off' ? 'fallback' : 'judge';
+  if (real) return mode === 'off' ? 'fallback' : 'judge';
+  if (!reached) return mode === 'off' ? 'fallback' : 'judge';
+  return mode === 'all' ? 'judge' : 'not-a-song';
 }
 
 async function judgeCrowd(store, cfg, request, body, date) {
@@ -149,7 +199,8 @@ async function judgeCrowd(store, cfg, request, body, date) {
   // A hand-written night can be edited after people try it (in a preview, say), so its saved verdicts are
   // tied to the request as written: change the request and its old verdicts no longer apply.
   const version = record.source === 'special' ? `.${createHash('sha1').update(`${SPECIAL_SCORING}:${JSON.stringify(req)}`).digest('hex').slice(0, 8)}` : '';
-  const key = `cd:ccv2:${date}:${index}${version}:${norm}`;
+  const keyOf = (text) => `cd:ccv3:${date}:${index}${version}:${pickKey(text)}`;
+  const key = keyOf(answer);
   const saved = await store.cmd('GET', key);
   if (saved) return json({ ...JSON.parse(saved), cached: true });
 
@@ -159,57 +210,107 @@ async function judgeCrowd(store, cfg, request, body, date) {
   let local = song || req?.songs ? localCrowdVerdict(req, answer, { encore: index === REQUESTS_PER_NIGHT, song }) : null;
   // A title shared by several songs ("Free Your Mind": En Vogue, or Prospa & Cloonee): if exactly one of
   // them clearly fits the request, that's the one the player meant, so no judge call is needed.
-  if (!local && !song) {
-    const tried = songsTitled(answer).map((s) => localCrowdVerdict(req, answer, { encore: index === REQUESTS_PER_NIGHT, song: s })).filter(Boolean);
-    const good = tried.filter((t) => RANK[t.verdict.tier] >= 5);
-    if (tried.length > 1 && good.length === 1 && tried.every((t) => t === good[0] || RANK[t.verdict.tier] <= 3)) local = { ...good[0], why: `${good[0].why}; the only song with that title that fits` };
+  // The player gets the one that fits the request best (the judge's own rule: if torn, the better tier),
+  // so a shared title never needs a judge call.
+  const sameTitle = song ? [] : songsMatching(answer);
+  if (!local && sameTitle.length > 1) {
+    const tried = sameTitle.map((s) => localCrowdVerdict(req, answer, { encore: index === REQUESTS_PER_NIGHT, song: s })).filter(Boolean);
+    const best = bestFit(tried);
+    if (best) local = { ...best, why: `${best.why}; the best fit of ${sameTitle.length} songs with that title` };
   }
   const encore = index === REQUESTS_PER_NIGHT;
-  const unknownTitle = !local && !song && !songsTitled(answer).length;
+  // Nothing in the list under that title, or nothing by the artist the player named.
+  const unknownTitle = !local && !song && !sameTitle.length;
+  const today = todayIn(cfg.timeZone);
   // A keyboard mash or "idk" isn't a song.
   if (unknownTitle && looksLikeJunk(answer)) local = { verdict: crowdVerdict('CLEARED_THE_FLOOR', '', judgedReaction('CLEARED_THE_FLOOR', req, answer)), why: 'not a song' };
   // Only an artist's name: their song that fits the request best.
   if (!local && unknownTitle) local = artistOnly(req, answer, encore);
-  // A real song the list doesn't have yet, by an artist it knows (MusicBrainz confirms it exists).
-  if (!local && unknownTitle) local = await profiledSong(req, answer, encore);
-  if (local) {
-    if (local.song?.profiled) await logJudged(store, date, answer, local.verdict).catch(() => null);
+  // Everything else is looked up in MusicBrainz (see lookUp).
+  let found = { listed: true };
+  if (!local && unknownTitle) {
+    useMbCache(store);
+    found = await lookUp(req, answer, encore);
+    if (found.local) local = found.local;
+  }
+  const route = local ? 'local' : routePick(cfg.judgeMode, { real: Boolean(found.real), reached: found.reached !== false, listed: Boolean(found.listed) });
+  if (route === 'not-a-song') local = { verdict: crowdVerdict('CLEARED_THE_FLOOR', '', judgedReaction('CLEARED_THE_FLOOR', req, answer)), why: 'not a song: MusicBrainz has no recording with that title' };
+  const logLocal = (v, why) => {
     const logKey = `cd:cclocal:${date}`;
-    await store.pipeline([
-      ['SET', key, JSON.stringify(local.verdict), 'NX', 'EX', VERDICT_TTL_SECONDS],
-      ['LPUSH', logKey, JSON.stringify({ i: index, answer: answer.slice(0, 80), song: local.verdict.canonical, tier: local.verdict.tier, why: local.why, })],
+    return [
+      ['LPUSH', logKey, JSON.stringify({ i: index, answer: answer.slice(0, 80), song: v.canonical, tier: v.tier, why })],
       ['LTRIM', logKey, 0, 999],
       ['EXPIRE', logKey, 60 * 24 * 60 * 60],
-    ]);
+    ];
+  };
+  if (local) {
+    if (local.song?.profiled) await logJudged(store, date, answer, local.verdict).catch(() => null);
+    await store.pipeline([['SET', key, JSON.stringify(local.verdict), 'NX', 'EX', VERDICT_TTL_SECONDS], ...logLocal(local.verdict, local.why)]);
+    if (route === 'not-a-song') await recordWhy(store, today, 'no judge: not a real song').catch(() => null);
     return json({ ...local.verdict, cached: false });
   }
 
-  await spendJudgeCall(store, cfg, request, date);
-  // When the list knows the song, the judge is told which one it is, so it can't mistake it for another.
-  const prompt = buildCrowdJudgePrompt(record.puzzle.event, req, answer, taskRules('crowd-judge'), { known: song });
-  let verdict;
-  const ask = async (text) => {
-    const res = await askRaia(text);
-    await recordTokens(store, todayIn(cfg.timeZone), 'judge', res.tokens).catch(() => null);
-    return extractJson(res.text);
+  // What's left for the judge: a real song the site can't describe. The judge is told exactly which song
+  // it is (MusicBrainz's title, artist and year, or the list's), so it only has to pick a tier.
+  const named = found.real || (song ? { title: song.title, artist: song.artist, year: song.year } : null);
+  const canonical = named ? `${named.title} - ${named.artist}` : '';
+  const why = found.real ? 'real song, artist not in the list' : song ? 'request has no want' : found.reached === false ? 'MusicBrainz did not answer' : sameTitle.length ? 'shared title, request has no want' : 'not in MusicBrainz';
+  // The judge can't be asked (turned off, over a limit, or raia failed): the pick still scores, as a song the
+  // crowd doesn't know. A limit keeps that verdict for the night; a raia hiccup doesn't.
+  const withoutJudge = async (reason, keep) => {
+    const v = crowdVerdict('MIXED_REACTION', canonical || answer, unknownReaction(req, answer));
+    await store.pipeline([...(keep ? [['SET', key, JSON.stringify(v), 'NX', 'EX', VERDICT_TTL_SECONDS]] : []), ...logLocal(v, `judge not asked (${reason})`)]);
+    await recordWhy(store, today, `no judge: ${reason}`).catch(() => null);
+    return json({ ...v, cached: false });
   };
-  try {
-    verdict = parseCrowdVerdict(await ask(prompt), answer);
-  } catch (e) {
-    if (e instanceof AppError) throw e;
-    try {
-      verdict = parseCrowdVerdict(await ask(`${prompt}\nReply with the JSON object only.`), answer);
-    } catch (e2) {
-      if (e2 instanceof AppError) throw e2;
-      throw new AppError('judge_unreadable', 502, "The judge's reply couldn't be read. Try again.");
+  if (route === 'fallback') return withoutJudge('judge is off', true);
+  if (cfg.judgeMonthlyTokens && (await monthTokens(store, today, 'judge').catch(() => 0)) >= cfg.judgeMonthlyTokens) return withoutJudge('monthly token limit', true);
+  // Two players naming the same new song at once: the second waits for the first one's verdict.
+  if ((await store.cmd('SET', `${key}:lock`, '1', 'NX', 'EX', 30).catch(() => 'OK')) !== 'OK') {
+    for (let i = 0; i < 15; i += 1) {
+      await new Promise((r) => setTimeout(r, 400));
+      const done = await store.cmd('GET', key);
+      if (done) return json({ ...JSON.parse(done), cached: true });
     }
   }
-  // The judge only picks the tier and names the song; the site writes the reaction.
+  try {
+    await spendJudgeCall(store, cfg, request, date);
+  } catch (e) {
+    if (e instanceof AppError && e.code === 'judge_busy') return withoutJudge('daily call limit', true);
+    if (e instanceof AppError && e.code === 'rate_limited') return withoutJudge('too many new songs from one connection', false);
+    throw e;
+  }
+  const pickText = named ? `${canonical}${named.year ? ` (${named.year})` : ''}` : answer;
+  const prompt = buildCrowdJudgePrompt(record.puzzle.event, req, pickText, taskRules('crowd-judge'));
+  let verdict;
+  let raw = '';
+  try {
+    // 15 seconds at most, so a slow MusicBrainz, a wait for another player and a slow raia still fit in the route's 30.
+    const res = await askRaia(prompt, { timeoutMs: 15000 });
+    await recordTokens(store, today, 'judge', res.tokens).catch(() => null);
+    await recordWhy(store, today, `judge: ${why}`).catch(() => null);
+    raw = res.text;
+  } catch {
+    return withoutJudge('raia did not answer', false);
+  }
+  try {
+    const o = extractJson(raw);
+    verdict = parseCrowdVerdict({ t: o.t ?? o.tier, valid: o.valid }, canonical || answer);
+  } catch {
+    // A reply that isn't clean JSON but names exactly one tier is still an answer. Anything else is scored
+    // without the judge: asking again would double the tokens for one pick.
+    const tier = tierInText(raw);
+    if (!tier) return withoutJudge('reply could not be read', false);
+    verdict = crowdVerdict(tier, canonical || answer);
+  }
+  // The judge only picks the tier; the site names the song and writes the reaction.
   verdict.reaction = judgedReaction(verdict.tier, req, answer);
-  if (song && verdict.tier !== 'RIOT' && verdict.tier !== 'CLEARED_THE_FLOOR') verdict.canonical = `${song.title} - ${song.artist}`;
   await logJudged(store, date, answer, verdict).catch(() => null);
   const ok = await store.cmd('SET', key, JSON.stringify(verdict), 'NX', 'EX', VERDICT_TTL_SECONDS);
   if (ok !== 'OK') verdict = JSON.parse((await store.cmd('GET', key)) || JSON.stringify(verdict));
+  // The song's proper name is saved too, so a player who types it properly next is answered from here.
+  const properKey = verdict.canonical && verdict.valid ? keyOf(verdict.canonical) : key;
+  if (properKey !== key) await store.cmd('SET', properKey, JSON.stringify(verdict), 'NX', 'EX', VERDICT_TTL_SECONDS).catch(() => null);
   return json({ ...verdict, cached: false });
 }
 
@@ -226,6 +327,8 @@ export async function POST(request) {
       throw new AppError('wrong_date', 400, "That game has closed. Reload the page for today's prompts.");
     }
     if (body.game === 'crowd') return await judgeCrowd(store, cfg, request, body, date);
+    // The Original Deep Cut is retired unless CRON_GAMES lists it, so its (longer) judge prompt can't be spent on.
+    if (!cfg.cronGames.includes('deepcut')) throw new AppError('game_retired', 404, 'That game is no longer running.');
     const index = Number(body.index);
     if (!Number.isInteger(index) || index < 0 || index >= PROMPTS_PER_DAY) {
       throw new AppError('bad_index', 400, `index must be a whole number from 0 to ${PROMPTS_PER_DAY - 1}.`);

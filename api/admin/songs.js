@@ -17,7 +17,7 @@ import { fail, json, safeEqual } from '../../lib/http.js';
 import { PKEYS } from '../../lib/puzzles/engine.js';
 import { forgetLearned, listLearned } from '../../lib/songs/learned.js';
 import { listJudged } from '../../lib/songs/judged.js';
-import { readTokens } from '../../lib/usage.js';
+import { readTokens, readWhy } from '../../lib/usage.js';
 
 const FIRST_DAY = '2026-11-01';
 
@@ -53,6 +53,8 @@ export async function GET(request) {
       const days = Math.max(1, Math.min(120, Number(url.searchParams.get('days')) || 14));
       const today = todayIn(cfg.timeZone);
       const list = await readTokens(store, Array.from({ length: days }, (_, i) => addDays(today, -i)));
+      // Why the judge was asked each day, and how many picks were scored without it when it would have been.
+      for (const d of list) d.judgeReasons = await readWhy(store, d.date);
       const sum = (k) => list.reduce((a, d) => a + d[k], 0);
       return json({ ok: true, days, totals: { judgeCalls: sum('judgeCalls'), judgeTokens: sum('judgeTokens'), writerCalls: sum('writerCalls'), writerTokens: sum('writerTokens'), total: sum('total') }, byDay: list });
     }
@@ -69,7 +71,7 @@ export async function GET(request) {
 
     // Songs players named in Crowd Control, with how often and how it went.
     const picks = new Map();
-    const crowdKeys = await scanKeys(store, 'cd:ccv2:*');
+    const crowdKeys = await scanKeys(store, 'cd:ccv3:*');
     (await values(store, crowdKeys)).forEach((raw, i) => {
       if (!raw) return;
       let v;

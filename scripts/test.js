@@ -10,6 +10,7 @@ import { addDays } from '../lib/dates.js';
 import { allSongs, builtInHasTitle, cleanWant, findSong, scoreSong } from '../lib/songs/index.js';
 import crowdGame from '../lib/puzzles/crowd.js';
 import { getConfig } from '../lib/config.js';
+import { routePick } from '../api/judge.js';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const CRON = 'test-cron-secret-0123456789';
@@ -55,6 +56,7 @@ async function main() {
       RAIA_WRITER_KEY: 'writer-key',
       RAIA_API_BASE: mock.url,
       MUSICBRAINZ_BASE: mock.url,
+      MUSICBRAINZ_GAP_MS: '20',
       CRON_SECRET: CRON,
       ADMIN_SECRET: ADMIN,
       JUDGE_PER_IP_LIMIT: '6',
@@ -153,8 +155,8 @@ async function main() {
     mock.keys.length = 0;
     r = await call(base, 'POST', '/api/judge', { body: { game: 'crowd', date: today, index: 0, answer: 'September' } });
     check('a song pick gets a crowd reaction', r.status === 200 && typeof r.data.points === 'number' && r.data.reaction && r.data.cached === false, JSON.stringify(r.data));
-    check('the judge agent judges Crowd Control', mock.keys[0] === 'test-key' && mock.prompts[0].includes('# TASK: JUDGE (Crowd Control)') && mock.prompts[0].includes('Pick: "September"'));
-    check('the judge gets a short prompt (under 450 words) and the site writes the reaction', mock.prompts[0].split(/\s+/).length < 450 && !/Mock judge/.test(r.data.reaction) && r.data.reaction.length > 10, `${mock.prompts[0].split(/\s+/).length} words; ${r.data.reaction}`);
+    check('the judge agent judges Crowd Control', mock.keys[0] === 'test-key' && mock.prompts[0].includes('# TASK: JUDGE (Crowd Control)') && mock.prompts[0].includes('Pick: "September - Earth, Wind & Fire (1978)"'));
+    check('the judge gets a short prompt (under 160 words), is asked only for the tier, and the site writes the reaction', mock.prompts[0].split(/\s+/).length < 160 && /Reply only: \{"t":"SOLID_PICK"\}$/m.test(mock.prompts[0]) && r.data.canonical === 'September - Earth, Wind & Fire' && !/Mock judge/.test(r.data.reaction) && r.data.reaction.length > 10, `${mock.prompts[0].split(/\s+/).length} words; ${r.data.reaction}`);
     const firstPick = r.data;
     r = await call(base, 'POST', '/api/judge', { body: { game: 'crowd', date: today, index: 0, answer: 'september!' } });
     check('the same pick is reused from the cache', r.data.cached === true && r.data.tier === firstPick.tier && mock.prompts.length === 1);
@@ -177,7 +179,28 @@ async function main() {
     r = await call(base, 'POST', '/api/judge', { body: { game: 'crowd', date: today, index: 3, answer: 'Midnight Test Song by Prince' }, headers: { 'x-real-ip': '10.9.7.3' } });
     check('a real song the list lacks, by an artist it knows, is scored from MusicBrainz without the judge', r.status === 200 && r.data.canonical === 'Midnight Test Song - Prince' && r.data.tier !== 'FLOOR_FILLER' && mock.prompts.length === before, JSON.stringify(r.data));
     r = await call(base, 'POST', '/api/judge', { body: { game: 'crowd', date: today, index: 0, answer: 'Totally Made Up Tune by Prince' }, headers: { 'x-real-ip': '10.9.7.4' } });
-    check('a made-up title by a known artist still goes to the judge', r.status === 200 && mock.prompts.length === before + 1, JSON.stringify(r.data));
+    check('a made-up title by a known artist is not a song, and the judge is not asked', r.status === 200 && r.data.tier === 'CLEARED_THE_FLOOR' && r.data.points === 0 && mock.prompts.length === before, JSON.stringify(r.data));
+    r = await call(base, 'POST', '/api/judge', { body: { game: 'crowd', date: today, index: 1, answer: 'Midnight Test Song Prince' }, headers: { 'x-real-ip': '10.9.7.5' } });
+    check('a real song typed with no "by" is still found and scored without the judge', r.status === 200 && r.data.canonical === 'Midnight Test Song - Prince' && mock.prompts.length === before, JSON.stringify(r.data));
+    r = await call(base, 'POST', '/api/judge', { body: { game: 'crowd', date: today, index: 1, answer: 'Raspbery Baret by Prince' }, headers: { 'x-real-ip': '10.9.7.5' } });
+    check('a small typo in a title still finds the song', r.status === 200 && / - Prince$/.test(r.data.canonical) && mock.prompts.length === before, JSON.stringify(r.data));
+    r = await call(base, 'POST', '/api/judge', { body: { game: 'crowd', date: today, index: 1, answer: 'harbor lights nobodies' }, headers: { 'x-real-ip': '10.9.7.6' } });
+    check('a real song by an artist the list does not know is the one kind of pick the judge sees, named in full', r.status === 200 && mock.prompts.length === before + 1 && mock.prompts.at(-1).includes('Pick: "Harbor Lights - Nobodies (2012)"') && r.data.canonical === 'Harbor Lights - Nobodies', JSON.stringify(r.data));
+    {
+      const n = mock.prompts.length;
+      const two = await Promise.all(['10.9.7.7', '10.9.7.8'].map((ip) => call(base, 'POST', '/api/judge', { body: { game: 'crowd', date: today, index: 2, answer: 'Real Song 11 by The Nobodies' }, headers: { 'x-real-ip': ip } })));
+      check('two players naming the same new song at once cost one judge call', mock.prompts.length === n + 1 && two[0].data.tier === two[1].data.tier, `${mock.prompts.length - n} calls`);
+      let calls = 0;
+      let flat = null;
+      for (let i = 0; i < 9; i += 1) {
+        const m = mock.prompts.length;
+        r = await call(base, 'POST', '/api/judge', { body: { game: 'crowd', date: today, index: 2, answer: `Real Song ${i} by The Nobodies` }, headers: { 'x-real-ip': '10.9.6.1' } });
+        if (mock.prompts.length > m) calls += 1; else flat = r;
+      }
+      check('past the limit the pick still scores, as a song the crowd does not know, with no judge call and no error', calls === 6 && flat && flat.status === 200 && flat.data.tier === 'MIXED_REACTION' && flat.data.points === 25, `${calls} calls; ${JSON.stringify(flat && flat.data)}`);
+      check('JUDGE_MODE decides who scores a pick the list could not', routePick('real', { real: true }) === 'judge' && routePick('real', { reached: true }) === 'not-a-song' && routePick('real', { reached: false }) === 'judge' && routePick('all', { reached: true }) === 'judge' && ['real', 'listed', 'reached'].every((k) => routePick('off', { [k]: k !== 'reached' }) !== 'judge') && routePick('off', { real: true }) === 'fallback' && getConfig().judgeMode === 'real');
+    }
+    before = mock.prompts.length;
     console.log('Song list (picks scored without the judge)');
     r = await call(base, 'GET', '/api/puzzle?game=crowd');
     check('players never see what a request wants or the reaction lines', r.status === 200 && r.data.puzzle.requests.every((q) => !q.want && !q.lines) && !r.data.puzzle.encore.want);
@@ -200,8 +223,8 @@ async function main() {
     check('a near miss from the song list is scored without the judge too', r.status === 200 && mock.prompts.length === before && ['SOLID_PICK', 'MIXED_REACTION', 'CLEARED_THE_FLOOR'].includes(r.data.tier), JSON.stringify(r.data));
     check('a near miss says what the person wanted', /slow|asked for|wanted|hoping/i.test(r.data.reaction), r.data.reaction);
     {
-      const p = buildCrowdJudgePrompt('A party', { name: 'Sam', who: 'Guest', text: 'Play a closer' }, 'September', '', { known: findSong('september') });
-      check('when the judge is asked about a song the list knows, it is told which song it is', p.includes('Known: September - Earth, Wind & Fire (1978)') && !/Tag the song/.test(p));
+      const p = buildCrowdJudgePrompt('A party', { name: 'Sam', who: 'Guest', text: 'Play a closer' }, 'September - Earth, Wind & Fire (1978)');
+      check('the judge message is three lines: the event, the request and the named pick', p === 'Event: A party\nRequest: Play a closer (Guest)\nPick: "September - Earth, Wind & Fire (1978)"');
     }
     console.log('Songs the judge sees');
     check('the judge is never asked to describe songs (saves tokens)', mock.prompts.every((p) => !/Tag the song|Song genres/.test(p)));
@@ -217,7 +240,7 @@ async function main() {
     r = await call(base, 'GET', `/api/admin/songs?key=${ADMIN}`);
     check('the owner can list the songs players have named', r.status === 200 && r.data.crowdPicks.some((p) => p.song === 'Mr. Brightside - The Killers') && Array.isArray(r.data.gameSongs), JSON.stringify(r.data).slice(0, 200));
     r = await call(base, 'GET', `/api/admin/songs?key=${ADMIN}&tokens=1&days=2`);
-    check('the owner can see raia tokens per day', r.status === 200 && r.data.byDay[0].judgeCalls > 0 && r.data.byDay[0].judgeTokens > 0 && r.data.byDay[0].perJudgeCall > 0 && r.data.totals.total >= r.data.byDay[0].judgeTokens, JSON.stringify(r.data).slice(0, 300));
+    check('the owner can see raia tokens per day', r.status === 200 && r.data.byDay[0].judgeCalls > 0 && r.data.byDay[0].judgeTokens > 0 && r.data.byDay[0].perJudgeCall > 0 && r.data.byDay[0].judgeReasons['judge: real song, artist not in the list'] > 0 && r.data.byDay[0].judgeReasons['no judge: not a real song'] > 0 && r.data.totals.total >= r.data.byDay[0].judgeTokens, JSON.stringify(r.data).slice(0, 300));
     r = await call(base, 'GET', `/api/admin/songs?key=wrong&judged=1`);
     check('the song tools need the key', r.status === 401);
     r = await call(base, 'GET', `/api/admin/venue?key=${ADMIN}&date=${today}&log=1`);

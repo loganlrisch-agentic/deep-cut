@@ -62,7 +62,8 @@ To use your real agent locally, copy `.env.example` to `.env.local` and fill in 
 | `GAME_LAUNCH_DATE` | No | The date of game No. 1 (`YYYY-MM-DD`) |
 | `GAME_TIMEZONE` | No | Defaults to `America/New_York` |
 | `JUDGE_PER_IP_LIMIT` | No | New answers per connection per 10 minutes (default 60) |
-| `JUDGE_DAILY_CAP` | No | raia judge calls per game day (default 2500) |
+| `JUDGE_DAILY_CAP` | No | raia judge calls per game day (default 150). Past it, picks still score, as songs the crowd doesn't know |
+| `JUDGE_MODE` | No | Which Crowd Control picks reach the judge. `real` (default): only real songs, confirmed by MusicBrainz, that the song list can't describe. `all`: also picks MusicBrainz has never heard of. `off`: never |
 
 ## raia API calls the site makes
 
