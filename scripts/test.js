@@ -168,10 +168,20 @@ async function main() {
     check('an offensive pick is a riot worth -100 that ends the night and hides the song', r.status === 200 && r.data.tier === 'RIOT' && r.data.points === -100 && r.data.endsNight === true && r.data.canonical === '', JSON.stringify(r.data));
     r = await call(base, 'POST', '/api/judge', { body: { game: 'crowd', date: today, index: 5, answer: 'September' }, headers: { 'x-real-ip': '10.9.9.8' } });
     check('the encore (request 6) can be judged', r.status === 200 && r.data.tier, JSON.stringify(r.data));
+    console.log('Picks scored without the judge');
+    let before = mock.prompts.length;
+    r = await call(base, 'POST', '/api/judge', { body: { game: 'crowd', date: today, index: 1, answer: 'asdfgh' }, headers: { 'x-real-ip': '10.9.7.1' } });
+    check('a keyboard mash clears the floor without the judge', r.status === 200 && r.data.tier === 'CLEARED_THE_FLOOR' && mock.prompts.length === before, JSON.stringify(r.data));
+    r = await call(base, 'POST', '/api/judge', { body: { game: 'crowd', date: today, index: 1, answer: 'prince' }, headers: { 'x-real-ip': '10.9.7.2' } });
+    check('only an artist typed: their best-fitting song, without the judge', r.status === 200 && / - Prince$/.test(r.data.canonical) && mock.prompts.length === before, JSON.stringify(r.data));
+    r = await call(base, 'POST', '/api/judge', { body: { game: 'crowd', date: today, index: 3, answer: 'Midnight Test Song by Prince' }, headers: { 'x-real-ip': '10.9.7.3' } });
+    check('a real song the list lacks, by an artist it knows, is scored from MusicBrainz without the judge', r.status === 200 && r.data.canonical === 'Midnight Test Song - Prince' && r.data.tier !== 'FLOOR_FILLER' && mock.prompts.length === before, JSON.stringify(r.data));
+    r = await call(base, 'POST', '/api/judge', { body: { game: 'crowd', date: today, index: 0, answer: 'Totally Made Up Tune by Prince' }, headers: { 'x-real-ip': '10.9.7.4' } });
+    check('a made-up title by a known artist still goes to the judge', r.status === 200 && mock.prompts.length === before + 1, JSON.stringify(r.data));
     console.log('Song list (picks scored without the judge)');
     r = await call(base, 'GET', '/api/puzzle?game=crowd');
     check('players never see what a request wants or the reaction lines', r.status === 200 && r.data.puzzle.requests.every((q) => !q.want && !q.lines) && !r.data.puzzle.encore.want);
-    let before = mock.prompts.length;
+    before = mock.prompts.length;
     r = await call(base, 'POST', '/api/judge', { body: { game: 'crowd', date: today, index: 1, answer: 'mr brightside by the killers' }, headers: { 'x-real-ip': '10.9.8.1' } });
     check('a clear hit from the song list is scored without calling the judge', r.status === 200 && r.data.tier === 'FLOOR_FILLER' && r.data.canonical === 'Mr. Brightside - The Killers' && mock.prompts.length === before, JSON.stringify(r.data));
     check('a local verdict uses the writer\'s reaction line', r.data.reaction === 'Marcus ripped off his tie and rushed the floor.');
@@ -191,7 +201,7 @@ async function main() {
     check('a near miss says what the person wanted', /slow|asked for|wanted|hoping/i.test(r.data.reaction), r.data.reaction);
     {
       const p = buildCrowdJudgePrompt('A party', { name: 'Sam', who: 'Guest', text: 'Play a closer' }, 'September', '', { known: findSong('september') });
-      check('when the judge is asked about a song the list knows, it is told which song it is', p.includes('The site identified the song: "September - Earth, Wind & Fire" (1978)') && !/Tag the song/.test(p));
+      check('when the judge is asked about a song the list knows, it is told which song it is', p.includes('Known: September - Earth, Wind & Fire (1978)') && !/Tag the song/.test(p));
     }
     console.log('Songs the judge sees');
     check('the judge is never asked to describe songs (saves tokens)', mock.prompts.every((p) => !/Tag the song|Song genres/.test(p)));

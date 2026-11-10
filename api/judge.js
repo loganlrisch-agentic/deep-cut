@@ -21,7 +21,8 @@ import { clientIp, fail, json, readJson } from '../lib/http.js';
 import { taskRules } from '../lib/task-rules.js';
 import { extractJson } from '../lib/game-rules.js';
 import { getPuzzle } from '../lib/puzzles/engine.js';
-import { findSong, songsTitled } from '../lib/songs/index.js';
+import { findSong, looksLikeJunk, profileSong, songKey, songsByArtist, songsTitled, artistKey } from '../lib/songs/index.js';
+import { findRecording, recordingsTitled } from '../lib/musicbrainz.js';
 import { logJudged } from '../lib/songs/judged.js';
 import { recordTokens } from '../lib/usage.js';
 import { buildCrowdJudgePrompt, crowdVerdict, judgedReaction, localCrowdVerdict, parseCrowdVerdict, REQUESTS_PER_NIGHT, ENCORE } from '../lib/puzzles/crowd.js';
@@ -67,6 +68,71 @@ async function spendJudgeCall(store, cfg, request, date) {
 // Bump this to drop saved verdicts on hand-written nights after a scoring change (v2: FE!N became an anthem; v3: newer songs the judge doesn't know).
 const SPECIAL_SCORING = 'v4';
 
+const RANK = { FLOOR_FILLER: 6, CROWD_PLEASER: 5, SOLID_PICK: 4, MIXED_REACTION: 3, CLEARED_THE_FLOOR: 2, TRAINWRECK: 1, RIOT: 0 };
+
+// The player typed only an artist ("Prospa"): score their song that fits the request best, famous songs
+// first on a tie. This is what the judge was told to do, without the call.
+function artistOnly(req, answer, encore) {
+  if (/\s+(?:by|-|–|—)\s+/i.test(answer)) return null;
+  const list = songsByArtist(answer);
+  if (!list.length) return null;
+  let best = null;
+  for (const s of list.slice(0, 120)) {
+    const v = localCrowdVerdict(req, answer, { encore, song: s });
+    if (!v) continue;
+    const score = RANK[v.verdict.tier] * 2 + (s.fav ? 1 : 0);
+    if (!best || score > best.score) best = { ...v, score };
+  }
+  return best && { verdict: best.verdict, song: best.song, why: `only the artist was typed; ${best.why}` };
+}
+
+// A song the list doesn't have, by an artist it knows ("Body Heat by Prospa"). MusicBrainz must confirm the
+// recording exists (so "asdf by Taylor Swift" still goes to the judge), and it's scored from the artist's
+// usual sound and the song's real year. With no artist typed, it's used only when exactly one artist the
+// list knows has a recording with that title. It's never famous, so a want-based request tops out at CROWD_PLEASER.
+const MB_WAIT_MS = 3500;
+const inTime = (p) => Promise.race([p, new Promise((r) => setTimeout(() => r(undefined), MB_WAIT_MS))]);
+async function profiledSong(req, answer, encore) {
+  const scored = (s) => {
+    const v = localCrowdVerdict(req, answer, { encore, song: s });
+    if (!v) return null;
+    return { ...v, why: `not in the list; scored from ${s.artist}'s usual sound (MusicBrainz year ${s.year})` };
+  };
+  const by = String(answer).split(/\s+by\s+/i);
+  const dash = String(answer).split(/\s+[-–—]\s+/);
+  const pairs = by.length === 2 ? [by] : dash.length === 2 ? [dash, [dash[1], dash[0]]] : [];
+  try {
+    for (const [title, artist] of pairs) {
+      if (songsByArtist(artist).length < 2 || songKey(title).length < 2 || songsTitled(title).length) continue;
+      const rec = await inTime(findRecording(title.trim(), artist.trim()));
+      if (rec === undefined) return null;
+      const s = rec && profileSong(rec.title, artist, rec.year);
+      if (s) return scored(s);
+    }
+    if (!pairs.length && songKey(answer).length >= 2 && songKey(answer).split(' ').length <= 8) {
+      const recs = await inTime(recordingsTitled(answer.trim()));
+      if (!recs) return null;
+      const known = new Map();
+      for (const r of recs) {
+        for (const a of r.artists) {
+          if (songsByArtist(a).length < 2) continue;
+          const k = artistKey(a);
+          const prev = known.get(k);
+          if (!prev || (r.year && (!prev.year || r.year < prev.year))) known.set(k, { name: a, year: r.year, title: r.title });
+        }
+      }
+      if (known.size === 1) {
+        const [{ name, year, title }] = known.values();
+        const s = profileSong(title, name, year);
+        if (s) return scored(s);
+      }
+    }
+  } catch {
+    return null; // MusicBrainz unreachable: the judge decides
+  }
+  return null;
+}
+
 async function judgeCrowd(store, cfg, request, body, date) {
   const index = Number(body.index);
   // Index REQUESTS_PER_NIGHT is the encore.
@@ -94,12 +160,20 @@ async function judgeCrowd(store, cfg, request, body, date) {
   // A title shared by several songs ("Free Your Mind": En Vogue, or Prospa & Cloonee): if exactly one of
   // them clearly fits the request, that's the one the player meant, so no judge call is needed.
   if (!local && !song) {
-    const RANK = { FLOOR_FILLER: 6, CROWD_PLEASER: 5, SOLID_PICK: 4, MIXED_REACTION: 3, CLEARED_THE_FLOOR: 2, TRAINWRECK: 1 };
     const tried = songsTitled(answer).map((s) => localCrowdVerdict(req, answer, { encore: index === REQUESTS_PER_NIGHT, song: s })).filter(Boolean);
     const good = tried.filter((t) => RANK[t.verdict.tier] >= 5);
     if (tried.length > 1 && good.length === 1 && tried.every((t) => t === good[0] || RANK[t.verdict.tier] <= 3)) local = { ...good[0], why: `${good[0].why}; the only song with that title that fits` };
   }
+  const encore = index === REQUESTS_PER_NIGHT;
+  const unknownTitle = !local && !song && !songsTitled(answer).length;
+  // A keyboard mash or "idk" isn't a song.
+  if (unknownTitle && looksLikeJunk(answer)) local = { verdict: crowdVerdict('CLEARED_THE_FLOOR', '', judgedReaction('CLEARED_THE_FLOOR', req, answer)), why: 'not a song' };
+  // Only an artist's name: their song that fits the request best.
+  if (!local && unknownTitle) local = artistOnly(req, answer, encore);
+  // A real song the list doesn't have yet, by an artist it knows (MusicBrainz confirms it exists).
+  if (!local && unknownTitle) local = await profiledSong(req, answer, encore);
   if (local) {
+    if (local.song?.profiled) await logJudged(store, date, answer, local.verdict).catch(() => null);
     const logKey = `cd:cclocal:${date}`;
     await store.pipeline([
       ['SET', key, JSON.stringify(local.verdict), 'NX', 'EX', VERDICT_TTL_SECONDS],

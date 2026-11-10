@@ -120,7 +120,7 @@ function crowdJudge(prompt) {
   if (/riot test/.test(n)) return JSON.stringify({ valid: false, tier: 'RIOT', canonical: 'Riot Test Song', reaction: 'Mock judge: the crowd stormed the booth.' });
   if (/ram ranch/.test(n)) return JSON.stringify({ valid: false, tier: 'TRAINWRECK', canonical: 'Ram Ranch - Grant MacDonald', reaction: 'Mock judge: everyone is running.' });
   const tiers = ['FLOOR_FILLER', 'CROWD_PLEASER', 'SOLID_PICK', 'MIXED_REACTION'];
-  return JSON.stringify({ tier: tiers[hash(n) % tiers.length], canonical: `${titleCase(song)} - Mock Artist` });
+  return JSON.stringify({ t: tiers[hash(n) % tiers.length], s: `${titleCase(song)} - Mock Artist` });
 }
 
 
@@ -156,7 +156,7 @@ function lipsync(prompt) {
 const MB_ARTISTS = new Set(['blur', 'pulp', 'suede', 'elastica', 'supergrass', 'nirvana', 'soundgarden', 'alice in chains', 'mudhoney', 'can', 'neu', 'faust', 'cluster', 'harmonia', 'kraftwerk', 'supremes', 'temptations', 'marvin gaye', 'stevie wonder', 'four tops', 'slowdive', 'ride', 'lush', 'swervedriver', 'chapterhouse', 'prince', 'radiohead']);
 // title|artist -> first release date
 const MB_SONGS = new Map([
-  ['purple rain|prince', '1984-06-25'], ['kiss|prince', '1986-02-05'], ['raspberry beret|prince', '1985-05-15'],
+  ['purple rain|prince', '1984-06-25'], ['midnight test song|prince', '1985-03-01'], ['kiss|prince', '1986-02-05'], ['raspberry beret|prince', '1985-05-15'],
   ['little red corvette|prince', '1983-02-09'], ['sign o the times|prince', '1987-02-18'],
   ['wonderwall|oasis', '1995-10-30'], ['dreams|fleetwood mac', '1977-02-04'], ['pink moon|nick drake', '1972-02-25'],
   ['little dark age|mgmt', '2017-10-17'], ['venus in furs|velvet underground', '1971-06-01'], ['ceremony|new order', '1981-03-01'],
