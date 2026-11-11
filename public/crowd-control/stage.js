@@ -1923,6 +1923,8 @@
         const lv = Math.max(0, Math.min(5, n));
         venue.style.setProperty('--n', String(lv));
         for (let i = 0; i <= 5; i += 1) venue.classList.toggle(`lv-${i}`, i === lv);
+        // Marked with a class as well, so a twinkling or pulsing detail (whose animation sets its own opacity) still waits its turn.
+        venue.querySelectorAll('.at').forEach((el) => el.classList.toggle('on', lv >= Number(el.style.getPropertyValue('--at') || 0)));
         if (k.level) k.level(lv);
       };
       level(0);

@@ -1138,6 +1138,7 @@
 
 /* Anything in a backdrop marked class="at" style="--at:N" shows from round N on (see roundKit in stage.js). */
 .at { opacity: clamp(0, calc((var(--n, 0) - var(--at, 0) + 1) * 100), 1); transition: opacity 1.4s ease-in-out; }
+.venue[class*="lv-"] .at:not(.on) { visibility: hidden; }
 
 /* ---- Upgraded venues (Nov 10): warehouse, roller rink, barn, desert festival, beach. ---- */
 .runner { position: absolute; left: -10%; }
