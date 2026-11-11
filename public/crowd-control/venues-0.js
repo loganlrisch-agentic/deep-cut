@@ -38,5 +38,30 @@
   };
   // A full-venue layer for a one-off effect during an entrance (removed with the other VIP effects).
   const stageFx = (api, html) => api.overlay('vipfx vfx-full', html);
-  window.CCV = { V, F, M, S, tx, grad, f1, rnd, nstars, bulbs, perRound, ride, stageFx };
+  // A checkerboard floor, drawn in the same perspective as the dance floor.
+  const checker = (fill, cols = 12, rows = 6, op = 1) => {
+    const yAt = (j) => 42 + 58 * (j / rows) ** 1.35;
+    const xAt = (t, y) => 22 - (22 * (y - 42)) / 58 + t * (116 + (44 * (y - 42)) / 58);
+    let s = '';
+    for (let j = 0; j < rows; j += 1) for (let i = 0; i < cols; i += 1) {
+      if ((i + j) % 2) continue;
+      const y0 = yAt(j), y1 = yAt(j + 1);
+      s += `<polygon points="${f1(xAt(i / cols, y0))},${f1(y0)} ${f1(xAt((i + 1) / cols, y0))},${f1(y0)} ${f1(xAt((i + 1) / cols, y1))},${f1(y1)} ${f1(xAt(i / cols, y1))},${f1(y1)}" fill="${fill}" opacity="${op}"/>`;
+    }
+    return s;
+  };
+  // A puffy cloud around 0,0 (wrap it in a moving group, or give x and y).
+  const cloud = (x, y, s, fill = '#fff', op = 1) => `<g transform="translate(${x} ${y}) scale(${s})" fill="${fill}" opacity="${op}"><ellipse rx="6" ry="2.2"/><ellipse cx="-3" cy="-1.4" rx="3" ry="2"/><ellipse cx="2" cy="-2" rx="3.6" ry="2.6"/></g>`;
+  // Things that float up from the floor (bubbles, sky lanterns), the opposite of rain().
+  const rise = (api, cls, n, ms = 2800) => {
+    if (api.calm()) return;
+    for (let k = 0; k < n; k += 1) {
+      const c = document.createElement('i');
+      c.className = cls;
+      c.style.left = `${api.r() * 100}%`;
+      api.fx.appendChild(c);
+      c.animate([{ top: '104%', transform: 'translateX(0)' }, { top: '-12%', transform: `translateX(${(api.r() - 0.5) * 70}px)` }], { duration: ms + api.r() * 1600, delay: api.r() * 900, easing: 'ease-out', fill: 'both' }).onfinish = () => c.remove();
+    }
+  };
+  window.CCV = { V, F, M, S, tx, grad, f1, rnd, nstars, bulbs, perRound, ride, stageFx, checker, cloud, rise };
 })();
