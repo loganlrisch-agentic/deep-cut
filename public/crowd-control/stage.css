@@ -1135,3 +1135,130 @@
 .p.dance.duo-cheer .al { animation: none; transform: rotate(160deg); } .p.dance.duo-cheer .arr { animation: none; transform: rotate(-160deg); }
 .p.dance.duo-cheerl .pb { rotate: -8deg; } .p.dance.duo-cheerr .pb { rotate: 8deg; }
 @keyframes cheerhop { from { transform: translateY(0); } to { transform: translateY(-9%); } }
+
+/* Anything in a backdrop marked class="at" style="--at:N" shows from round N on (see roundKit in stage.js). */
+.at { opacity: clamp(0, calc((var(--n, 0) - var(--at, 0) + 1) * 100), 1); transition: opacity 1.4s ease-in-out; }
+
+/* ---- Upgraded venues (Nov 10): warehouse, roller rink, barn, desert festival, beach. ---- */
+.runner { position: absolute; left: -10%; }
+.runner.pig { width: 4.2cqw; height: 2.6cqw; margin-top: -2.6cqw; border-radius: 50%; background: #f2a7b5; animation: bob 0.18s ease-in-out infinite alternate; }
+.runner.pig::before { content: ""; position: absolute; right: -0.9cqw; top: 0.6cqw; width: 1.5cqw; height: 1.2cqw; border-radius: 40%; background: #e88ea0; box-shadow: -3.6cqw -0.9cqw 0 -0.35cqw #f2a7b5; }
+.runner.pig::after { content: ""; position: absolute; left: 0.5cqw; bottom: -0.7cqw; width: 0.6cqw; height: 0.9cqw; background: #d87f93; box-shadow: 2.4cqw 0 0 #d87f93; }
+.runner.pig b { position: absolute; left: -0.8cqw; top: 0.5cqw; width: 1cqw; height: 0.25cqw; border-radius: 50%; border: 0.2cqw solid #e88ea0; border-color: #e88ea0 transparent transparent; }
+.runner.tweed { width: 3.6cqw; height: 3.6cqw; margin-top: -3.6cqw; border-radius: 50%; border: 0.35cqw dashed #8a6a3a; box-shadow: inset 0 0 0 0.7cqw rgba(138, 106, 58, 0.35), inset 0 0 0 1.1cqw rgba(110, 82, 44, 0.3); animation: spin360 0.7s linear infinite; }
+@keyframes spin360 { to { transform: rotate(360deg); } }
+.hay { position: absolute; top: -5%; width: 1.3cqw; height: 0.22cqw; border-radius: 0.1cqw; background: #e2c36a; }
+/* Warehouse */
+.wh-puff { transform-box: fill-box; transform-origin: center; animation: whpuff 5s linear infinite; }
+@keyframes whpuff { from { transform: translate(0, 0) scale(0.5); opacity: 0.75; } to { transform: translate(5px, -9px) scale(1.9); opacity: 0; } }
+.wh-dawn { opacity: calc(var(--n, 0) * 0.2); transition: opacity 3s ease-in-out; }
+.wh-stars { opacity: calc(1 - var(--n, 0) * 0.2); transition: opacity 3s; }
+.wh-moon { transform: translateY(calc(var(--n, 0) * 3.4px)); transition: transform 3s ease-in-out; }
+.wh-hook { animation: whhook 6s ease-in-out infinite alternate; }
+@keyframes whhook { to { transform: translateY(6px); } }
+.wh-cop { opacity: 0; }
+.scene-warehouse.wh-bust .wh-cop { animation: whcop 0.5s steps(1) infinite; }
+.scene-warehouse.wh-bust .wh-cop.c2 { animation-delay: -0.25s; }
+@keyframes whcop { 0% { opacity: 0.8; } 50% { opacity: 0; } }
+.wh-cone { transform-box: fill-box; transform-origin: center; animation: whthump var(--beat) ease-out infinite; }
+@keyframes whthump { from { transform: scale(1.13); } to { transform: scale(1); } }
+.venue.dead .wh-cone { animation: none; }
+.wh-ring { opacity: 0; transform-box: fill-box; transform-origin: center; }
+.scene-warehouse.filler .wh-ring { animation: whring 0.46s ease-out infinite; }
+@keyframes whring { from { transform: scale(1); opacity: 0.9; } to { transform: scale(3.2); opacity: 0; } }
+.wh-head { transform-box: view-box; animation: whhead 4s ease-in-out infinite alternate; }
+.venue.hype .wh-head { animation-duration: 1.1s; }
+@keyframes whhead { from { transform: rotate(-30deg); } to { transform: rotate(30deg); } }
+.wh-b { opacity: 0; }
+.scene-warehouse.filler .wh-a { opacity: 0; }
+.scene-warehouse.filler .wh-b { opacity: 1; }
+.wh-exit { opacity: 0.3; }
+.wh-zap { opacity: 0; }
+.wh-tag { filter: none; }
+.wh-dark { position: absolute; inset: 0; background: #02030a; opacity: 0; transition: opacity 0.25s; }
+.scene-warehouse.wh-bust .wh-dark { opacity: 0.55; }
+.scene-warehouse.wh-bust .neon { animation: neondie 1.4s steps(1) forwards; }
+.scene-warehouse.wh-bust .wh-exit { opacity: 1; }
+.scene-warehouse.wh-bust .wh-zap { opacity: 1; animation: blinky 0.18s steps(1) infinite; }
+.scene-warehouse.wh-bust .wh-head, .scene-warehouse.wh-bust .wh-cone { animation: none; }
+.wh-lasers { position: absolute; left: 50%; top: 6%; width: 0; height: 0; }
+.wh-lasers i { position: absolute; left: 0; top: 0; width: 0.28cqw; height: 70cqw; margin-left: -0.14cqw; transform-origin: 50% 0; background: #b4ff3a; box-shadow: 0 0 1cqw #b4ff3a; opacity: 0; }
+.wh-lasers i:nth-child(even) { background: #ff3aa8; box-shadow: 0 0 1cqw #ff3aa8; }
+.scene-warehouse.filler .wh-lasers i { opacity: 0.75; animation: whlaser 1.1s ease-in-out infinite alternate; }
+.wh-lasers i:nth-child(1) { --a: -70deg; --b: -30deg; } .wh-lasers i:nth-child(2) { --a: -48deg; --b: -8deg; } .wh-lasers i:nth-child(3) { --a: -20deg; --b: 16deg; }
+.wh-lasers i:nth-child(4) { --a: 20deg; --b: -16deg; } .wh-lasers i:nth-child(5) { --a: 48deg; --b: 8deg; } .wh-lasers i:nth-child(6) { --a: 70deg; --b: 30deg; }
+@keyframes whlaser { from { transform: rotate(var(--a)); } to { transform: rotate(var(--b)); } }
+/* Roller rink */
+.rk-chase { animation: twinkle 0.8s steps(2) infinite alternate; }
+.scene-rink.filler .rk-chase { animation-duration: 0.16s; }
+.rk-pop { animation: rkpop 1.2s ease-out infinite; }
+@keyframes rkpop { 0% { transform: translate(0, 0); opacity: 1; } 60% { transform: translate(var(--px), -4.4px); opacity: 1; } 100% { transform: translate(var(--px), 0); opacity: 0; } }
+.rk-swirl { animation: rkswirl 1.4s ease-in-out infinite alternate; }
+@keyframes rkswirl { from { transform: translate(-0.5px, 0); } to { transform: translate(0.5px, 1px); } }
+.rk-gush { transform-box: fill-box; transform-origin: 50% 0; transform: scaleY(0); transition: transform 0.5s ease-in 0.5s; }
+.scene-rink.panic .rk-gush, .scene-rink.scarred .rk-gush { transform: scaleY(1); }
+.rk-b { opacity: 0; }
+.scene-rink.filler .rk-a { opacity: 0; }
+.scene-rink.filler .rk-b { opacity: 1; }
+.rk-glints { transform-box: view-box; transform-origin: 80px 9px; animation: spin360 16s linear infinite; }
+.rk-glint { animation: twinkle 1.3s ease-in-out infinite alternate; }
+.scene-rink.filler .rk-glints { animation-duration: 2.4s; }
+.scene-rink.filler .spot { animation-duration: 0.5s; }
+.rk-wet { position: absolute; left: 20%; top: 56%; width: 3.4cqw; height: 4.4cqw; background: #ffd23f; clip-path: polygon(50% 0, 100% 100%, 0 100%); display: grid; place-items: end center; opacity: 0; animation: rkwet 0.3s 1.2s forwards; }
+.rk-wet b { font: 900 2.2cqw/1.3 Arial, sans-serif; color: #111; }
+@keyframes rkwet { to { opacity: 1; } }
+/* Barn */
+.bn-moon { transform-box: view-box; transform: translate(calc(var(--n, 0) * 8px), calc(var(--n, 0) * -4.4px)); transition: transform 3s ease-in-out; }
+.bn-deep { opacity: calc(var(--n, 0) * 0.17); transition: opacity 3s; }
+.bn-mill { transform-box: fill-box; transform-origin: center; animation: wheel 9s linear infinite; }
+.scene-barn.filler .bn-mill { animation-duration: 0.8s; }
+.bn-lid { transform-box: fill-box; transform-origin: 50% 0; transform: scaleY(calc(1 - var(--n, 0) * 0.2)); transition: transform 1.5s; }
+.bn-owl { transform-box: fill-box; transform-origin: center; }
+.scene-barn.panic .bn-owl { animation: bnowl 1.4s 0.3s ease-in forwards; }
+.scene-barn.scarred .bn-owl { opacity: 0; }
+@keyframes bnowl { to { transform: translate(46px, -14px) rotate(20deg); } }
+.bn-loft { transform-box: fill-box; transform-origin: center; }
+.scene-barn.panic .bn-loft { animation: bnfall 0.7s 0.5s ease-in forwards; }
+.scene-barn.scarred .bn-loft { transform: translate(-7px, 8px) rotate(-24deg); }
+@keyframes bnfall { to { transform: translate(-7px, 8px) rotate(-24deg); } }
+/* Desert festival */
+.ds-night { opacity: calc(var(--n, 0) * 0.17); transition: opacity 3s; }
+.ds-sun { transform-box: view-box; transform: translateY(calc(var(--n, 0) * 3.4px)); transition: transform 3s ease-in-out; }
+.ds-lamp { opacity: clamp(0, calc((var(--n, 0) - 1) * 100), 1); transition: opacity 1.4s; }
+.ds-bar { animation: twinkle 1.2s ease-in-out infinite alternate; }
+.ds-beam { opacity: 0; transform-box: view-box; transform-origin: 21px 13px; }
+.scene-desert.filler .ds-beam { opacity: 0.5; animation: whhead 0.8s ease-in-out infinite alternate; }
+.scene-desert.filler .ds-beam.b2 { animation-direction: alternate-reverse; }
+.scene-desert.filler .wheel { animation-duration: 3s; }
+.scene-desert.filler .ds-bar { animation-duration: 0.2s; }
+.ds-wave { transform-box: fill-box; transform-origin: 50% 100%; animation: dswave 1.4s ease-in-out infinite alternate; }
+@keyframes dswave { from { transform: rotate(-12deg); } to { transform: rotate(26deg); } }
+.ds-shoot { animation: dsshoot 7s linear infinite; }
+@keyframes dsshoot { 0% { transform: translate(150px, 2px); opacity: 0; } 2% { opacity: 1; } 12% { transform: translate(96px, 20px); opacity: 0; } 100% { transform: translate(96px, 20px); opacity: 0; } }
+.ds-tent { transform-box: view-box; }
+.scene-desert.panic .ds-tent { animation: dstent 0.3s ease-in-out infinite alternate; }
+@keyframes dstent { from { transform: skewX(-10deg); } to { transform: skewX(14deg); } }
+.scene-desert.panic .wheel { animation-play-state: paused; }
+.ds-storm { position: absolute; inset: -5% -10%; background: linear-gradient(90deg, rgba(178, 120, 70, 0), rgba(178, 120, 70, 0.92) 28%, rgba(150, 98, 54, 0.96) 72%, rgba(150, 98, 54, 0)); }
+/* Beach */
+.bc-night { opacity: calc(var(--n, 0) * 0.18); transition: opacity 3s; }
+.bc-nightsea { opacity: calc(var(--n, 0) * 0.16); transition: opacity 3s; }
+.bc-sun { transform-box: view-box; transform: translateY(calc(var(--n, 0) * 3.3px)); transition: transform 3s ease-in-out; }
+.bc-glow { opacity: calc(1 - var(--n, 0) * 0.2); transition: opacity 3s; }
+.bc-boat { animation: bcboat 70s linear infinite; }
+@keyframes bcboat { from { transform: translate(-8px, 29.8px); } to { transform: translate(170px, 29.8px); } }
+.bc-frond { transform-box: view-box; animation: bcfrond 3.6s ease-in-out infinite alternate; }
+@keyframes bcfrond { from { transform: rotate(-3deg); } to { transform: rotate(4deg); } }
+.bc-dolph { opacity: 0; transform-box: view-box; }
+.scene-beach.filler .bc-dolph { animation: bcjump 1.4s ease-in-out 3; }
+.scene-beach.filler .bc-dolph.d2 { animation-delay: 0.35s; } .scene-beach.filler .bc-dolph.d3 { animation-delay: 0.7s; }
+@keyframes bcjump { 0% { transform: translateY(6px) rotate(-35deg); opacity: 0; } 20%, 80% { opacity: 1; } 50% { transform: translateY(-5px) rotate(0); } 100% { transform: translateY(6px) rotate(35deg); opacity: 0; } }
+.bc-fin { opacity: 0; transform: translate(30px, 37px); }
+.scene-beach.panic .bc-fin { opacity: 1; animation: bcfin 5.5s linear forwards; }
+@keyframes bcfin { from { transform: translate(24px, 37px); } to { transform: translate(134px, 35px); } }
+.bc-fire { transform-box: view-box; transform: scale(calc(1 + var(--n, 0) * 0.07)); transition: transform 0.5s; }
+.scene-beach.filler .bc-fire { transform: scale(1.8); }
+.bc-crab { animation: bccrab 18s ease-in-out infinite alternate; }
+@keyframes bccrab { from { transform: translate(36px, 97px); } to { transform: translate(122px, 95px); } }
+.bc-tsu { position: absolute; left: -5%; right: -5%; top: 29%; height: 0; background: #2b7fb4; border-bottom: 1.4cqw solid #f4fbff; box-shadow: 0 1cqw 0 rgba(255, 255, 255, 0.35); opacity: 0.88; }
+@media (prefers-reduced-motion: reduce) { .wh-puff, .wh-cone, .wh-head, .rk-chase, .rk-pop, .rk-glints, .bn-mill, .ds-bar, .ds-shoot, .ds-wave, .bc-boat, .bc-frond, .bc-crab { animation: none; } }
