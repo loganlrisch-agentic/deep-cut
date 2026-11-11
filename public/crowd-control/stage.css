@@ -1262,3 +1262,52 @@
 @keyframes bccrab { from { transform: translate(36px, 97px); } to { transform: translate(122px, 95px); } }
 .bc-tsu { position: absolute; left: -5%; right: -5%; top: 29%; height: 0; background: #2b7fb4; border-bottom: 1.4cqw solid #f4fbff; box-shadow: 0 1cqw 0 rgba(255, 255, 255, 0.35); opacity: 0.88; }
 @media (prefers-reduced-motion: reduce) { .wh-puff, .wh-cone, .wh-head, .rk-chase, .rk-pop, .rk-glints, .bn-mill, .ds-bar, .ds-shoot, .ds-wave, .bc-boat, .bc-frond, .bc-crab { animation: none; } }
+
+/* ---- One more detail for each older venue (see TOUCH in stage.js). ---- */
+.tc-cat { animation: tccat 46s linear infinite; }
+@keyframes tccat { 0% { transform: translate(14px, 22.6px); } 46% { transform: translate(150px, 22.6px); } 50% { transform: translate(150px, 22.6px) scaleX(-1); } 96% { transform: translate(14px, 22.6px) scaleX(-1); } 100% { transform: translate(14px, 22.6px); } }
+.tc-tail { transform-box: fill-box; transform-origin: 100% 100%; animation: bcfrond 1.2s ease-in-out infinite alternate; }
+.tc-spark { transform-box: fill-box; transform-origin: center; animation: tcspark 0.3s steps(2) infinite; }
+@keyframes tcspark { from { transform: rotate(0deg) scale(0.8); } to { transform: rotate(30deg) scale(1.15); } }
+.tc-ball { transform: translateY(calc(-26px + clamp(0, var(--n, 0) - 2, 1) * 26px)); transition: transform 2.4s ease-out; }
+.tc-serpent { animation: tcserp 34s linear infinite; }
+@keyframes tcserp { from { transform: translate(8px, 31.6px); } to { transform: translate(150px, 31.6px); } }
+.tc-hump { transform-box: fill-box; transform-origin: 50% 100%; animation: tchump 1.6s ease-in-out infinite alternate; }
+@keyframes tchump { from { transform: scaleY(0.35); } to { transform: scaleY(1); } }
+.tc-planet { opacity: clamp(0, calc(var(--n, 0) - 1), 1); transform: translateY(calc(8px - var(--n, 0) * 1.6px)); transition: transform 3s, opacity 2s; }
+.tc-comet { animation: tccomet 13s linear infinite; }
+@keyframes tccomet { 0% { transform: translate(150px, 4px); opacity: 0; } 4% { opacity: 1; } 30% { transform: translate(20px, 26px); opacity: 0; } 100% { transform: translate(20px, 26px); opacity: 0; } }
+.tc-spider { animation: tcspider 11s ease-in-out infinite alternate; }
+@keyframes tcspider { 0%, 30% { transform: translateY(-14px); } 60%, 100% { transform: translateY(7px); } }
+.tc-diver { animation: tcdiver 38s linear infinite; }
+@keyframes tcdiver { 0% { transform: translate(-8px, 7px); } 48% { transform: translate(168px, 11px); } 50% { transform: translate(168px, 11px) scaleX(-1); } 98% { transform: translate(-8px, 6px) scaleX(-1); } 100% { transform: translate(-8px, 7px); } }
+.tc-fin { transform-box: fill-box; transform-origin: 100% 50%; animation: bcfrond 0.5s ease-in-out infinite alternate; }
+.tc-bub { animation: tcbub 1.8s ease-out infinite; }
+@keyframes tcbub { from { transform: translateY(0); opacity: 0.9; } to { transform: translateY(-5px); opacity: 0; } }
+.tc-skinight { opacity: calc(var(--n, 0) * 0.15); transition: opacity 3s; }
+.tc-sill { transform-box: fill-box; transform-origin: 50% 100%; transform: scaleY(calc(0.25 + var(--n, 0) * 0.3)); transition: transform 3s ease-out; }
+.tc-eta { opacity: 0; }
+.lv-0 .tc-eta.e0, .lv-1 .tc-eta.e1, .lv-2 .tc-eta.e2, .lv-3 .tc-eta.e3, .lv-4 .tc-eta.e4, .lv-5 .tc-eta.e5 { opacity: 1; }
+.lv-5 .tc-eta.e5 { animation: blinky 0.8s steps(1) infinite; }
+.tc-march { animation: tcmarch 6s steps(8) infinite alternate; }
+@keyframes tcmarch { from { transform: translateX(-12px); } to { transform: translateX(12px); } }
+.tc-bug { animation: tcbugh 0.75s steps(1) infinite; }
+@keyframes tcbugh { 50% { transform: translateY(0.7px); } }
+.venue.panic .tc-march { animation-duration: 0.8s; }
+.tc-lava { stroke-dasharray: 1; stroke-dashoffset: calc(1 - var(--n, 0) * 0.2); transition: stroke-dashoffset 3.5s ease-out; }
+.venue.panic .tc-lava, .venue.erupt .tc-lava { stroke-dashoffset: 0; }
+.tc-bow { stroke-dasharray: 1; stroke-dashoffset: calc(1 - var(--n, 0) * 0.2); transition: stroke-dashoffset 3s ease-out; }
+.tc-dragon { animation: tcdragon 40s linear infinite; }
+@keyframes tcdragon { 0% { transform: translate(170px, 6px); } 45% { transform: translate(-24px, 3px); } 100% { transform: translate(-24px, 3px); } }
+.tc-wing { transform-box: fill-box; transform-origin: 50% 100%; animation: tchump 0.5s ease-in-out infinite alternate; }
+.tc-eye { animation: tceye 5s steps(1) infinite; }
+@keyframes tceye { 0%, 92% { opacity: 1; } 94%, 100% { opacity: 0; } }
+.venue.panic .tc-eye { opacity: 0; animation: none; }
+.tc-heli { animation: tcheli 30s ease-in-out infinite alternate; }
+@keyframes tcheli { from { transform: translate(30px, 7px); } to { transform: translate(128px, 4px); } }
+.tc-rotor { transform-box: fill-box; transform-origin: center; animation: tcrotor 0.12s linear infinite alternate; }
+@keyframes tcrotor { from { transform: scaleX(1); } to { transform: scaleX(0.2); } }
+.tc-blimp { animation: tcblimp 90s linear infinite; animation-delay: -28s; }
+.tc-rtmoon { opacity: clamp(0, calc(var(--dusk, 0) * 5 - 2.5), 1); transition: opacity 2.5s; }
+@keyframes tcblimp { from { transform: translate(-12px, 14px); } to { transform: translate(172px, 14px); } }
+@media (prefers-reduced-motion: reduce) { .tc-cat, .tc-serpent, .tc-comet, .tc-spider, .tc-diver, .tc-march, .tc-dragon, .tc-heli, .tc-blimp, .tc-spark { animation: none; } .tc-cat { transform: translate(60px, 22.6px); } .tc-serpent { transform: translate(30px, 31.6px); } .tc-diver { transform: translate(40px, 8px); } .tc-heli { transform: translate(60px, 6px); } .tc-blimp { transform: translate(40px, 14px); } .tc-dragon { transform: translate(110px, 5px); } .tc-comet { opacity: 0; } }
