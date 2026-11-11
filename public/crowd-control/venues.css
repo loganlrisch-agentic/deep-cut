@@ -1,0 +1,73 @@
+/* Styles for the venues in venues-*.js. Most movement is set up in the art itself with these small
+   building blocks, each tuned by custom properties on the element (--n is the rounds played, 0 to 5). */
+.dn { opacity: calc(var(--n, 0) * var(--k, 0.17)); transition: opacity 3s ease-in-out; }                 /* darkens each round */
+.up { opacity: calc(1 - var(--n, 0) * var(--k, 0.2)); transition: opacity 3s ease-in-out; }             /* fades each round */
+.mv { transform: translate(calc(var(--n, 0) * var(--dx, 0px)), calc(var(--n, 0) * var(--dy, 0px))); transition: transform 3s ease-in-out; }  /* moves each round */
+.gr { transform-box: fill-box; transform-origin: var(--o, 50% 100%); transform: scale(calc(var(--s0, 1) + var(--n, 0) * var(--ds, 0.1))); transition: transform 2.4s ease-out; }  /* grows each round */
+.rng { opacity: clamp(0, calc(min(var(--n, 0) - var(--a, 0) + 1, var(--b, 5) - var(--n, 0) + 1) * 100), 1); transition: opacity 1.2s; }  /* shows only in rounds --a to --b */
+.sp { transform-box: fill-box; transform-origin: center; animation: spin360 var(--t, 8s) linear infinite; }
+.bo { animation: vbob var(--t, 2.6s) ease-in-out infinite alternate; animation-delay: var(--dl, 0s); }
+@keyframes vbob { to { transform: translate(var(--bx, 0px), var(--by, -1.2px)); } }
+.dr { animation: vdrift var(--t, 60s) linear infinite; animation-delay: var(--dl, 0s); }
+@keyframes vdrift { from { transform: translate(var(--x0, -10px), var(--y0, 0px)); } to { transform: translate(var(--x1, 170px), var(--y1, 0px)); } }
+.sw { transform-box: fill-box; transform-origin: var(--o, 50% 0); animation: vsway var(--t, 3s) ease-in-out infinite alternate; animation-delay: var(--dl, 0s); }
+@keyframes vsway { from { transform: rotate(var(--a0, -6deg)); } to { transform: rotate(var(--a1, 6deg)); } }
+.pu { transform-box: fill-box; transform-origin: center; animation: vpulse var(--t, 1.2s) ease-in-out infinite alternate; animation-delay: var(--dl, 0s); }
+@keyframes vpulse { from { transform: scale(var(--p0, 0.85)); opacity: var(--q0, 0.7); } to { transform: scale(var(--p1, 1.1)); opacity: 1; } }
+.tw { animation: twinkle var(--t, 1.6s) ease-in-out infinite alternate; animation-delay: var(--dl, 0s); }
+.bk { animation: blinky var(--t, 1s) steps(1) infinite; animation-delay: var(--dl, 0s); }
+/* Floor fillers and trainwrecks. */
+.fon, .pon, .son { opacity: 0; transition: opacity 0.3s; }
+.venue.filler .fon, .venue.panic .pon, .venue.panic .son, .venue.scarred .son { opacity: 1; }
+.venue.filler .foff, .venue.panic .poff, .venue.panic .soff, .venue.scarred .soff { opacity: 0; }
+.foff, .poff, .soff { transition: opacity 0.3s; }
+.fgo, .pgo, .sfall { transform-box: fill-box; transform-origin: var(--o, center); }
+.venue.filler .fgo { animation: var(--fa); }
+.venue.panic .pgo { animation: var(--pa); }
+.venue.panic .sfall { animation: vfallto 0.8s var(--fd, 0.3s) ease-in forwards; }
+.venue.scarred .sfall { transform: translate(var(--fx, 0px), var(--fy, 12px)) rotate(var(--fr, 50deg)); }
+@keyframes vfallto { to { transform: translate(var(--fx, 0px), var(--fy, 12px)) rotate(var(--fr, 50deg)); } }
+@keyframes vdance { from { transform: rotate(-8deg) translateY(0); } to { transform: rotate(8deg) translateY(-1.4px); } }
+@keyframes vjump { from { transform: translateY(0); } to { transform: translateY(var(--j, -3px)); } }
+@keyframes vshake { from { transform: translate(-0.6px, 0.3px) rotate(-2deg); } to { transform: translate(0.6px, -0.3px) rotate(2deg); } }
+@keyframes vgrow { from { transform: scale(0); } to { transform: scale(var(--g, 12)); } }
+@keyframes vexit-l { to { transform: translateX(-70px); } }
+@keyframes vexit-r { to { transform: translateX(70px); } }
+@keyframes vdrop { from { transform: translateY(var(--from, -14px)); } to { transform: translateY(0); } }
+@keyframes vflyby { from { transform: translate(var(--x0, -30px), var(--y0, 10px)); opacity: 1; } to { transform: translate(var(--x1, 190px), var(--y1, 2px)); opacity: 1; } }
+@keyframes vflash { 0%, 100% { opacity: 0; } 10%, 60% { opacity: var(--fo, 0.9); } }
+/* Things that fall from the ceiling (rain(kind, n) in stage.js). */
+.chip, .popc, .snowp, .coal, .sud, .petal, .tick, .sprk, .page, .starp, .lant { position: absolute; top: -5%; }
+.chip { width: 1.6cqw; height: 1.6cqw; border-radius: 50%; background: #c8102e; box-shadow: inset 0 0 0 0.25cqw #fff, inset 0 0 0 0.5cqw #c8102e; }
+.chip:nth-child(3n) { background: #1d6b3a; box-shadow: inset 0 0 0 0.25cqw #fff, inset 0 0 0 0.5cqw #1d6b3a; } .chip:nth-child(3n+1) { background: #111; box-shadow: inset 0 0 0 0.25cqw #ffd23f, inset 0 0 0 0.5cqw #111; }
+.popc { width: 1.3cqw; height: 1.2cqw; border-radius: 50% 40% 50% 45%; background: #fff6d0; box-shadow: inset -0.25cqw -0.2cqw 0 #f2d98a; }
+.snowp { width: 0.8cqw; height: 0.8cqw; border-radius: 50%; background: #fff; }
+.coal { width: 1.6cqw; height: 1.3cqw; border-radius: 40% 55% 45% 50%; background: #1a1a1e; box-shadow: inset 0.3cqw 0.2cqw 0 #3a3a42; }
+.sud { width: 1.8cqw; height: 1.8cqw; border-radius: 50%; border: 0.18cqw solid rgba(255, 255, 255, 0.9); background: rgba(190, 230, 255, 0.35); }
+.petal { width: 1.1cqw; height: 0.7cqw; border-radius: 60% 0 60% 0; background: #ff9fc0; }
+.tick { width: 2.2cqw; height: 1cqw; background: #ffd9a0; box-shadow: inset 0 0 0 0.12cqw #c9862a; }
+.sprk { width: 0.5cqw; height: 1.3cqw; border-radius: 0.3cqw; background: #ff6f91; } .sprk:nth-child(3n) { background: #7bdff2; } .sprk:nth-child(3n+1) { background: #ffd166; }
+.page { width: 1.6cqw; height: 2.1cqw; background: #f4efe2; box-shadow: inset 0 0.5cqw 0 -0.35cqw #888, inset 0 1cqw 0 -0.85cqw #888; }
+.starp { width: 1.2cqw; height: 1.2cqw; background: #ffe98a; clip-path: polygon(50% 0, 62% 38%, 100% 38%, 69% 60%, 80% 100%, 50% 75%, 20% 100%, 31% 60%, 0 38%, 38% 38%); }
+.lant { width: 1.5cqw; height: 1.9cqw; border-radius: 30% 30% 20% 20%; background: #ffb347; box-shadow: 0 0 1cqw #ff9a2e; }
+/* A vehicle the VIP rides in on, and things that cross the floor. */
+.vx { position: absolute; left: 50%; bottom: -0.8cqw; transform: translateX(-50%); pointer-events: none; }
+.vx svg { display: block; width: var(--w, 11cqw); height: auto; overflow: visible; }
+.vx.under { z-index: -1; }
+.runner svg { display: block; width: var(--w, 8cqw); height: auto; margin-top: calc(var(--w, 8cqw) * -0.6); overflow: visible; }
+.vfx-full { position: absolute; inset: 0; pointer-events: none; }
+@media (prefers-reduced-motion: reduce) { .sp, .bo, .dr, .sw, .pu, .tw, .bk { animation: none; } .dr { transform: translate(var(--xr, 60px), var(--y0, 0px)); } }
+
+/* ---- Drive-in, casino, plane, dinosaur museum, Santa's workshop. ---- */
+.venue.filler .dv-tail { animation: blinky 0.2s steps(1) infinite; }
+.cs-roll { animation: csroll 1.1s steps(5) infinite; }
+@keyframes csroll { to { transform: translateY(-18px); } }
+.scene-plane.panic .v-art, .scene-plane.panic .v-people { animation: plturb 0.45s ease-in-out infinite alternate; transform-origin: 50% 60%; }
+@keyframes plturb { from { transform: rotate(-2.4deg) translateY(-0.6%); } to { transform: rotate(2.4deg) translateY(0.6%); } }
+.st-belt { animation: stbelt 0.5s linear infinite; }
+@keyframes stbelt { to { stroke-dashoffset: -2.8; } }
+.venue.panic .st-belt { animation: none; }
+.venue.panic .scene-santa .dr, .scene-santa.panic .dr { animation-play-state: paused; }
+.scene-santa .p:is(.v0, .v1, .v2, .v3) .acc { display: block; top: -1.5cqw; width: 0; height: 0; border-left: 1cqw solid transparent; border-right: 1cqw solid transparent; border-bottom: 1.9cqw solid #1d6b3a; }
+.scene-santa .p:is(.v1, .v3) .acc { border-bottom-color: #c8102e; }
+.scene-santa .p:is(.v0, .v1, .v2, .v3) .acc::after { content: ""; position: absolute; left: -0.35cqw; top: -0.3cqw; width: 0.7cqw; height: 0.7cqw; border-radius: 50%; background: #fff; }

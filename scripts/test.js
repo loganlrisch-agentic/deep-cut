@@ -260,6 +260,23 @@ async function main() {
       check('rags to riches and boys dont cry still mean the classics', findSong('rags to riches')?.artist === 'Tony Bennett' && findSong('boys dont cry')?.artist === 'The Cure');
     }
     check('a title two built-in songs share isn\'t taken over by a learned song', builtInHasTitle('river') && findSong('river') === null && !builtInHasTitle('Some Obscure B-Side Nobody Knows'));
+    {
+      // Every venue the server can pick has to be one the page can draw, with the same VIP.
+      const { readFileSync, readdirSync } = await import('node:fs');
+      const vm = await import('node:vm');
+      const dir = path.join(root, 'public/crowd-control');
+      const box = { window: {} };
+      box.window.window = box.window;
+      vm.createContext(box);
+      for (const f of [...readdirSync(dir).filter((x) => /^venues-\d+\.js$/.test(x)).sort(), 'stage.js']) vm.runInContext(readFileSync(path.join(dir, f), 'utf8'), box);
+      const drawn = box.window.CrowdStage;
+      const { SCENES: serverScenes } = await import('../lib/puzzles/crowd.js');
+      const page = readFileSync(path.join(root, 'public/index.html'), 'utf8');
+      check('the page can draw every venue the server knows, and loads every venue file', serverScenes.every((sc) => drawn.SCENES.includes(sc)) && readdirSync(dir).filter((x) => /^venues-\d+\.js$/.test(x)).every((f) => page.includes(`/crowd-control/${f}`)), serverScenes.filter((sc) => !drawn.SCENES.includes(sc)).join(','));
+      check('every venue has a VIP, and the page and the server agree on the name', serverScenes.every((sc) => VIPS[sc] && drawn.VIPS[sc] && VIPS[sc].name === drawn.VIPS[sc].name), serverScenes.filter((sc) => !VIPS[sc] || !drawn.VIPS[sc] || VIPS[sc].name !== drawn.VIPS[sc].name).join(','));
+      const rr = () => 0.5;
+      check('every venue file draws a backdrop without errors', Object.entries(box.window.CCVenues).every(([, v]) => { try { return v.art(rr, { stars: () => '', rays: () => '', ground: () => '', stringLights: () => '', pick: (q, l) => l[0], FLOOR_TRAP: '' }).length > 500; } catch { return false; } }));
+    }
     check('the song list has 3,000+ songs', allSongs().length >= 3000, String(allSongs().length));
     const recent = allSongs().filter((x) => x.year >= 2024);
     check('the recent-songs file is loaded and stays in 2024 to 2026', recent.length >= 800 && recent.every((x) => x.year <= 2026) && findSong('House Tour')?.artist === 'Sabrina Carpenter' && findSong('La Mudanza')?.year === 2025, String(recent.length));
@@ -341,7 +358,7 @@ async function main() {
       check('a VIP night makes the last request the room\'s VIP', v.vip === 4 && v.requests[4].name === VIPS.barn.name && v.encore.text === 'One more for the cowboys!', JSON.stringify(v.requests[4]));
       const plain = crowdGame.parse(sample, { date: plainDay });
       check('a regular night has no VIP and still gets an encore', plain.vip === undefined && plain.encore.text.length > 8);
-      check('every venue has a VIP', Object.keys(VIPS).length === 25 && Object.keys(VIPS).every((k) => VIPS[k].name));
+      check('every venue has a VIP', Object.keys(VIPS).length >= 25 && Object.keys(VIPS).every((k) => VIPS[k].name && VIPS[k].who && VIPS[k].about));
       {
         const night = crowdGame.special['2026-11-07'];
         const shown = crowdGame.present(night, '2026-11-07');
