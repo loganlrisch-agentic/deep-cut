@@ -250,7 +250,7 @@
   V.lanterns = {
     scene: { name: 'Lantern festival', clothes: ['#c8102e', '#ffb347', '#f4efe6', '#1d6b5a', '#ff9fc0', '#6a3d8f', '#ffd23f', '#1d2b53'], beams: ['#ffb347', '#ffe9a8'], hello: 'Make a wish, DJ! 🏮' },
     art(r, { ground, rays }) {
-      const sky = (x, y, s, k) => `<g transform="translate(${x} ${y}) scale(${s})"><path d="M-1.2 -1.6 h2.4 l0.4 3 h-3.2z" fill="#5a2a12"/><g class="poff"><path class="tw" style="--t:${1.4 + (k % 4) * 0.3}s;--dl:${-(k % 5) * 0.3}s" d="M-1.2 -1.6 h2.4 l0.4 3 h-3.2z" fill="${k % 3 ? '#ffb347' : '#ff8a3a'}"/><ellipse cx="0" cy="0.6" rx="0.7" ry="0.6" fill="#fff2b8"/></g></g>`;
+      const sky = (x, y, s, k) => `<g transform="translate(${x} ${y}) scale(${s})"><path d="M-1.2 -1.6 h2.4 l0.4 3 h-3.2z" fill="#5a2a12"/><g class="poff"><path class="${k % 2 ? 'tw' : ''}" style="--t:${1.4 + (k % 4) * 0.3}s;--dl:${-(k % 5) * 0.3}s" d="M-1.2 -1.6 h2.4 l0.4 3 h-3.2z" fill="${k % 3 ? '#ffb347' : '#ff8a3a'}"/><ellipse cx="0" cy="0.6" rx="0.7" ry="0.6" fill="#fff2b8"/></g></g>`;
       let base = '';
       for (let i = 0; i < 7; i += 1) base += `<g class="dr" style="--t:${34 + i * 5}s;--dl:${-i * 6}s;--x0:${24 + i * 17}px;--y0:30px;--x1:${34 + i * 15}px;--y1:-4px">${sky(0, 0, 0.8 + (i % 3) * 0.25, i)}</g>`;
       let waves = '';
