@@ -239,7 +239,12 @@ dialog.howto::backdrop { background: rgba(0, 0, 0, 0.65); }
   let stageAt = -1;
   const quiet = { sync() {}, arrive() {}, waiting() {}, react() {}, finale() {}, score() {}, streak() {} };
 
+  // Tells the sound which version of the theme the score calls for.
+  function syncMusic() {
+    if (window.CCSound && window.CCSound.mood) window.CCSound.mood({ playing: S.phase !== 'start', picks: S.picks.filter((p) => p && p.status === 'done').length, score: total() });
+  }
   function syncStage() {
+    syncMusic();
     if (!stage) return;
     const current = S.phase === 'round' && !S.picks[S.index] ? S.index : -1;
     stageAt = current;
@@ -315,6 +320,7 @@ dialog.howto::backdrop { background: rgba(0, 0, 0, 0.65); }
   }
 
   function renderStart() {
+    syncMusic();
     view.innerHTML = `
       ${practiceHTML()}
       <p class="eyebrow">Tonight's gig</p>
@@ -341,6 +347,7 @@ dialog.howto::backdrop { background: rgba(0, 0, 0, 0.65); }
   }
 
   function renderRound() {
+    syncMusic();
     const i = S.index;
     const r = reqs()[i];
     const pick = S.picks[i];
@@ -425,6 +432,7 @@ dialog.howto::backdrop { background: rgba(0, 0, 0, 0.65); }
       stage.react(i, v.tier, energy(i + 1));
       stage.streak(streakLevel());
       stage.score(total());
+      syncMusic();
     } catch (err) {
       p.status = 'error';
       p.error = err.message || 'The judge could not be reached.';
@@ -496,6 +504,7 @@ dialog.howto::backdrop { background: rgba(0, 0, 0, 0.65); }
   const marks = () => { const ended = endedAt(); return reqs().map((_, i) => { const v = S.picks[i] && S.picks[i].verdict; return v ? (TIERS[v.tier] || TIERS.CLEARED_THE_FLOOR).emoji : ended >= 0 ? '⬛' : '⬜'; }).join(''); };
 
   function renderEnd() {
+    syncMusic();
     stopClock();
     stopCountdown();
     view.classList.add('tall');

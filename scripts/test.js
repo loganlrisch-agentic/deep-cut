@@ -579,6 +579,8 @@ async function main() {
       const box = { window: {}, document: { addEventListener() {}, hidden: false }, setInterval, clearInterval, setTimeout, Math, Float32Array };
       vm.runInNewContext(fsx.readFileSync(new URL('../public/crowd-control/sound.js', import.meta.url), 'utf8'), box);
       const th = box.window.CCSound.theme;
+      const M = box.window.CCSound.mood;
+      check('the theme changes with the score: main before the first pick, low at zero or less, funk from 450', M({ playing: false, score: 900, picks: 5 }) === 'main' && M({ playing: true, picks: 0, score: 0 }) === 'main' && M({ playing: true, picks: 1, score: 0 }) === 'down' && M({ playing: true, picks: 2, score: -50 }) === 'down' && M({ playing: true, picks: 3, score: 125 }) === 'main' && M({ playing: true, picks: 5, score: 450 }) === 'funk');
       check('the theme song has an intro, a hook and an answer, and every bar adds up to 16 steps', th.badBars() === 0 && th.sections.length === 3 && th.sections.every(([, chords, lead]) => chords === lead));
     }
     for (const f of ['stage.js', 'stage.css', 'sound.js']) {

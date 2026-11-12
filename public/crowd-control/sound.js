@@ -93,11 +93,11 @@
   const pos = { sec: 0, bar: 0, step: 0 };
   const restart = () => { pos.sec = 0; pos.bar = 0; pos.step = 0; };
 
-  function tone(t, m, dur, vol, wave, vibrato) {
+  function tone(t, m, dur, vol, wave, vibrato, bend) {
     const o = ctx.createOscillator();
     const g = ctx.createGain();
     if (typeof wave === 'string') o.type = wave; else o.setPeriodicWave(wave);
-    o.frequency.setValueAtTime(hz(m), t);
+    if (bend) { o.frequency.setValueAtTime(hz(m - 1), t); o.frequency.exponentialRampToValueAtTime(hz(m), t + 0.035); } else o.frequency.setValueAtTime(hz(m), t);
     if (vibrato) {
       const l = ctx.createOscillator(); const lg = ctx.createGain();
       l.frequency.value = 6; lg.gain.setValueAtTime(0, t); lg.gain.linearRampToValueAtTime(hz(m) * 0.012, t + dur * 0.6);
@@ -134,7 +134,7 @@
 
   // Plays one step (a sixteenth of a bar). The band grows with the crowd: a lonely, low version of the tune
   // on an empty floor, then drums, then offbeat chords and an echo, then the full sparkle on a packed one.
-  function tick(t, sec) {
+  function tickMain(t, sec) {
     const S = SONG[pos.sec];
     const s = pos.step;
     const ch = CH[S.chords[pos.bar]];
@@ -161,6 +161,73 @@
     if ((s % 8 === 4 && e >= 20) || fill) drum(t, fill ? 0.2 + (s - 12) * 0.04 : 0.3, 1400, 0.09);
     if (e >= 70 ? true : e >= 45 && s % 2 === 0) drum(t, s % 4 === 2 ? 0.1 : 0.055, 7000, 0.03);
   }
+  // ---- Two more versions of the same tune ----
+  // Down: the score is at zero or below. The tune turns minor and slow, with half the band gone home.
+  const minor = (m) => ([4, 9, 11].includes(m % 12) ? m - 1 : m);
+  const CH_DOWN = { C: [48, 60, 63, 67], Am: [44, 56, 60, 63], F: [41, 53, 56, 60], G: [43, 55, 58, 62], Em: [39, 51, 55, 58] };
+  function tickDown(t, sec) {
+    const S = SONG[pos.sec];
+    const s = pos.step;
+    const ch = CH_DOWN[S.chords[pos.bar]];
+    const n = S.lead[pos.bar][s];
+    if (n) tone(t, minor(n.m), n.d * sec * 1.05, 0.2, waves.thin, n.d >= 2);
+    if (s === 0) tone(t, ch[0] + 12, sec * 7, 0.4, 'triangle', false);
+    if (s === 8) tone(t, ch[0] + 19, sec * 5, 0.3, 'triangle', false);
+    if (s % 4 === 2) tone(t, ch[1 + ((s - 2) / 4) % 3] + 12, sec * 2.4, 0.07, 'triangle', false);
+    if (s === 0) kick(t, 0.5);
+    if (s === 8) drum(t, 0.12, 2400, 0.05);
+  }
+  // Funk: the score has passed 450. Swung sixteenths, slap bass, seventh chords, ghost notes and a cowbell.
+  const CH_FUNK = { C: [48, 64, 67, 70], Am: [45, 60, 64, 67], F: [41, 57, 60, 63], G: [43, 59, 62, 65], Em: [40, 55, 59, 62] };
+  const SLAP = [0, null, null, 0, null, 12, null, null, 0, null, 10, 12, null, 7, null, 10];
+  const CLAV = [0, 0, 1, 0, 0, 1, 0, 2, 0, 0, 1, 0, 0, 2, 0, 1]; // 1 = a chord chop, 2 = a louder one
+  function cowbell(t) {
+    [800, 540].forEach((f) => {
+      const o = ctx.createOscillator(); const g = ctx.createGain();
+      o.type = 'square'; o.frequency.value = f;
+      env(g, t, 0.05, 0.002, 0.07);
+      o.connect(g).connect(beatBus); o.start(t); o.stop(t + 0.1);
+    });
+  }
+  function tickFunk(t, sec) {
+    const S = SONG[pos.sec];
+    const s = pos.step;
+    const ch = CH_FUNK[S.chords[pos.bar]];
+    const lastBar = pos.bar === S.chords.length - 1;
+    const n = S.lead[pos.bar][s];
+    if (n) {
+      tone(t, n.m, n.d * sec * 0.92, 0.24, waves.lead, n.d >= 4, n.d >= 2);
+      tone(t, n.m + 12, Math.min(n.d, 2) * sec * 0.8, 0.06, waves.thin, false, true);
+      tone(t + sec * 3, n.m, sec, 0.05, waves.thin, false);
+    }
+    if (SLAP[s] !== null) {
+      const pop = SLAP[s] >= 10;
+      tone(t, ch[0] + 12 + SLAP[s], sec * (pop ? 0.6 : 1.3), 0.42, 'triangle', false, !pop);
+      tone(t, ch[0] + 12 + SLAP[s], sec * (pop ? 0.4 : 0.8), pop ? 0.1 : 0.07, waves.lead, false);
+    }
+    if (CLAV[s]) for (let k = 1; k <= 3; k += 1) tone(t, ch[k] + 12, sec * 0.45, CLAV[s] === 2 ? 0.07 : 0.045, waves.thin, false);
+    const fill = lastBar && s >= 10;
+    if ([0, 7, 8, 10].includes(s)) kick(t, 0.8);
+    if (s % 8 === 4) { drum(t, 0.3, 1400, 0.1); drum(t + 0.012, 0.14, 900, 0.12); }
+    else if (s === 9 || s === 15 || fill) drum(t, fill ? 0.12 + (s - 10) * 0.03 : 0.07, 1400, 0.05);
+    drum(t, s % 4 === 2 ? 0.11 : 0.05, 7000, s % 4 === 2 ? 0.09 : 0.025);
+    if (s % 4 === 0) cowbell(t);
+  }
+
+  let mode = 'main';   // which version is playing
+  let wanted = 'main'; // the version the score calls for; it takes over at the next bar line
+  const stepSec = () => (mode === 'down' ? 0.62 : mode === 'funk' ? 0.5 : beatSec) / 4;
+  function tick(t, sec) {
+    if (pos.step === 0 && wanted !== mode) {
+      mode = wanted;
+      // A short signal for the change: a climbing run into the funk, a sinking one into the low version.
+      if (mode === 'funk') ['C5', 'E5', 'G5', 'A5', 'C6', 'E6'].forEach((x, k) => tone(t + k * 0.05, midi(x), 0.06, 0.12, waves.thin, false));
+      if (mode === 'down') ['G5', 'F5', 'D5', 'C5'].forEach((x, k) => tone(t + k * 0.11, midi(x), 0.12, 0.1, 'triangle', false));
+    }
+    if (mode === 'funk') tickFunk(t + (pos.step % 2 ? stepSec() * 0.2 : 0), stepSec());
+    else if (mode === 'down') tickDown(t, stepSec());
+    else tickMain(t, sec);
+  }
   function advance() {
     pos.step += 1;
     if (pos.step < 16) return;
@@ -174,9 +241,8 @@
   function schedule() {
     if (!ctx) return;
     while (nextTime < ctx.currentTime + 0.12) {
-      const sec = beatSec / 4;
-      if (nextTime >= holdUntil) { tick(nextTime, sec); advance(); }
-      nextTime += sec;
+      if (nextTime >= holdUntil) { tick(nextTime, stepSec()); advance(); }
+      nextTime += stepSec();
     }
   }
   function startBeat(fromTop) {
@@ -370,6 +436,9 @@
     // Browsers only allow audio after a tap; the page calls this on the first tap if sound was left on.
     wake() { if (on) { setup(); startBeat(!timer && nextTime === 0); } },
     // The stage sends the crowd's pace; the theme stays between about 107 and 150 beats a minute so it is always the same tune.
+    // Which version of the theme plays. Before the first pick (and on the home screen) it is the main theme.
+    // After that: zero points or fewer turns it minor and slow, 450 or more turns it into the funk version.
+    mood({ playing = false, picks = 0, score = 0 } = {}) { wanted = !playing || !picks ? 'main' : score <= 0 ? 'down' : score >= 450 ? 'funk' : 'main'; return wanted; },
     tempo(sec, e) { beatSec = Math.min(0.56, Math.max(0.4, sec || beatSec)); energy = typeof e === 'number' ? e : energy; },
     reaction(tier) {
       if (tier === 'FLOOR_FILLER') cheer(1.2);
@@ -384,14 +453,15 @@
     // For tests: how many bars of the theme don't add up to 16 steps, and how long one loop is.
     theme: { badBars: () => badBars, sections: SONG.map((x) => [x.name, x.chords.length, x.lead.length]) },
     // Renders the theme without playing it (for previews and tests). moodAt(seconds) gives the crowd's energy.
-    async render(seconds, moodAt) {
+    async render(seconds, moodAt, modeAt) {
       const OC = window.OfflineAudioContext || window.webkitOfflineAudioContext;
-      const live = { ctx, master, beatBus, noiseBuf, waves, energy, p: { ...pos }, holdUntil };
+      const live = { ctx, master, beatBus, noiseBuf, waves, energy, p: { ...pos }, holdUntil, mode, wanted };
       wire(new OC(1, Math.ceil(44100 * seconds), 44100));
       restart(); holdUntil = 0;
-      for (let t = 0.05; t < seconds - 0.3; t += beatSec / 4) { energy = moodAt ? moodAt(t) : 60; tick(t, beatSec / 4); advance(); }
+      mode = 'main'; wanted = 'main';
+      for (let t = 0.05; t < seconds - 0.3; t += stepSec()) { energy = moodAt ? moodAt(t) : 60; if (modeAt) wanted = modeAt(t); tick(t, stepSec()); advance(); }
       const buf = await ctx.startRendering();
-      ({ ctx, master, beatBus, noiseBuf, waves, energy, holdUntil } = live); Object.assign(pos, live.p);
+      ({ ctx, master, beatBus, noiseBuf, waves, energy, holdUntil, mode, wanted } = live); Object.assign(pos, live.p);
       return buf.getChannelData(0);
     },
     chant() { cheer(0.7); setTimeout(() => cheer(0.8), 700); setTimeout(() => cheer(1), 1400); },
