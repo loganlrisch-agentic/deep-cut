@@ -1,9 +1,11 @@
 // Crowd Control's sound: an original 8-bit theme song that grows with the crowd's mood, plus short effects.
 // Everything is made in the browser with the Web Audio API (no recordings, no music files).
-// Sound starts off; the player turns it on with the speaker button, and the choice is remembered.
+// Sound is on by default and starts on the first touch (browsers don't allow it sooner); the speaker button
+// turns it off, and the choice is remembered.
 (function () {
   'use strict';
   const KEY = 'deepcut:v1:sound';
+  const UNLOCK = ['pointerdown', 'pointerup', 'touchend', 'click', 'keydown'];
   const MASTER = 0.16; // keep it quiet
   let ctx = null;
   let master = null;
@@ -425,7 +427,23 @@
 
   window.CCSound = {
     get on() { return on; },
-    init() { try { on = window.localStorage.getItem(KEY) === 'on'; } catch { on = false; } return on; },
+    get playing() { return Boolean(on && timer && ctx && ctx.state === 'running'); },
+    // Sound is on unless the player has turned it off.
+    init() {
+      try { on = window.localStorage.getItem(KEY) !== 'off'; } catch { on = true; }
+      // Browsers hold audio back until the page is touched, clicked or typed in. Try straight away (some allow it),
+      // and otherwise start the theme on the very first touch, wherever it lands.
+      const unlock = () => {
+        if (!on) return;
+        if (!setup()) return;
+        if (ctx.state !== 'running' && ctx.resume) ctx.resume().catch(() => {});
+        startBeat(nextTime === 0);
+        if (ctx.state === 'running') UNLOCK.forEach((ev) => document.removeEventListener(ev, unlock, true));
+      };
+      UNLOCK.forEach((ev) => document.addEventListener(ev, unlock, true));
+      try { unlock(); } catch { /* wait for a touch */ }
+      return on;
+    },
     // Turning sound on has to happen in a tap, so browsers allow it.
     toggle() {
       on = !on;

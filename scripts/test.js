@@ -576,9 +576,10 @@ async function main() {
     check('practice mode stays on the home page', r.status === 200 && String(r.data).includes('class="window"'));
     {
       const vm = await import('node:vm'); const fsx = await import('node:fs');
-      const box = { window: {}, document: { addEventListener() {}, hidden: false }, setInterval, clearInterval, setTimeout, Math, Float32Array };
+      const box = { window: {}, document: { addEventListener() {}, removeEventListener() {}, hidden: false }, setInterval, clearInterval, setTimeout, Math, Float32Array };
       vm.runInNewContext(fsx.readFileSync(new URL('../public/crowd-control/sound.js', import.meta.url), 'utf8'), box);
       const th = box.window.CCSound.theme;
+      check('sound is on by default, and off only if the player turned it off', box.window.CCSound.init() === true && (() => { const b2 = { window: { localStorage: { getItem: () => 'off' } }, document: { addEventListener() {}, removeEventListener() {}, hidden: false }, setInterval, clearInterval, setTimeout, Math, Float32Array }; vm.runInNewContext(fsx.readFileSync(new URL('../public/crowd-control/sound.js', import.meta.url), 'utf8'), b2); return b2.window.CCSound.init() === false; })());
       const M = box.window.CCSound.mood;
       check('the theme changes with the score: main before the first pick, low at zero or less, funk from 450', M({ playing: false, score: 900, picks: 5 }) === 'main' && M({ playing: true, picks: 0, score: 0 }) === 'main' && M({ playing: true, picks: 1, score: 0 }) === 'down' && M({ playing: true, picks: 2, score: -50 }) === 'down' && M({ playing: true, picks: 3, score: 125 }) === 'main' && M({ playing: true, picks: 5, score: 450 }) === 'funk');
       check('the theme song has an intro, a hook and an answer, and every bar adds up to 16 steps', th.badBars() === 0 && th.sections.length === 3 && th.sections.every(([, chords, lead]) => chords === lead));
