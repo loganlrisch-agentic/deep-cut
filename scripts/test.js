@@ -584,6 +584,15 @@ async function main() {
       check('the theme changes with the score: main before the first pick, low at zero or less, funk from 450', M({ playing: false, score: 900, picks: 5 }) === 'main' && M({ playing: true, picks: 0, score: 0 }) === 'main' && M({ playing: true, picks: 1, score: 0 }) === 'down' && M({ playing: true, picks: 2, score: -50 }) === 'down' && M({ playing: true, picks: 3, score: 125 }) === 'main' && M({ playing: true, picks: 5, score: 450 }) === 'funk');
       check('the theme song has an intro, a hook and an answer, and every bar adds up to 16 steps', th.badBars() === 0 && th.sections.length === 3 && th.sections.every(([, chords, lead]) => chords === lead));
     }
+    {
+      const fsx = await import('node:fs');
+      const src = fsx.readFileSync(new URL('../public/index.html', import.meta.url), 'utf8');
+      const body = src.slice(src.indexOf('  const REEL_MIX'), src.indexOf('  const REEL_WORDS'));
+      const scenes = Array.from({ length: 49 }, (_, i) => `v${i}`);
+      const deckOf = new Function('window', `${body}; return reelDeck;`)({ CrowdStage: { SCENES: scenes } });
+      const d1 = deckOf(''), d2 = deckOf(d1[d1.length - 1][0]);
+      check('the home showreel shows every venue once before repeating, in a new order each time', new Set(d1.map((x) => x[0])).size === 49 && d1.map((x) => x[0]).join() !== d2.map((x) => x[0]).join() && d2[0][0] !== d1[d1.length - 1][0] && d1.every((x) => x[1] >= 0 && x[1] <= 100));
+    }
     for (const f of ['stage.js', 'stage.css', 'sound.js']) {
       r = await call(base, 'GET', `/crowd-control/${f}`);
       check(`the Crowd Control ${f} is still served`, r.status === 200 && String(r.data).length > 100);

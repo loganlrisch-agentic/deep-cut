@@ -337,11 +337,25 @@ dialog.howto::backdrop { background: rgba(0, 0, 0, 0.65); }
   function stopClock() { if (tick) { clearInterval(tick); tick = null; } }
 
   // ---- The home screen's showreel: venue after venue, each with a different crowd and reaction. ----
-  const REEL = [
-    ['rooftop', 88, 'FLOOR_FILLER'], ['tokyo', 52, 'SOLID_PICK'], ['saloon', 62, 'TRAINWRECK'], ['balloons', 78, 'CROWD_PLEASER'], ['vaporwave', 94, 'FLOOR_FILLER'],
-    ['antarctic', 30, 'CLEARED_THE_FLOOR'], ['grandprix', 86, 'FLOOR_FILLER'], ['olympus', 70, 'TRAINWRECK'], ['lanterns', 74, 'FLOOR_FILLER'], ['dream', 44, 'MIXED_REACTION'],
-    ['casino', 90, 'FLOOR_FILLER'], ['lighthouse', 58, 'TRAINWRECK'], ['aquarium', 66, 'CROWD_PLEASER'], ['storm', 92, 'FLOOR_FILLER'],
-  ];
+  // Every venue takes a turn, in a new order on every visit, each with its own crowd size and reaction.
+  // No venue repeats until all of them have been shown.
+  const REEL_MIX = [['FLOOR_FILLER', 7, 78, 96], ['TRAINWRECK', 4, 55, 80], ['CROWD_PLEASER', 3, 60, 85], ['CLEARED_THE_FLOOR', 2, 25, 45], ['SOLID_PICK', 2, 40, 65], ['MIXED_REACTION', 1, 35, 55]];
+  function reelDeck(last) {
+    const deck = [...window.CrowdStage.SCENES];
+    for (let i = deck.length - 1; i > 0; i -= 1) { const j = Math.floor(Math.random() * (i + 1)); [deck[i], deck[j]] = [deck[j], deck[i]]; }
+    if (deck.length > 1 && deck[0] === last) deck.push(deck.shift());
+    let prev = '';
+    return deck.map((scene) => {
+      let pick = REEL_MIX[0];
+      for (let tries = 0; tries < 4; tries += 1) {
+        let r = Math.random() * REEL_MIX.reduce((n, m) => n + m[1], 0);
+        pick = REEL_MIX.find((m) => (r -= m[1]) < 0) || REEL_MIX[0];
+        if (pick[0] !== prev || /FILLER/.test(pick[0])) break; // no two trainwrecks or empty floors in a row
+      }
+      prev = pick[0];
+      return [scene, Math.round(pick[2] + Math.random() * (pick[3] - pick[2])), pick[0]];
+    });
+  }
   const REEL_WORDS = { FLOOR_FILLER: ['🔥 Floor filler', 'good'], CROWD_PLEASER: ['🙌 Crowd pleaser', 'good'], SOLID_PICK: ['👍 Solid pick', ''], MIXED_REACTION: ['😐 Mixed reaction', ''], CLEARED_THE_FLOOR: ['🚪 Cleared the floor', 'bad'], TRAINWRECK: ['😱 Trainwreck', 'bad'] };
   let reel = null;
   let introPlayed = false;
@@ -355,12 +369,14 @@ dialog.howto::backdrop { background: rgba(0, 0, 0, 0.65); }
     box.innerHTML = '<div class="reel-scenes"></div><p class="reel-tag" aria-hidden="true"></p><p class="reel-title"><span>You\'re</span> <span>the</span> <span>DJ.</span></p>';
     $('#stage').appendChild(box);
     const still = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    let i = 0, cur = null;
+    let i = 0, cur = null, deck = [], lastScene = '';
     const timers = new Set();
     const wait = (fn, ms) => { const t = setTimeout(() => { timers.delete(t); fn(); }, ms); timers.add(t); };
     const show = () => {
       if (document.hidden) { wait(show, 1500); return; }
-      const [scene, e, tier] = REEL[i % REEL.length];
+      if (!deck.length) deck = reelDeck(lastScene);
+      const [scene, e, tier] = deck.shift();
+      lastScene = scene;
       const el = document.createElement('div');
       el.className = `reel-scene ${i === 0 ? 'first' : 'in'}`;
       box.firstChild.appendChild(el);
