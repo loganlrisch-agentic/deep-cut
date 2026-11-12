@@ -957,6 +957,8 @@
     stadium: () => `<g class="tc-blimp"><ellipse cx="0" cy="0" rx="8" ry="2.6" fill="#e9e4da"/><ellipse cx="0" cy="-0.7" rx="7.2" ry="1.2" fill="#fff" opacity="0.3"/><path d="M-7.4 0 l-2.2 -2 v4z" fill="#c9c3b5"/><rect x="-1.6" y="2.3" width="3.2" height="1" rx="0.3" fill="#8f8a7a"/><text x="0" y="0.9" text-anchor="middle" ${T_FONT} font-size="2" fill="#fa4616">GO GATORS</text></g>`,
   };
   for (const [id, more] of Object.entries(TOUCH)) { const base = SCENES[id].art; SCENES[id].art = (r) => base(r) + more(r); }
+  // A second, bigger layer for the venues that needed it most (venues-8.js).
+  for (const [id, more] of Object.entries(window.CCMore || {})) { if (!SCENES[id]) continue; const base = SCENES[id].art; SCENES[id].art = (r) => base(r) + more(r); }
   // More venues live in their own files (venues-*.js, loaded before this one). Each registers
   // { scene: { name, clothes, beams, hello }, art(r, tools), vip, enter(api, p, at), kit(api) } under its id.
   const EXTRA = window.CCVenues || {};
