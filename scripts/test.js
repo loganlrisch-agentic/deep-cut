@@ -7,7 +7,7 @@ import { startMockRaia } from './mock-raia.js';
 import { findYearPrompts, parseExamples, parseVerdict } from '../lib/game-rules.js';
 import { sceneFor, parseCrowdVerdict, isVipNight, VIPS, localCrowdVerdict, buildCrowdJudgePrompt } from '../lib/puzzles/crowd.js';
 import { addDays } from '../lib/dates.js';
-import { allSongs, builtInHasTitle, cleanWant, findSong, scoreSong } from '../lib/songs/index.js';
+import { allSongs, builtInHasTitle, cleanWant, findSong, scoreSong, genreFits, songsMatching, songsByArtist } from '../lib/songs/index.js';
 import crowdGame from '../lib/puzzles/crowd.js';
 import { getConfig } from '../lib/config.js';
 import { routePick } from '../api/judge.js';
@@ -278,6 +278,20 @@ async function main() {
       check('every venue file draws a backdrop without errors', Object.entries(box.window.CCVenues).every(([, v]) => { try { return v.art(rr, { stars: () => '', rays: () => '', ground: () => '', stringLights: () => '', pick: (q, l) => l[0], FLOOR_TRAP: '' }).length > 500; } catch { return false; } }));
     }
     check('the song list has 3,000+ songs', allSongs().length >= 3000, String(allSongs().length));
+    {
+      const all = allSongs();
+      const imported = all.filter((x) => x.imported);
+      check('the song list has 24,000+ songs, about half imported from chart data', all.length >= 24000 && imported.length >= 11000, `${all.length} songs, ${imported.length} imported`);
+      check('imported songs are never famous or anthems, and every one has a genre and a year from 1950 to 2020', imported.every((x) => !x.fav && !x.anthem && !x.joke && x.genres.length && x.year >= 1950 && x.year <= 2020));
+      check('an imported cover never takes a title from the song the list always knew', findSong('landslide')?.artist === 'Fleetwood Mac' && findSong("won't back down")?.artist === 'Tom Petty' && findSong('bohemain rhapsody')?.artist === 'Queen');
+      check('an imported song is found when its artist is typed', findSong('landslide by dixie chicks')?.imported === true && findSong('crab rave')?.artist === 'Noisestorm');
+      check('a title shared with an imported song still lists the hand-checked one first', songsMatching('tunnel vision').every((x) => !x.imported));
+      check('no imported title is the name of an artist the list knows', imported.every((x) => songsByArtist(x.title).filter((y) => !y.imported).length < 2));
+      const house = { genres: ['edm', 'house'] }, plainEdm = { genres: ['edm'] }, techno = { genres: ['edm', 'techno'] };
+      check('a house request takes house songs and older edm songs, but not techno', genreFits(house, ['house']) && genreFits(plainEdm, ['house']) && !genreFits(techno, ['house']) && genreFits(house, ['edm']));
+      check('every subgenre song also has its main genre', all.every((x) => !x.genres.includes('house') || x.genres.includes('edm')) && all.every((x) => !x.genres.includes('reggaeton') || x.genres.includes('latin')));
+      check('a reggaeton request scores a known reggaeton song without the judge', (() => { const s = findSong('sigueme los pasos ozuna'); const v = s && scoreSong(s, cleanWant({ genres: ['reggaeton'], decades: ['2010s'], energy: 3 })); return v && ['FLOOR_FILLER', 'CROWD_PLEASER'].includes(v.tier); })());
+    }
     const recent = allSongs().filter((x) => x.year >= 2024);
     check('the recent-songs file is loaded and stays in 2024 to 2026', recent.length >= 800 && recent.every((x) => x.year <= 2026) && findSong('House Tour')?.artist === 'Sabrina Carpenter' && findSong('La Mudanza')?.year === 2025, String(recent.length));
     check('a new song sharing a title with a famous old one leaves the old one as the answer', findSong('Loser')?.artist === 'Beck' && findSong('loser tame impala')?.year === 2025 && findSong('Times Like These')?.artist === 'Foo Fighters');

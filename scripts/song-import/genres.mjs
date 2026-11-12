@@ -70,6 +70,7 @@ const R = [
   [/folk rock/, 'rock', 'folk'],
   [/folk-pop/, 'folk', 'pop'],
   [/\bfolk\b|americana/, 'folk'],
+  [/soft rock|mellow gold|yacht rock|adult standards/, 'pop', 'rock'],
   [/pop rock/, 'rock', 'pop'],
   [/\brock\b|mellow gold|permanent wave|new wave$|zolo|heartland/, 'rock'],
   [/new wave pop|synthpop|new romantic|electropop|europop|bubblegum pop|sunshine pop|\bpop\b|boy band|girl group|talent show/, 'pop'],
@@ -81,3 +82,8 @@ export function mapGenres(rawList) {
   for (const raw of rawList) { if (raw === 'NA') continue; mapRaw(raw).forEach((g, i) => score.set(g, (score.get(g) || 0) + (i === 0 ? 1 : 0.6))); }
   return [...score.entries()].sort((a, b) => b[1] - a[1]);
 }
+
+// Years a genre existed in. A genre from an artist's whole career that doesn't fit the song's year is dropped
+// (Spotify calls the Supremes "disco", but not their 1965 songs).
+export const ERA = { disco: [1973, 1986], hiphop: [1979, 2100], trap: [2003, 2100], drill: [2011, 2100], edm: [1980, 2100], house: [1984, 2100], techno: [1985, 2100], trance: [1990, 2100], dnb: [1993, 2100], dubstep: [2006, 2100], reggaeton: [1995, 2100], grunge: [1988, 1998], emo: [1990, 2100], kpop: [1992, 2100], afrobeats: [2008, 2100], dancehall: [1979, 2100], punk: [1974, 2100], metal: [1968, 2100], alternative: [1980, 2100], indie: [1980, 2100], motown: [1959, 1990], doowop: [1950, 1966], swing: [1930, 1960], oldies: [1940, 1972], funk: [1965, 2100], ska: [1960, 2100] };
+export const inEra = (g, y) => !ERA[g] || (y >= ERA[g][0] && y <= ERA[g][1]);

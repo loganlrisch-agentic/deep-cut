@@ -4,7 +4,8 @@ import { readCsv, parseCsv, tKey, artistsMatch, firstArtist, listOf, artistKey }
 const DATA = process.env.SONG_DATA || new URL('./data/', import.meta.url).pathname; const D = DATA, D2 = DATA, M = DATA + 'musicoset/';
 const tsv = (p) => { const [h, ...rows] = fs.readFileSync(p, 'utf8').split('\n').filter(Boolean).map((l) => l.split('\t')); return rows.map((r) => Object.fromEntries(h.map((k, i) => [k, r[i]]))); };
 const num = (v) => { const n = Number(v); return Number.isFinite(n) && v !== '' && v !== 'NA' ? n : null; };
-export function loadEvidence() {
+// keep: title keys worth loading from the 1.2-million-track catalog (the songs on the charts and in the list), to save memory.
+export function loadEvidence(keep = null) {
   const byTitle = new Map(); const artistGenres = new Map();
   const add = (name, artists, o) => { const k = tKey(name); if (!k) return; if (!byTitle.has(k)) byTitle.set(k, []); byTitle.get(k).push({ name, artists, ...o }); };
   const addG = (artist, genres) => { const k = artistKey(artist); if (!k || !genres.length) return; if (!artistGenres.has(k)) artistGenres.set(k, new Set()); genres.forEach((g) => artistGenres.get(k).add(g)); };
@@ -25,6 +26,15 @@ export function loadEvidence() {
     add(r.song, [r.performer], { year: null, pop: num(r.spotify_track_popularity), explicit: r.spotify_track_explicit === 'TRUE' ? true : r.spotify_track_explicit === 'FALSE' ? false : null, energy: num(r.energy), valence: num(r.valence), dance: num(r.danceability), acoustic: num(r.acousticness), tempo: num(r.tempo), src: 'd' });
   }
   for (const r of readCsv(`${D2}spotify-artist-genres.csv`)) addG(r.artists, listOf(r.genres));
+  // The 1.2-million-track Spotify catalog (album release years, 1900s to 2020).
+  if (fs.existsSync(`${D}spotify-1m.tsv`)) {
+    const lines = fs.readFileSync(`${D}spotify-1m.tsv`, 'utf8').split('\n'); lines.shift();
+    for (const l of lines) {
+      if (!l) continue; const c = l.split('\t'); const k = tKey(c[0]);
+      if (!k || (keep && !keep.has(k))) continue;
+      add(c[0], c[1].split(' & '), { year: num(c[2]), pop: null, explicit: c[3] === '1', energy: num(c[4]), valence: num(c[5]), dance: num(c[6]), acoustic: num(c[7]), tempo: num(c[8]), src: 'e' });
+    }
+  }
   return { byTitle, artistGenres };
 }
 const avg = (xs) => { const v = xs.filter((x) => x != null); return v.length ? v.reduce((a, b) => a + b, 0) / v.length : null; };
