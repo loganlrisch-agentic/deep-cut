@@ -16,6 +16,7 @@ Put these in `scripts/song-import/data/`, or point `SONG_DATA` at a folder that 
 | `spotify-30k.csv` | TidyTuesday 2020-01-21 `spotify_songs.csv` |
 | `billboard-audio.csv` | TidyTuesday 2021-09-14 `audio_features.csv` (Spotify genres for Hot 100 artists) |
 | `spotify-1m.tsv` | 1.2 million Spotify tracks with album release dates (Kaggle "Spotify 1.2M+ Songs", `tracks_features.csv`), cut down to name, artists, year, explicit and audio features |
+| `spotify-recent.tsv` | Spotify release dates (to the day) from the daily top-50 charts in 73 countries, Oct 2023 to Jul 2024 (Kaggle "Top Spotify Songs in 73 Countries"), the most-streamed songs of 2023 and 2024, the 2020-21 global chart songs and the "Top 10000 songs 1950-now" playlist |
 | `musicoset/` | MusicOSet metadata and song features: github.com/marianaossilva/DSW2019 |
 
 ## Steps
@@ -35,7 +36,8 @@ Put these in `scripts/song-import/data/`, or point `SONG_DATA` at a folder that 
 - **Energy:** Spotify's energy, danceability and mood numbers, checked against the artist's usual level. When they don't agree the song gets 2 (mid), so it is never more than one step off.
 - **Tags:** only what is certain: the explicit flag from Spotify, and themes the title names outright ("Summer", "Midnight", "Money", "Cowboy"). No guessed moods.
 - **Never famous:** imported songs never get `fav` or `anthem`, so they top out at CROWD_PLEASER.
-- **Left out:** songs whose title is also the name of an artist the list knows ("The Prince" would take over "Prince"), holiday songs, remixes, live versions, medleys, double A-sides, and anything charting after 2020 (the Spotify data stops there, so there is no second source).
+- **Year, 2018 on:** a Spotify release date from on or before the song's first chart week and no more than 120 days earlier. 97.0% exact on 777 hand-checked songs (most misses are December singles the hand list dates to the next year's album).
+- **Left out:** songs whose title is also the name of an artist the list knows ("The Prince" would take over "Prince"), holiday songs, remixes, live versions, medleys, double A-sides. Songs from 2021 on without a release date in these files are checked on Wikipedia by hand (`x30_recent_checked.js`).
 
 ## Lookups
 

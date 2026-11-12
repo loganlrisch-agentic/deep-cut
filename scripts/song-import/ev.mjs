@@ -26,6 +26,15 @@ export function loadEvidence(keep = null) {
     add(r.song, [r.performer], { year: null, pop: num(r.spotify_track_popularity), explicit: r.spotify_track_explicit === 'TRUE' ? true : r.spotify_track_explicit === 'FALSE' ? false : null, energy: num(r.energy), valence: num(r.valence), dance: num(r.danceability), acoustic: num(r.acousticness), tempo: num(r.tempo), src: 'd' });
   }
   for (const r of readCsv(`${D2}spotify-artist-genres.csv`)) addG(r.artists, listOf(r.genres));
+  // Spotify release dates (to the day) for songs on the daily top-50 charts in 73 countries, Oct 2023 to Jul 2024,
+  // and the most-streamed songs of 2023 and 2024.
+  if (fs.existsSync(`${D}spotify-recent.tsv`)) {
+    const lines = fs.readFileSync(`${D}spotify-recent.tsv`, 'utf8').split('\n'); lines.shift();
+    for (const l of lines) {
+      if (!l) continue; const c = l.split('\t'); if (!/^\d{4}-\d{2}-\d{2}$/.test(c[2] || '')) continue;
+      add(c[0], c[1].split(' & '), { year: Number(c[2].slice(0, 4)), date: c[2], pop: null, explicit: c[3] === '1' ? true : c[3] === '0' ? false : null, energy: num(c[4]), valence: num(c[5]), dance: num(c[6]), acoustic: num(c[7]), tempo: num(c[8]), src: 'f' });
+    }
+  }
   // The 1.2-million-track Spotify catalog (album release years, 1900s to 2020).
   if (fs.existsSync(`${D}spotify-1m.tsv`)) {
     const lines = fs.readFileSync(`${D}spotify-1m.tsv`, 'utf8').split('\n'); lines.shift();
@@ -45,5 +54,5 @@ export function evidenceFor(ev, title, artists) {
   const genres = new Set();
   for (const a of list) for (const k of [artistKey(a), artistKey(firstArtist(a))]) (ev.artistGenres.get(k) || []).forEach((g) => genres.add(g));
   const ex = hits.map((x) => x.explicit).filter((x) => x != null);
-  return { n: hits.length, years, minYear: years.length ? Math.min(...years) : 0, srcs: [...new Set(hits.map((x) => x.src))], energy: avg(hits.map((x) => x.energy)), valence: avg(hits.map((x) => x.valence)), dance: avg(hits.map((x) => x.dance)), acoustic: avg(hits.map((x) => x.acoustic)), tempo: avg(hits.map((x) => x.tempo)), explicit: ex.length ? ex.some(Boolean) : null, pop: Math.max(0, ...hits.map((x) => x.pop || 0)), playlists: [...new Set(hits.map((x) => x.playlist).filter(Boolean))], subs: [...new Set(hits.map((x) => x.sub).filter(Boolean))], genres: [...genres] };
+  return { n: hits.length, dates: hits.map((x) => x.date).filter(Boolean), years, minYear: years.length ? Math.min(...years) : 0, srcs: [...new Set(hits.map((x) => x.src))], energy: avg(hits.map((x) => x.energy)), valence: avg(hits.map((x) => x.valence)), dance: avg(hits.map((x) => x.dance)), acoustic: avg(hits.map((x) => x.acoustic)), tempo: avg(hits.map((x) => x.tempo)), explicit: ex.length ? ex.some(Boolean) : null, pop: Math.max(0, ...hits.map((x) => x.pop || 0)), playlists: [...new Set(hits.map((x) => x.playlist).filter(Boolean))], subs: [...new Set(hits.map((x) => x.sub).filter(Boolean))], genres: [...genres] };
 }

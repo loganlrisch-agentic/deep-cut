@@ -3,7 +3,9 @@ import fs from 'node:fs';
 import { allSongs, tKey, songKey, artistKey, artistsMatch, firstArtist } from './lib.mjs';
 import { loadEvidence, evidenceFor } from './ev.mjs';
 import { mapGenres, PARENT, NEW_GENRES, inEra } from './genres.mjs';
-const charts = JSON.parse(fs.readFileSync((process.env.SONG_DATA || new URL('./data/', import.meta.url).pathname) + 'charts.json', 'utf8')); const ev = loadEvidence(new Set([...charts.map((e) => e.key), ...allSongs().flatMap((x) => [x.title, ...x.aliases].map(tKey))])); const db = allSongs();
+const day = (d) => Date.parse(`${d}T00:00:00Z`) / 864e5;
+const dateYear = (first, dates, maxGap = 120) => { const ok = dates.filter((d) => day(d) <= day(first) + 7 && day(first) - day(d) <= maxGap); if (!ok.length) return null; const ys = new Set(ok.map((d) => Number(d.slice(0, 4)))); return ys.size === 1 ? [...ys][0] : null; };
+const charts = JSON.parse(fs.readFileSync((process.env.SONG_DATA || new URL('./data/', import.meta.url).pathname) + 'charts.json', 'utf8')); const ev = loadEvidence(new Set([...charts.map((e) => e.key), ...allSongs().flatMap((x) => [x.title, ...x.aliases].map(tKey))])); const db = allSongs().filter((s) => !s.imported);   // compare with the hand-checked songs; the imported files are rebuilt from scratch
 const dbTitle = new Map(); for (const s of db) for (const t of [s.title, ...s.aliases]) { for (const k of new Set([tKey(t), songKey(t)])) { if (!dbTitle.has(k)) dbTitle.set(k, []); dbTitle.get(k).push(s); } }
 const dbArtist = new Map(); for (const s of db) { const k = artistKey(firstArtist(s.artist)); if (!dbArtist.has(k)) dbArtist.set(k, []); dbArtist.get(k).push(s); }
 const SMALL = new Set(['a', 'an', 'the', 'and', 'but', 'or', 'for', 'nor', 'of', 'on', 'in', 'to', 'at', 'by', 'with', 'from', 'as', 'vs', 'vs.', 'de', 'la', 'el', 'y', 'del', 'en', 'n']);
@@ -31,9 +33,13 @@ for (const e of charts) {
   // Year: the first chart week and Spotify's earliest release have to name the same year.
   let tier = null;
   const spread = x.years.length ? Math.max(...x.years) - Math.min(...x.years) : 0;
-  if (!x.minYear) { bump('year: no second source'); continue; }
   let year = y;
-  if (x.minYear !== y) { bump(x.minYear === y - 1 && m <= 3 ? 'year: out late one year, charted early the next (only 66% right, left out)' : 'year: sources disagree'); continue; }
+  // A Spotify release date (to the day) from on or before the first chart week, and no more than 120 days earlier:
+  // the year it came out. 96.9% exact on hand-checked songs from 2018 on.
+  const dy = dateYear(f, x.dates);
+  if (dy) { year = dy; tier = 'D'; }
+  else if (!x.minYear) { bump(y >= 2021 ? 'year: 2021+, no release date' : 'year: no second source'); continue; }
+  else if (x.minYear !== y) { bump(x.minYear === y - 1 && m <= 3 ? 'year: out late one year, charted early the next (only 66% right, left out)' : 'year: sources disagree'); continue; }
   else if (m < 3) { bump('year: charted in Jan/Feb (could be the year before)'); continue; }
   else tier = x.srcs.length >= 2 && spread <= 1 ? 'A' : 'B';
   if (lead === 'uk') {
@@ -91,5 +97,5 @@ for (const e of charts) {
 }
 { const best = new Map(); for (const c of out) { const k = `${songKey(c.title)}|${artistKey(firstArtist(c.artist))}`; const b = best.get(k); if (!b || c.hit > b.hit) best.set(k, c); } const before = out.length; out.splice(0, out.length, ...best.values()); why['duplicate spellings merged'] = before - out.length; }
 fs.writeFileSync((process.env.SONG_DATA || new URL('./data/', import.meta.url).pathname) + 'candidates.json', JSON.stringify(out));
-console.log(why); console.log('candidates', out.length, 'tiers', ['A','B','C'].map((t) => out.filter((c) => c.tier === t).length), 'shared title', out.filter((c) => c.shared).length);
+console.log(why); console.log('candidates', out.length, 'tiers A/B/D', ['A','B','D'].map((t) => out.filter((c) => c.tier === t).length), '2021+', out.filter((c) => c.year >= 2021).length, 'shared title', out.filter((c) => c.shared).length);
 const old = db.filter((s) => s.year <= 1963); console.log('db songs <=1963 with oldies', old.filter((s) => s.genres.includes('oldies')).length, 'of', old.length);

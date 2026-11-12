@@ -281,8 +281,8 @@ async function main() {
     {
       const all = allSongs();
       const imported = all.filter((x) => x.imported);
-      check('the song list has 24,000+ songs, about half imported from chart data', all.length >= 24000 && imported.length >= 11000, `${all.length} songs, ${imported.length} imported`);
-      check('imported songs are never famous or anthems, and every one has a genre and a year from 1950 to 2020', imported.every((x) => !x.fav && !x.anthem && !x.joke && x.genres.length && x.year >= 1950 && x.year <= 2020));
+      check('the song list has 25,000+ songs, about half imported from chart data', all.length >= 25000 && imported.length >= 11000, `${all.length} songs, ${imported.length} imported`);
+      check('imported songs are never famous or anthems, and every one has a genre and a year from 1950 to now', imported.every((x) => !x.fav && !x.anthem && !x.joke && x.genres.length && x.year >= 1950 && x.year <= new Date().getUTCFullYear()));
       check('an imported cover never takes a title from the song the list always knew', findSong('landslide')?.artist === 'Fleetwood Mac' && findSong("won't back down")?.artist === 'Tom Petty' && findSong('bohemain rhapsody')?.artist === 'Queen');
       check('an imported song is found when its artist is typed', findSong('landslide by dixie chicks')?.imported === true && findSong('crab rave')?.artist === 'Noisestorm');
       check('a title shared with an imported song still lists the hand-checked one first', songsMatching('tunnel vision').every((x) => !x.imported));
