@@ -598,7 +598,7 @@ async function main() {
     check('the about page covers only Crowd Control', !/Rewind|Lip Sync|Throwback|Original Deep Cut/.test(String(r.data)));
     for (const page of ['/', '/about.html']) {
       const html = String((await call(base, 'GET', page)).data);
-      const ok = html.includes('<meta property="og:image" content="https://deepcutdaily.com/og/crowd-control.jpg?v=4">') && html.includes('summary_large_image');
+      const ok = html.includes('<meta property="og:image" content="https://deepcutdaily.com/og/crowd-control.jpg?v=5">') && html.includes('summary_large_image');
       const res = await fetch(`${base}/og/crowd-control.jpg`);
       check(`${page} has a link preview image`, ok && res.ok && res.headers.get('content-type') === 'image/jpeg');
     }
