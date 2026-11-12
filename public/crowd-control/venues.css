@@ -153,3 +153,19 @@
 .runner.fin { --w: 9cqw; animation: vfinhop 0.5s ease-in-out infinite alternate; }
 @keyframes vfinhop { from { transform: translateY(0) rotate(8deg); } to { transform: translateY(-3cqw) rotate(-10deg); } }
 .scene-vaporwave .p:is(.v0, .v1) .acc { display: block; top: 1.25cqw; width: 2.1cqw; height: 0.6cqw; border-radius: 0.2cqw; background: #111; box-shadow: inset 0.5cqw 0 0 #ff71ce, inset -0.5cqw 0 0 #01cdfe; }
+/* Moon base, jungle temple, farmers market, crystal cave, Bangkok night market, bamboo treehouse. */
+.leafp, .coin, .vegp { position: absolute; top: -5%; }
+.leafp { width: 1.5cqw; height: 0.7cqw; border-radius: 80% 0 80% 0; background: #5fa050; } .leafp:nth-child(3n) { background: #8ac06a; } .leafp:nth-child(3n+1) { background: #2f6a3a; }
+.coin { width: 1.3cqw; height: 1.3cqw; border-radius: 50%; background: #ffd23f; box-shadow: inset 0 0 0 0.2cqw #c9962a; }
+.vegp { width: 1.5cqw; height: 1.4cqw; border-radius: 50% 50% 46% 46%; background: #e5322d; box-shadow: inset 0 0.35cqw 0 -0.1cqw #3f8a3a; } .vegp:nth-child(3n) { background: #ff9f1c; border-radius: 30% 30% 60% 60%; height: 2cqw; width: 0.9cqw; } .vegp:nth-child(3n+1) { background: #7ab85a; }
+.runner.boulder { --w: 15cqw; animation: spin360 0.9s linear infinite; }
+.runner.melon { --w: 5.5cqw; animation: spin360 0.6s linear infinite reverse; }
+.runner.batr { --w: 5cqw; animation: bob 0.12s ease-in-out infinite alternate; }
+.runner.tukr { --w: 13cqw; animation: bob 0.1s ease-in-out infinite alternate; }
+.runner.pandar { --w: 9cqw; animation: vwaddle 0.34s ease-in-out infinite alternate; }
+.scene-moonbase .p { animation-duration: 0.9s; }
+.scene-moonbase .p:is(.v0, .v1, .v2) .acc { display: block; top: -0.3cqw; width: 2.5cqw; height: 2.5cqw; border-radius: 50%; border: 0.2cqw solid rgba(255, 255, 255, 0.85); background: rgba(190, 230, 255, 0.18); }
+.scene-jungle .p:is(.v0, .v1) .acc { display: block; top: 0.2cqw; width: 2.8cqw; height: 0.55cqw; border-radius: 50%; background: #8a6a3a; box-shadow: 0 -0.5cqw 0 -0.05cqw #a8824a; }
+.scene-market .p:is(.v0, .v1) .acc { display: block; top: 0.1cqw; width: 3cqw; height: 0.5cqw; border-radius: 50%; background: #e2c36a; box-shadow: 0 -0.45cqw 0 -0.1cqw #f0d88a; }
+.scene-crystal .p:is(.v0, .v1) .acc { display: block; top: 0cqw; width: 2.2cqw; height: 1cqw; border-radius: 1.1cqw 1.1cqw 0 0; background: #ffd23f; box-shadow: 0 -0.25cqw 0.5cqw #fff6c4; }
+.scene-bamboo .p:is(.v0, .v1) .acc { display: block; top: -0.1cqw; width: 3cqw; height: 1cqw; background: #d9c7a1; clip-path: polygon(50% 0, 100% 100%, 0 100%); }
