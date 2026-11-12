@@ -1014,12 +1014,16 @@
   const SCREAMS = ['AAAH!', 'NOOO!', '😱', 'RUN!', 'MY EARS!', 'WHY?!', 'HELP!', '🙉'];
   const THROWN = ['🍅', '🥤', '👟', '🥚', '🍰', '🍅', '🧃'];
 
-  function create(root, { scene: sceneName, seed }) {
+  // quiet: no sound from this stage (the home screen's showreel uses it).
+  function create(root, { scene: sceneName, seed, quiet = false }) {
     const sceneId = sceneName === 'boat' ? 'pirate' : sceneName; // the boat became the pirate ship
     const scene = SCENES[sceneId] || SCENES.club;
     const r = rng(`${seed}:${sceneId}`);
     const timers = new Set();
-    const later = (fn, ms) => { const t = setTimeout(() => { timers.delete(t); fn(); }, ms); timers.add(t); return t; };
+    const intervals = new Set();
+    let gone = false;
+    const later = (fn, ms) => { if (gone) return 0; const t = setTimeout(() => { timers.delete(t); if (!gone) fn(); }, ms); timers.add(t); return t; };
+    const every = (fn, ms) => { const t = setInterval(() => { if (!gone) fn(); }, ms); intervals.add(t); return t; };
 
     root.innerHTML = `<div class="venue scene-${sceneId in SCENES ? sceneId : 'club'}" role="img" aria-label="${scene.name} dance floor">
       <svg class="v-art" viewBox="0 0 160 100" preserveAspectRatio="xMidYMid slice" aria-hidden="true">${DEFS}${scene.art(r)}</svg>
@@ -1135,7 +1139,7 @@
     let riotAnims = [];
     let fxAnims = [];
     if (!calm()) {
-      setInterval(() => {
+      every(() => {
         if (document.hidden) return;
         const dancing = [...crowd, ...extras, ...reqs.values()].filter((c) => c.el.classList.contains('dance'));
         const switches = energy >= 90 ? 7 : energy >= 70 ? 5 : 3;
@@ -1151,7 +1155,7 @@
         setTimeout(() => venue.classList.remove('train-pass'), 2300);
       };
       setTimeout(pass, 5000);
-      setInterval(pass, 17000);
+      every(pass, 17000);
     }
 
 
@@ -1859,7 +1863,7 @@
       // way to the door while the slushie machine lets go.
       rink() {
         if (!calm()) {
-          setInterval(() => {
+          every(() => {
             const dancers = crowd.filter((c) => c.where === 'floor');
             if (!dancers.length || venue.classList.contains('panic')) return;
             const c = pick(r, dancers);
@@ -2139,7 +2143,7 @@
     }
 
     // Sound is optional and lives in sound.js; the venue works the same without it.
-    const snd = (name, ...args) => { try { if (window.CCSound && window.CCSound[name]) window.CCSound[name](...args); } catch { /* no sound */ } };
+    const snd = (name, ...args) => { try { if (!quiet && window.CCSound && window.CCSound[name]) window.CCSound[name](...args); } catch { /* no sound */ } };
     const BEATS = [0.66, 0.54, 0.46, 0.4, 0.34];
 
     const vip = VIPS[sceneId] || VIPS.club;
@@ -2328,7 +2332,7 @@
       streakLevel = level;
       venue.classList.toggle('streak-1', level >= 1);
       venue.classList.toggle('streak-2', level >= 2);
-      if (level >= 2 && !surfTimer && !calm()) surfTimer = setInterval(() => { if (!document.hidden) surfer(); }, 4200);
+      if (level >= 2 && !surfTimer && !calm()) surfTimer = every(() => { if (!document.hidden) surfer(); }, 4200);
       if (level < 2 && surfTimer) { clearInterval(surfTimer); surfTimer = null; }
       if (announce && level > was) {
         later(() => {
@@ -2341,6 +2345,8 @@
 
     // ---- What the page calls. ----
     return {
+      // Stops everything this stage started and empties its box.
+      destroy() { gone = true; timers.forEach((t) => clearTimeout(t)); timers.clear(); intervals.forEach((t) => clearInterval(t)); intervals.clear(); root.innerHTML = ''; },
       // Puts the room in the state it should be in, with no animation (first load or a reload).
       sync({ energy: e, picks = [], current = -1, names = [], vip: vipIndex = -1, streak = 0 }) {
         flush();
@@ -2640,5 +2646,5 @@
     }
   }
 
-  window.CrowdStage = { create, SCENES: Object.keys(SCENES), VIPS, VIP_ENTRANCE_MS };
+  window.CrowdStage = { create, SCENES: Object.keys(SCENES), NAMES: Object.fromEntries(Object.entries(SCENES).map(([k, v]) => [k, v.name])), VIPS, VIP_ENTRANCE_MS };
 })();
