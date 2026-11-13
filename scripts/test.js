@@ -603,10 +603,10 @@ async function main() {
       const fsx = await import('node:fs');
       const src = fsx.readFileSync(new URL('../public/index.html', import.meta.url), 'utf8');
       const body = src.slice(src.indexOf('  const REEL_MIX'), src.indexOf('  const REEL_WORDS'));
-      const scenes = Array.from({ length: 56 }, (_, i) => `v${i}`);
+      const scenes = Array.from({ length: 58 }, (_, i) => `v${i}`);
       const deckOf = new Function('window', `${body}; return reelDeck;`)({ CrowdStage: { SCENES: scenes } });
       const d1 = deckOf(''), d2 = deckOf(d1[d1.length - 1][0]);
-      check('the home showreel shows every venue once before repeating, in a new order each time', new Set(d1.map((x) => x[0])).size === 56 && d1.map((x) => x[0]).join() !== d2.map((x) => x[0]).join() && d2[0][0] !== d1[d1.length - 1][0] && d1.every((x) => x[1] >= 0 && x[1] <= 100));
+      check('the home showreel shows every venue once before repeating, in a new order each time', new Set(d1.map((x) => x[0])).size === 58 && d1.map((x) => x[0]).join() !== d2.map((x) => x[0]).join() && d2[0][0] !== d1[d1.length - 1][0] && d1.every((x) => x[1] >= 0 && x[1] <= 100));
     }
     for (const f of ['stage.js', 'stage.css', 'sound.js']) {
       r = await call(base, 'GET', `/crowd-control/${f}`);
