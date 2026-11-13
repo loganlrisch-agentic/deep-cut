@@ -395,6 +395,9 @@ async function main() {
         check('the exact song asked for fills the floor without the judge', exact && exact.verdict.tier === 'FLOOR_FILLER' && exact.verdict.canonical === "I Won't Back Down - Tom Petty");
         const other = localCrowdVerdict(night.requests[4], 'mr brightside');
         check('any other song for an exact request is at best a mixed reaction', other && other.verdict.tier === 'MIXED_REACTION' && other.verdict.reaction.includes('Back Down'), other && other.verdict.reaction);
+        const warp = crowdGame.special['2026-11-17'];
+        check('the presentation night is the time-travel floor, one decade per request in order, with Doc Tempo as VIP', warp.scene === 'timewarp' && warp.vip === 4 && warp.requests[4].name === VIPS.timewarp.name && warp.requests.map((q) => q.want.decades.join()).join(' ') === '1960s 1970s 1980s 1990s 2000s' && warp.encore.want.decades.join() === '2010s,2020s');
+        check('on the presentation night a well-known song from the right decade scores without the judge, and a hit from the wrong decade is only a mixed reaction', ['FLOOR_FILLER', 'SOLID_PICK'].includes(localCrowdVerdict(warp.requests[1], 'stayin alive')?.verdict.tier) && localCrowdVerdict(warp.requests[1], 'mr brightside')?.verdict.tier === 'MIXED_REACTION' && crowdGame.present(warp, '2026-11-17').requests.every((q) => q.era === undefined), JSON.stringify(localCrowdVerdict(warp.requests[1], 'stayin alive')?.verdict));
         const roof = crowdGame.special['2026-11-10'];
         const yacht = roof.requests[1];
         const lv = (q, x) => localCrowdVerdict(q, x)?.verdict;
