@@ -170,8 +170,9 @@
 .scene-crystal .p:is(.v0, .v1) .acc { display: block; top: 0cqw; width: 2.2cqw; height: 1cqw; border-radius: 1.1cqw 1.1cqw 0 0; background: #ffd23f; box-shadow: 0 -0.25cqw 0.5cqw #fff6c4; }
 .scene-bamboo .p:is(.v0, .v1) .acc { display: block; top: -0.1cqw; width: 3cqw; height: 1cqw; background: #d9c7a1; clip-path: polygon(50% 0, 100% 100%, 0 100%); }
 /* Time-travel dance floor: only the current era is drawn, and the crowd dresses for it. */
-.scene-timewarp .era { visibility: hidden; transition: opacity 1.2s, visibility 0s 1.2s; }
-.scene-timewarp:not([class*="lv-"]) .e0, .scene-timewarp.lv-0 .e0, .scene-timewarp.lv-1 .e1, .scene-timewarp.lv-2 .e2, .scene-timewarp.lv-3 .e3, .scene-timewarp.lv-4 .e4, .scene-timewarp.lv-5 .e5 { visibility: visible; transition: opacity 1.2s, visibility 0s; }
+.scene-timewarp .era { display: none; }
+.scene-timewarp:not([class*="lv-"]) .era:not(.e0) *, .scene-timewarp.lv-0 .era:not(.e0) *, .scene-timewarp.lv-1 .era:not(.e1) *, .scene-timewarp.lv-2 .era:not(.e2) *, .scene-timewarp.lv-3 .era:not(.e3) *, .scene-timewarp.lv-4 .era:not(.e4) *, .scene-timewarp.lv-5 .era:not(.e5) * { animation: none !important; }
+.scene-timewarp:not([class*="lv-"]) .e0, .scene-timewarp.lv-0 .e0, .scene-timewarp.lv-1 .e1, .scene-timewarp.lv-2 .e2, .scene-timewarp.lv-3 .e3, .scene-timewarp.lv-4 .e4, .scene-timewarp.lv-5 .e5 { display: inline; }
 .runner.walker { --w: 5.5cqw; animation: vwaddle 0.3s ease-in-out infinite alternate; }
 .scene-timewarp .p:is(.v0, .v1, .v2) .acc { display: block; }
 .scene-timewarp.lv-0 .p:is(.v0, .v1, .v2) .acc { top: 0.15cqw; width: 1.5cqw; height: 0.32cqw; border-radius: 0.2cqw; background: #f4efe6; transform: translateX(-30%) rotate(-24deg); box-shadow: 0 0 0 0.06cqw #c8b89a; }
