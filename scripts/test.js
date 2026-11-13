@@ -283,9 +283,9 @@ async function main() {
         const { withSceneDecades, SCENE_DECADES } = await import('../lib/puzzles/crowd.js');
         const five = [0, 1, 2, 3, 4].map((k) => ({ name: `P${k}`, text: 'Play something!', want: { genres: ['pop'], decades: ['1950s'], energy: 3, tags: ['party'], avoid: [] } }));
         const tw = withSceneDecades('timewarp', five, { name: 'The whole crowd', text: 'ONE MORE!' });
-        check('at the time-travel venue each request is pinned to its era, whatever the writer sent', tw.requests.map((q) => q.want.decades.join()).join(' ') === '1960s 1970s 1980s 1990s 2000s' && tw.requests[0].want.genres[0] === 'pop' && tw.encore.want.decades.join() === '2010s,2020s' && tw.encore.want.energy === 3, JSON.stringify(tw.encore.want));
+        check('at the time-travel venue the New York request is pinned to the 2010s and the rest are left to the writer', tw.requests.map((q) => q.want.decades.join()).join(' ') === '1950s 1950s 1950s 2010s 1950s' && tw.requests[3].era === true && !tw.requests[0].era && tw.requests[3].want.genres[0] === 'pop' && tw.encore.text === 'ONE MORE!');
         check('other venues keep the decades the writer chose', withSceneDecades('club', five, {}).requests[0].want.decades[0] === '1950s' && Object.keys(SCENE_DECADES).join() === 'timewarp');
-        check('the time-travel venue draws all six eras', (box.window.CCVenues.timewarp.art(rr, { ground: () => '' }).match(/class="era e\d rng"/g) || []).length === 6);
+        check('the time-travel venue draws all five eras', (box.window.CCVenues.timewarp.art(rr, { ground: () => '' }).match(/class="era e\d[^"]* rng"/g) || []).length === 5);
       }
       check('every venue file draws a backdrop without errors', Object.entries(box.window.CCVenues).every(([, v]) => { try { return v.art(rr, { stars: () => '', rays: () => '', ground: () => '', stringLights: () => '', pick: (q, l) => l[0], FLOOR_TRAP: '' }).length > 500; } catch { return false; } }));
     }
@@ -396,8 +396,8 @@ async function main() {
         const other = localCrowdVerdict(night.requests[4], 'mr brightside');
         check('any other song for an exact request is at best a mixed reaction', other && other.verdict.tier === 'MIXED_REACTION' && other.verdict.reaction.includes('Back Down'), other && other.verdict.reaction);
         const warp = crowdGame.special['2026-11-17'];
-        check('the presentation night is the time-travel floor, one decade per request in order, with Doc Tempo as VIP', warp.scene === 'timewarp' && warp.vip === 4 && warp.requests[4].name === VIPS.timewarp.name && warp.requests.map((q) => q.want.decades.join()).join(' ') === '1960s 1970s 1980s 1990s 2000s' && warp.encore.want.decades.join() === '2010s,2020s');
-        check('on the presentation night a well-known song from the right decade scores without the judge, and a hit from the wrong decade is only a mixed reaction', ['FLOOR_FILLER', 'SOLID_PICK'].includes(localCrowdVerdict(warp.requests[1], 'stayin alive')?.verdict.tier) && localCrowdVerdict(warp.requests[1], 'mr brightside')?.verdict.tier === 'MIXED_REACTION' && crowdGame.present(warp, '2026-11-17').requests.every((q) => q.era === undefined), JSON.stringify(localCrowdVerdict(warp.requests[1], 'stayin alive')?.verdict));
+        check('the presentation night is the time-travel floor: rock, an epic anthem, country, the 2010s, then electronic, with Doc Tempo as VIP', warp.scene === 'timewarp' && warp.vip === 4 && warp.requests[4].name === VIPS.timewarp.name && warp.requests[0].want.genres[0] === 'rock' && warp.requests[1].want.tags[0] === 'epic' && warp.requests[2].want.genres[0] === 'country' && warp.requests[3].want.decades.join() === '2010s' && warp.requests[4].want.genres[0] === 'edm');
+        check('on the presentation night a 2010s hit fills New York without the judge, and an older hit is only a mixed reaction there', localCrowdVerdict(warp.requests[3], 'uptown funk')?.verdict.tier === 'FLOOR_FILLER' && localCrowdVerdict(warp.requests[3], 'billie jean')?.verdict.tier === 'MIXED_REACTION' && crowdGame.present(warp, '2026-11-17').requests.every((q) => q.era === undefined));
         const roof = crowdGame.special['2026-11-10'];
         const yacht = roof.requests[1];
         const lv = (q, x) => localCrowdVerdict(q, x)?.verdict;
