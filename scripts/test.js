@@ -286,7 +286,7 @@ async function main() {
         check('at the time-travel venue the New York request is pinned to the 2010s and the rest are left to the writer', tw.requests.map((q) => q.want.decades.join()).join(' ') === '1950s 1950s 1950s 2010s 1950s' && tw.requests[3].era === true && !tw.requests[0].era && tw.requests[3].want.genres[0] === 'pop' && tw.encore.text === 'ONE MORE!');
         check('other venues keep the decades the writer chose', withSceneDecades('club', five, {}).requests[0].want.decades[0] === '1950s' && Object.keys(SCENE_DECADES).join() === 'timewarp');
         check('only the current era of the time-travel venue animates (phones stay smooth)', /\.scene-timewarp\.lv-5 \.era:not\(\.e5\) \*/.test(readFileSync(path.join(root, 'public/crowd-control/venues.css'), 'utf8')));
-        check('the time-travel venue draws all five eras', (box.window.CCVenues.timewarp.art(rr, { ground: () => '' }).match(/class="era e\d[^"]* rng"/g) || []).length === 5);
+        check('the time-travel venue draws all six eras', (box.window.CCVenues.timewarp.art(rr, { ground: () => '' }).match(/class="era e\d[^"]* rng"/g) || []).length === 6);
       }
       check('every venue file draws a backdrop without errors', Object.entries(box.window.CCVenues).every(([, v]) => { try { return v.art(rr, { stars: () => '', rays: () => '', ground: () => '', stringLights: () => '', pick: (q, l) => l[0], FLOOR_TRAP: '' }).length > 500; } catch { return false; } }));
     }
