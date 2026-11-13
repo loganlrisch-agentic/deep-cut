@@ -279,6 +279,14 @@ async function main() {
       const upgraded = ['subway', 'house', 'backyard', 'ski', 'gym', 'haunted', 'arcade', 'space', 'ballroom', 'pirate', 'barn', 'desert'];
       check('the twelve upgraded venues each draw their extra layer, with no broken numbers in it', upgraded.every((id) => { try { const svg = more[id](rr); return svg.length > 2000 && !/NaN|undefined|\[object/.test(svg) && drawn.SCENES.includes(id); } catch { return false; } }), upgraded.filter((id) => { try { return /NaN|undefined|\[object/.test(more[id](rr)); } catch { return true; } }).join(','));
       check('the redrawn volcano draws, with lava channels that grow by the round', (() => { try { const svg = box.window.CCArt.volcano(rr, { ground: (a, b, c) => c }); return svg.length > 5000 && !/NaN|undefined|\[object/.test(svg) && (svg.match(/class="tc-lava"/g) || []).length >= 15; } catch { return false; } })());
+      {
+        const { withSceneDecades, SCENE_DECADES } = await import('../lib/puzzles/crowd.js');
+        const five = [0, 1, 2, 3, 4].map((k) => ({ name: `P${k}`, text: 'Play something!', want: { genres: ['pop'], decades: ['1950s'], energy: 3, tags: ['party'], avoid: [] } }));
+        const tw = withSceneDecades('timewarp', five, { name: 'The whole crowd', text: 'ONE MORE!' });
+        check('at the time-travel venue each request is pinned to its era, whatever the writer sent', tw.requests.map((q) => q.want.decades.join()).join(' ') === '1960s 1970s 1980s 1990s 2000s' && tw.requests[0].want.genres[0] === 'pop' && tw.encore.want.decades.join() === '2010s,2020s' && tw.encore.want.energy === 3, JSON.stringify(tw.encore.want));
+        check('other venues keep the decades the writer chose', withSceneDecades('club', five, {}).requests[0].want.decades[0] === '1950s' && Object.keys(SCENE_DECADES).join() === 'timewarp');
+        check('the time-travel venue draws all six eras', (box.window.CCVenues.timewarp.art(rr, { ground: () => '' }).match(/class="era e\d rng"/g) || []).length === 6);
+      }
       check('every venue file draws a backdrop without errors', Object.entries(box.window.CCVenues).every(([, v]) => { try { return v.art(rr, { stars: () => '', rays: () => '', ground: () => '', stringLights: () => '', pick: (q, l) => l[0], FLOOR_TRAP: '' }).length > 500; } catch { return false; } }));
     }
     check('the song list has 3,000+ songs', allSongs().length >= 3000, String(allSongs().length));
@@ -592,10 +600,10 @@ async function main() {
       const fsx = await import('node:fs');
       const src = fsx.readFileSync(new URL('../public/index.html', import.meta.url), 'utf8');
       const body = src.slice(src.indexOf('  const REEL_MIX'), src.indexOf('  const REEL_WORDS'));
-      const scenes = Array.from({ length: 55 }, (_, i) => `v${i}`);
+      const scenes = Array.from({ length: 56 }, (_, i) => `v${i}`);
       const deckOf = new Function('window', `${body}; return reelDeck;`)({ CrowdStage: { SCENES: scenes } });
       const d1 = deckOf(''), d2 = deckOf(d1[d1.length - 1][0]);
-      check('the home showreel shows every venue once before repeating, in a new order each time', new Set(d1.map((x) => x[0])).size === 55 && d1.map((x) => x[0]).join() !== d2.map((x) => x[0]).join() && d2[0][0] !== d1[d1.length - 1][0] && d1.every((x) => x[1] >= 0 && x[1] <= 100));
+      check('the home showreel shows every venue once before repeating, in a new order each time', new Set(d1.map((x) => x[0])).size === 56 && d1.map((x) => x[0]).join() !== d2.map((x) => x[0]).join() && d2[0][0] !== d1[d1.length - 1][0] && d1.every((x) => x[1] >= 0 && x[1] <= 100));
     }
     for (const f of ['stage.js', 'stage.css', 'sound.js']) {
       r = await call(base, 'GET', `/crowd-control/${f}`);
