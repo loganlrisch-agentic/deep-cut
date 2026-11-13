@@ -94,28 +94,6 @@
         <g class="son"><path d="M118 41.6 v-13 q9.6 -9.6 19.2 0 v13z" fill="#16110e" opacity="0.92"/>${[0, 1, 2].map((i) => `<circle class="bo" style="--t:${1.6 + i * 0.4}s;--by:-3px" cx="${123 + i * 4.4}" cy="${30 + (i % 2) * 3}" r="${2 + (i % 2)}" fill="#8a8f98" opacity="0.5"/>`).join('')}<path d="M119 41.6 q8.6 -4 17.2 0z" fill="#f4f8ff"/></g>`;
     },
 
-    // ---- Volcano island: a tiki bar, carved statues, torches, a growing smoke plume and lava bombs. ----
-    volcano() {
-      const mugt = (x, c) => `<rect x="${x - 0.8}" y="30.6" width="1.6" height="2.4" rx="0.3" fill="${c}"/><path d="M${x - 0.5} 31.4 h0.3 m0.4 0 h0.3 M${x - 0.4} 32.3 h0.8" stroke="#2a180c" stroke-width="0.2"/><path d="M${x + 0.2} 30.6 l0.8 -1.6" stroke="#fff" stroke-width="0.15"/><path d="M${x + 0.2} 28.8 l1.6 0.2 l-0.8 0.8z" fill="#ff6fa8"/>`;
-      const bar = `<rect x="26.6" y="24" width="0.9" height="17.6" fill="#8a5a2a"/><rect x="45" y="24" width="0.9" height="17.6" fill="#8a5a2a"/><path d="M23 25.4 q13.6 -12 27.4 0 l-1.6 1.4 q-12 -6 -24.2 0z" fill="#c9a24a"/>${[...Array(10)].map((_, i) => `<path d="M${24.4 + i * 2.6} ${26.2 - Math.sin((i / 9) * Math.PI) * 2.6} l0.4 2" stroke="#a8824a" stroke-width="0.5"/>`).join('')}
-        <rect x="29.4" y="26.6" width="14.6" height="3" rx="0.4" fill="#5a3418"/>${tx(36.7, 28.9, 'LAVA LOUNGE', 1.7, '#ffd23f')}
-        <circle cx="36.6" cy="31.4" r="1.3" fill="#c68a5a"/><path d="M34.8 34 q0 -2 1.8 -2 q1.8 0 1.8 2z" fill="#ff6f61"/><path d="M35.3 30.8 q1.3 -1.6 2.6 0" stroke="#1b1410" stroke-width="0.6" fill="none"/>
-        <rect x="26" y="33" width="20.6" height="8.6" fill="#b8862f"/><rect x="25.6" y="32.6" width="21.4" height="1" fill="#d9a84a"/>${[...Array(9)].map((_, i) => `<line x1="${27.4 + i * 2.3}" y1="33.6" x2="${27.4 + i * 2.3}" y2="41.6" stroke="#8a5a1e" stroke-width="0.3"/>`).join('')}<path d="M26 37 h20.6" stroke="#8a5a1e" stroke-width="0.3"/>
-        ${at(1, mugt(30, '#8a5a2a'))}${at(2, mugt(41.6, '#2f8f6a'))}${at(4, mugt(33.4, '#c46b3f'))}${bulbs(28, 45, 25.6, 8, ['#ffd23f', '#ff6f61', '#06d6a0'], 'tw', '1.1s')}
-        <g class="son">${flame(36.6, 20, 3.4, 0.16)}${flame(30, 22.4, 2, 0.2)}</g>`;
-      const tiki = `<rect x="50.2" y="27.4" width="5.2" height="14.2" rx="0.8" fill="#6b4423"/><rect x="50.2" y="27.4" width="1.4" height="14.2" fill="#5a3418"/><path d="M50.2 30 h5.2 M50.2 36.6 h5.2" stroke="#3a2412" stroke-width="0.3"/>
-        <rect x="51" y="31" width="1.5" height="1.3" fill="#1b1410"/><rect x="53.2" y="31" width="1.5" height="1.3" fill="#1b1410"/><g class="poff"><rect class="dn" style="--k:0.2" x="51" y="31" width="1.5" height="1.3" fill="#ff9a2e"/><rect class="dn" style="--k:0.2" x="53.2" y="31" width="1.5" height="1.3" fill="#ff9a2e"/></g><g class="pon"><rect class="bk" style="--t:0.3s" x="51" y="31" width="1.5" height="1.3" fill="#ff2a2a"/><rect class="bk" style="--t:0.3s" x="53.2" y="31" width="1.5" height="1.3" fill="#ff2a2a"/></g>
-        <path d="M51 34 l0.6 0.9 l0.6 -0.9 l0.6 0.9 l0.6 -0.9 l0.6 0.9 l0.6 -0.9 v1.8 h-3.6z" fill="#f4efe6"/><path d="M52.4 32.6 h0.8 v1 h-0.8z" fill="#5a3418"/><path d="M51 28.2 l1.8 1 l1.8 -1" stroke="#3a2412" stroke-width="0.4" fill="none"/>`;
-      const torch = (x, n) => `<rect x="${x - 0.25}" y="31" width="0.5" height="10.6" fill="#8a5a2a"/><path d="M${x - 0.9} 31 h1.8 l-0.5 1.6 h-0.8z" fill="#5a3a22"/>${at(n, `<g class="poff">${glow(x, 29.6, 3, '#ff9a2e')}${flame(x, 31, 0.9, 0.28 + n * 0.03)}</g>`)}`;
-      const sign = `<rect x="121.7" y="34" width="0.6" height="7.6" fill="#5a3418"/><rect x="114" y="29.6" width="16" height="6.4" rx="0.4" fill="#ffd23f" stroke="#111" stroke-width="0.3"/>${tx(122, 31.9, 'DANGER LEVEL', 1.3, '#111')}<g class="soff">${perRound(122, 35, ['LOW', 'MILD', 'SPICY', 'HOT', 'VERY HOT', 'RUN'], 2.4, '#c8102e', F)}</g><g class="son">${tx(122, 35, 'TOLD YOU', 2, '#c8102e')}</g>`;
-      const plume = `<g transform="translate(127 8)"><g class="gr" style="--o:50% 100%;--s0:0.5;--ds:0.22">${[[0, -1.4, 1.8], [1.4, -3.6, 2.2], [-0.8, -6, 2.6], [1.6, -8.6, 3]].map(([x, y, rad], i) => `<circle class="bo" style="--t:${2.4 + i * 0.5}s;--bx:${i % 2 ? 0.8 : -0.8}px;--by:-0.8px" cx="${x}" cy="${y}" r="${rad}" fill="#3a3238" opacity="${0.75 - i * 0.12}"/>`).join('')}</g></g>`;
-      const bombs = at(3, [[-34, -22, 0], [26, -18, -1.7], [-16, -26, -3.2]].map(([x, y, dl]) => `<g class="zm" style="--t:5s;--dl:${dl}s;--x0:127px;--y0:8px;--x1:${127 + x}px;--y1:${8 + y}px"><circle r="0.8" fill="#ff7a1e"/><circle r="0.4" fill="#ffe14a"/><path d="M0 0 l${-x / 12} ${-y / 12}" stroke="#ff7a1e" stroke-width="0.4" opacity="0.6"/></g>`).join(''));
-      const canoe = `<g class="dr ppause" style="--t:80s;--dl:-20s;--x0:18px;--y0:34px;--x1:112px;--y1:33.4px"><g class="bo" style="--t:1.6s;--by:-0.3px"><path d="M-4.6 0 q4.6 1.8 9.2 0 l-1 1 h-7.2z" fill="#5a3418"/><path d="M-2 2.4 h5 M-1 1 v1.4 M2 1 v1.4" stroke="#5a3418" stroke-width="0.3"/><circle cx="-1.4" cy="-1" r="0.6" fill="#c68a5a"/><circle cx="1.6" cy="-1" r="0.6" fill="#a86b43"/><path d="M-1.4 -0.4 v0.9 M1.6 -0.4 v0.9" stroke="#ff6f61" stroke-width="0.8"/><path class="sw" style="--o:50% 0;--t:0.8s;--a0:-20deg;--a1:20deg" d="M2.2 -0.6 l1.4 2.2" stroke="#d9c7a1" stroke-width="0.3"/></g></g>`;
-      return `${[[60, 9, 0], [72, 6, -9]].map(([x, y, dl]) => `<g class="dr" style="--t:50s;--dl:${dl}s;--x0:${x - 40}px;--y0:${y}px;--x1:${x + 80}px;--y1:${y - 3}px"><path class="bo" style="--t:0.5s;--by:-0.3px" d="M-1.2 0 q0.6 -0.8 1.2 0 q0.6 -0.8 1.2 0" stroke="#1b1410" stroke-width="0.3" fill="none"/></g>`).join('')}
-        ${plume}${bombs}${canoe}${bar}${tiki}${torch(104, 1)}${torch(110, 2)}${sign}
-        <g class="fon">${[...Array(9)].map((_, i) => { const a = -Math.PI * (0.2 + 0.075 * i); return `<line class="bk" style="--t:0.3s;--dl:${(-i * 0.05).toFixed(2)}s" x1="127" y1="8.6" x2="${f1(127 + Math.cos(a) * 14)}" y2="${f1(8.6 + Math.sin(a) * 12)}" stroke="${i % 2 ? '#ffd23f' : '#ff7a1e'}" stroke-width="0.6" stroke-linecap="round"/>`; }).join('')}${glow(127, 8, 6, '#ffd23f', 0.3)}</g>`;
-    },
-
     // ---- Gym: streamers, a punch table, a chaperone who cracks by the last song, and a photo corner. ----
     gym() {
       const streamers = [24, 30, 46, 52, 108, 114, 132, 136].map((x, i) => `<path class="sw" style="--o:50% 0;--t:${2.4 + (i % 3) * 0.5}s;--a0:-5deg;--a1:5deg;--dl:${-i * 0.4}s" d="M${x} 5.4 q1.4 1.5 0 3 q-1.4 1.5 0 3 q1.4 1.5 0 3 q-1.4 1.2 0 2.4" stroke="${['#c8102e', '#1f4fa3', '#f2c14e'][i % 3]}" stroke-width="0.8" fill="none"/>`).join('');
@@ -286,6 +264,72 @@
         <g class="fon">${[-34, -20, -6, 8, 22, 36].map((dx, i) => `<polygon class="bk" style="--t:0.3s;--dl:${(-i * 0.05).toFixed(2)}s" points="40,15.5 ${40 + dx},-4 ${40 + dx + 4},-4" fill="${['#3dffb0', '#ff6fd8', '#ffd166'][i % 3]}" opacity="0.4"/>`).join('')}</g>
         ${at(1, `<g class="poff">${flame(26, 35, 1.4, 0.24)}</g>`)}${at(3, `<g class="poff">${flame(50, 35, 1.4, 0.2)}</g>`)}<g class="fon">${flame(26, 35, 3, 0.14)}${flame(50, 35, 3, 0.16)}</g>
         ${flag(54, '#ff6f91', 0)}${flag(56.6, '#ffd166', 1)}${flag(106, '#06d6a0', 2)}${flag(109, '#7d5ba6', 3)}${truck}${loos}`;
+    },
+  };
+  // Whole-scene replacements. Volcano island is now set on the volcano itself: the crater sits right behind
+  // the booth, the floor is black lava rock, and the lava works its way down the slope and across the floor
+  // a little further every round, until it reaches the front on the last one.
+  window.CCArt = {
+    volcano(r, { ground }) {
+      const mugt = (x, c) => `<rect x="${x - 0.8}" y="30.6" width="1.6" height="2.4" rx="0.3" fill="${c}"/><path d="M${x - 0.5} 31.4 h0.3 m0.4 0 h0.3 M${x - 0.4} 32.3 h0.8" stroke="#2a180c" stroke-width="0.2"/><path d="M${x + 0.2} 30.6 l0.8 -1.6" stroke="#fff" stroke-width="0.15"/><path d="M${x + 0.2} 28.8 l1.6 0.2 l-0.8 0.8z" fill="#ff6fa8"/>`;
+      const bar = `<rect x="26.6" y="24" width="0.9" height="17.6" fill="#8a5a2a"/><rect x="45" y="24" width="0.9" height="17.6" fill="#8a5a2a"/><path d="M23 25.4 q13.6 -12 27.4 0 l-1.6 1.4 q-12 -6 -24.2 0z" fill="#c9a24a"/>${[...Array(10)].map((_, i) => `<path d="M${24.4 + i * 2.6} ${26.2 - Math.sin((i / 9) * Math.PI) * 2.6} l0.4 2" stroke="#a8824a" stroke-width="0.5"/>`).join('')}
+        <rect x="29.4" y="26.6" width="14.6" height="3" rx="0.4" fill="#5a3418"/>${tx(36.7, 28.9, 'LAVA LOUNGE', 1.7, '#ffd23f')}
+        <circle cx="36.6" cy="31.4" r="1.3" fill="#c68a5a"/><path d="M34.8 34 q0 -2 1.8 -2 q1.8 0 1.8 2z" fill="#ff6f61"/><path d="M35.3 30.8 q1.3 -1.6 2.6 0" stroke="#1b1410" stroke-width="0.6" fill="none"/>
+        <rect x="26" y="33" width="20.6" height="8.6" fill="#b8862f"/><rect x="25.6" y="32.6" width="21.4" height="1" fill="#d9a84a"/>${[...Array(9)].map((_, i) => `<line x1="${27.4 + i * 2.3}" y1="33.6" x2="${27.4 + i * 2.3}" y2="41.6" stroke="#8a5a1e" stroke-width="0.3"/>`).join('')}<path d="M26 37 h20.6" stroke="#8a5a1e" stroke-width="0.3"/>
+        ${at(1, mugt(30, '#8a5a2a'))}${at(2, mugt(41.6, '#2f8f6a'))}${at(4, mugt(33.4, '#c46b3f'))}${bulbs(28, 45, 25.6, 8, ['#ffd23f', '#ff6f61', '#06d6a0'], 'tw', '1.1s')}
+        <g class="son">${flame(36.6, 20, 3.4, 0.16)}${flame(30, 22.4, 2, 0.2)}</g>`;
+      const tiki = `<rect x="50.2" y="27.4" width="5.2" height="14.2" rx="0.8" fill="#6b4423"/><rect x="50.2" y="27.4" width="1.4" height="14.2" fill="#5a3418"/><path d="M50.2 30 h5.2 M50.2 36.6 h5.2" stroke="#3a2412" stroke-width="0.3"/>
+        <rect x="51" y="31" width="1.5" height="1.3" fill="#1b1410"/><rect x="53.2" y="31" width="1.5" height="1.3" fill="#1b1410"/><g class="poff"><rect class="dn" style="--k:0.2" x="51" y="31" width="1.5" height="1.3" fill="#ff9a2e"/><rect class="dn" style="--k:0.2" x="53.2" y="31" width="1.5" height="1.3" fill="#ff9a2e"/></g><g class="pon"><rect class="bk" style="--t:0.3s" x="51" y="31" width="1.5" height="1.3" fill="#ff2a2a"/><rect class="bk" style="--t:0.3s" x="53.2" y="31" width="1.5" height="1.3" fill="#ff2a2a"/></g>
+        <path d="M51 34 l0.6 0.9 l0.6 -0.9 l0.6 0.9 l0.6 -0.9 l0.6 0.9 l0.6 -0.9 v1.8 h-3.6z" fill="#f4efe6"/><path d="M52.4 32.6 h0.8 v1 h-0.8z" fill="#5a3418"/><path d="M51 28.2 l1.8 1 l1.8 -1" stroke="#3a2412" stroke-width="0.4" fill="none"/>`;
+      const sign = `<rect x="121.7" y="34" width="0.6" height="7.6" fill="#5a3418"/><rect x="114" y="29.6" width="16" height="6.4" rx="0.4" fill="#ffd23f" stroke="#111" stroke-width="0.3"/>${tx(122, 31.9, 'DANGER LEVEL', 1.3, '#111')}<g class="soff">${perRound(122, 35, ['LOW', 'MILD', 'SPICY', 'HOT', 'VERY HOT', 'RUN'], 2.4, '#c8102e', F)}</g><g class="son">${tx(122, 35, 'TOLD YOU', 2, '#c8102e')}</g>`;
+
+      // One lava channel from the crater lip, down the slope and across the floor to the front edge.
+      // bx is where it crosses onto the floor; the floor part fans out the way the floor does.
+      const channel = (sx, bx, k) => {
+        const tt = (bx - 22) / 116, pts = [[sx, 21.4]];
+        for (let i = 1; i <= 3; i += 1) { const y = 21.4 + (20.6 * i) / 3, u = (i / 3) ** 1.5; pts.push([sx + (bx - sx) * u + (i < 3 ? (r() - 0.5) * 2.6 : 0), y]); }
+        for (let i = 1; i <= 11; i += 1) { const y = 42 + (58 * i) / 11 + (i < 11 ? (r() - 0.5) * 2.4 : 0); pts.push([22 - (22 * (y - 42)) / 58 + tt * (116 + (44 * (y - 42)) / 58) + (r() - 0.5) * 3.6 * (1 + i * 0.12) + ((i + k) % 2 ? 0.8 : -0.8), y]); }
+        const d = `M${pts.map(([x, y]) => `${f1(x)} ${f1(y)}`).join(' L')}`;
+        return `<path d="${d}" stroke="#3a120a" stroke-width="1.5" fill="none" stroke-linejoin="round"/><path class="tc-lava" pathLength="1" d="${d}" stroke="#ff5a14" stroke-width="3.4" fill="none" stroke-linejoin="round" stroke-linecap="round" opacity="0.28"/><path class="tc-lava" pathLength="1" d="${d}" stroke="#ff7a1e" stroke-width="1.5" fill="none" stroke-linejoin="round" stroke-linecap="round"/><path class="tc-lava" pathLength="1" d="${d}" stroke="#ffe14a" stroke-width="0.5" fill="none" stroke-linejoin="round" stroke-linecap="round"/>`;
+      };
+      const channels = [[72, 54, 0], [76, 68, 1], [84, 92, 0], [88, 108.5, 1], [91, 135, 0]].map((c) => channel(...c)).join('');
+      // Side cracks in the floor that start to glow as the lava passes them.
+      let cracks = '';
+      [[30, 52, 12, 1], [118, 50, -10, 1], [58, 60, -14, 2], [100, 62, 13, 2], [22, 70, 16, 3], [134, 72, -15, 3], [70, 78, -18, 4], [96, 80, 16, 4], [40, 90, 14, 5], [124, 92, -16, 5]].forEach(([x, y, dx, n], i) => {
+        const d = `M${x} ${y} l${f1(dx * 0.4)} ${1.6} l${f1(dx * 0.3)} ${-1} l${f1(dx * 0.3)} ${2.2}`;
+        cracks += `<path d="${d}" stroke="#0c0706" stroke-width="0.8" fill="none"/><g class="at" style="--at:${n}"><path class="tw" style="--t:${1.2 + (i % 3) * 0.4}s" d="${d}" stroke="#ff7a1e" stroke-width="0.7" fill="none" stroke-linecap="round"/></g>`;
+      });
+      let plates = '';
+      for (let i = 0; i < 16; i += 1) { const x = r() * 160, y = 46 + r() * 52, w = 4 + r() * 9; plates += `<path d="M${f1(x)} ${f1(y)} l${f1(w * 0.5)} ${f1(-0.8 - r())} l${f1(w * 0.5)} ${f1(0.6 + r())} l${f1(-w * 0.3)} ${f1(1.4 + r())} l${f1(-w * 0.6)} 0z" fill="${i % 2 ? '#241a18' : '#120c0b'}" opacity="0.7"/>`; }
+      let smoke = '';
+      for (let i = 0; i < 5; i += 1) smoke += `<circle class="smoke" style="animation-delay:${-i * 1.1}s" cx="80" cy="18" r="2.6" fill="#4a3a3c"/>`;
+      let bombs = '';
+      for (let i = 0; i < 12; i += 1) bombs += `<circle class="lava" style="--lx:${((r() - 0.5) * 80).toFixed(1)}px;--ly:${(-10 - r() * 14).toFixed(1)}px;animation-delay:${(r() * 0.5).toFixed(2)}s" cx="80" cy="20" r="${(0.8 + r() * 1.1).toFixed(2)}" fill="#ff7a1e"/>`;
+      let embers = '';
+      for (let i = 0; i < 12; i += 1) embers += `<circle class="bo" style="--t:${(2.4 + r() * 3).toFixed(1)}s;--dl:${(-r() * 4).toFixed(1)}s;--by:${(-5 - r() * 6).toFixed(1)}px;--bx:${((r() - 0.5) * 4).toFixed(1)}px" cx="${f1(24 + r() * 112)}" cy="${f1(14 + r() * 26)}" r="${(0.18 + r() * 0.2).toFixed(2)}" fill="${i % 3 ? '#ff9a2e' : '#ffe14a'}" opacity="0.85"/>`;
+      const ash = (x, y, s, t, dl) => `<g class="dr" style="--t:${t}s;--dl:${dl}s;--x0:${x - 30}px;--y0:${y}px;--x1:${x + 60}px;--y1:${y - 1}px"><g transform="scale(${s})"><ellipse rx="9" ry="2.4" fill="#1c1220"/><ellipse cx="-4" cy="-1.4" rx="5" ry="2" fill="#1c1220"/><ellipse cx="4" cy="-1" rx="6" ry="2.2" fill="#1c1220"/><ellipse cy="1.6" rx="8" ry="0.9" fill="#ff6a2a" opacity="0.35"/></g></g>`;
+      const palm = (x, dir) => `<path d="M${x} 43 Q${x + dir * 3} 30 ${x + dir} 20" stroke="#120a0c" stroke-width="1.6" fill="none"/>${[-50, -10, 30, 70, 110].map((a) => `<path d="M${x + dir} 20 q${f1(Math.cos((a * Math.PI) / 180) * 7 * dir)} ${f1(-Math.sin((a * Math.PI) / 180) * 4 + 2.4)} ${f1(Math.cos((a * Math.PI) / 180) * 11 * dir)} ${f1(-Math.sin((a * Math.PI) / 180) * 2.4 + 6.4)}" stroke="#16301e" stroke-width="1.4" fill="none" stroke-linecap="round"/>`).join('')}`;
+      const cone = 'M4 42 Q44 37 63 21.6 Q68 19.4 73 20.6 Q80 19 87 20.6 Q92 19.4 97 21.6 Q116 37 156 42z';
+      const plume = `<g transform="translate(80 19)"><g class="gr" style="--o:50% 100%;--s0:0.55;--ds:0.2">${[[0, -1.6, 2.2], [1.6, -4.4, 2.8], [-1.2, -7.4, 3.2], [1.8, -10.6, 3.8], [-0.6, -14, 4.2]].map(([x, y, rad], i) => `<circle class="bo" style="--t:${2.4 + i * 0.5}s;--bx:${i % 2 ? 1 : -1}px;--by:-0.8px" cx="${x}" cy="${y}" r="${rad}" fill="${i < 2 ? '#5a3030' : '#33262c'}" opacity="${0.8 - i * 0.1}"/>`).join('')}</g></g>`;
+      const flying = at(3, [[-38, -24, 0], [34, -22, -1.7], [-14, -30, -3.2], [18, -28, -0.8]].map(([x, y, dl]) => `<g class="zm" style="--t:5s;--dl:${dl}s;--x0:80px;--y0:20px;--x1:${80 + x}px;--y1:${20 + y}px"><circle r="0.8" fill="#ff7a1e"/><circle r="0.4" fill="#ffe14a"/><path d="M0 0 l${f1(-x / 12)} ${f1(-y / 12)}" stroke="#ff7a1e" stroke-width="0.4" opacity="0.6"/></g>`).join(''));
+      return `<defs>${window.CCV.grad('volsky2', [[0, '#120a1c'], [0.5, '#4a1626'], [0.82, '#b8361e'], [1, '#ff7a2a']])}<radialGradient id="volglow" cx="0.5" cy="0.5" r="0.5"><stop offset="0" stop-color="#ffb02e" stop-opacity="0.75"/><stop offset="0.45" stop-color="#ff5a14" stop-opacity="0.3"/><stop offset="1" stop-color="#ff5a14" stop-opacity="0"/></radialGradient></defs>
+        <rect width="160" height="42" fill="url(#volsky2)"/><rect class="dn" style="--k:0.07" width="160" height="42" fill="#ff3a14"/>${window.CCV.nstars(r, 14, 12)}
+        ${ash(30, 5, 1.2, 90, -20)}${ash(110, 8, 0.9, 120, -70)}${ash(70, 2.6, 1.5, 150, -100)}
+        <rect y="35" width="160" height="7" fill="#1a1c34"/>${[36, 37.6, 39.4].map((y, i) => `<path class="bo" style="--t:${2 + i * 0.6}s;--bx:2px;--by:0px" d="M2 ${y} h10 m8 0 h6 M132 ${y} h8 m6 0 h10" stroke="#ff7a2a" stroke-width="0.25" opacity="0.5"/>`).join('')}
+        <ellipse cx="80" cy="20" rx="30" ry="15" fill="url(#volglow)"/><g class="poff foff"><ellipse class="dn" style="--k:0.14" cx="80" cy="19" rx="40" ry="19" fill="url(#volglow)"/></g>
+        ${plume}<g class="smokes">${smoke}</g><g class="erupt">${bombs}</g>${flying}
+        <g class="fon">${[...Array(13)].map((_, i) => { const a = -Math.PI * (0.12 + 0.063 * i); return `<line class="bk" style="--t:0.3s;--dl:${(-i * 0.05).toFixed(2)}s" x1="80" y1="20" x2="${f1(80 + Math.cos(a) * 30)}" y2="${f1(20 + Math.sin(a) * 22)}" stroke="${i % 2 ? '#ffd23f' : '#ff7a1e'}" stroke-width="0.7" stroke-linecap="round"/>`; }).join('')}<ellipse cx="80" cy="18" rx="16" ry="9" fill="#ffd23f" opacity="0.3"/></g>
+        <g class="pon"><g class="lz" style="--t:1.4s"><path d="M78 14 l-3 -5 l2.4 -0.4 l-3.4 -6" stroke="#e8d8ff" stroke-width="0.5" fill="none"/><path d="M84 12 l2.6 -4 l-2 -0.6 l3 -5" stroke="#e8d8ff" stroke-width="0.4" fill="none"/></g></g>
+        <path d="${cone}" fill="#231618"/><path d="M4 42 Q44 37 63 21.6 Q68 19.4 73 20.6 L66 42z" fill="#2e1c1c"/>
+        ${[[60, 26, -8, 12], [70, 24, -4, 16], [90, 24, 5, 16], [101, 27, 9, 12], [50, 33, -10, 8], [112, 33, 11, 8]].map(([x, y, dx, dy]) => `<path d="M${x} ${y} q${dx * 0.3} ${dy * 0.5} ${dx} ${dy}" stroke="#140c0e" stroke-width="0.5" fill="none" opacity="0.8"/>`).join('')}
+        <path d="M63 21.6 Q68 19.4 73 20.6 Q80 19 87 20.6 Q92 19.4 97 21.6 Q80 24.6 63 21.6z" fill="#ff7a1e" class="crater"/><path d="M68 21.4 Q80 20 92 21.4 Q80 23.2 68 21.4z" fill="#ffe14a" opacity="0.9"/>
+        ${[[46, 34, 2], [116, 33, 3], [36, 39, 4], [126, 38.6, 5]].map(([x, y, n], i) => at(n, `<ellipse class="tw" style="--t:${1 + i * 0.3}s" cx="${x}" cy="${y}" rx="1.4" ry="0.5" fill="#ff7a1e"/>`)).join('')}
+        ${palm(17, 1)}${palm(143, -1)}
+        <g transform="translate(-2.5 0)">${bar}</g><g transform="translate(-4 0)">${tiki}</g>${sign}
+        ${ground('#140e0d', '#1e1513', `${plates}<rect class="dn" style="--k:0.035" y="42" width="160" height="58" fill="#ff5a14"/>${cracks}`)}
+        <rect y="41.2" width="160" height="1.6" fill="#0c0706"/>
+        ${channels}${embers}
+        <g class="pon"><rect class="bk" style="--t:0.5s" width="160" height="100" fill="#ff3a14" opacity="0.12"/></g>`;
     },
   };
 })();

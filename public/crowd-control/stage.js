@@ -959,10 +959,13 @@
   for (const [id, more] of Object.entries(TOUCH)) { const base = SCENES[id].art; SCENES[id].art = (r) => base(r) + more(r); }
   // A second, bigger layer for the venues that needed it most (venues-8.js).
   for (const [id, more] of Object.entries(window.CCMore || {})) { if (!SCENES[id]) continue; const base = SCENES[id].art; SCENES[id].art = (r) => base(r) + more(r); }
+  // Venues redrawn from scratch (venues-8.js): these replace the old backdrop and its touches.
+  const REDRAWN = Object.entries(window.CCArt || {}).filter(([id]) => SCENES[id]);
   // More venues live in their own files (venues-*.js, loaded before this one). Each registers
   // { scene: { name, clothes, beams, hello }, art(r, tools), vip, enter(api, p, at), kit(api) } under its id.
   const EXTRA = window.CCVenues || {};
   const ART_TOOLS = { stars, rays, ground, stringLights, pick, FLOOR_TRAP };
+  for (const [id, art] of REDRAWN) SCENES[id].art = (r) => art(r, ART_TOOLS);
   for (const [id, v] of Object.entries(EXTRA)) {
     SCENES[id] = { ...v.scene, art: (r) => v.art(r, ART_TOOLS) };
     VIPS[id] = v.vip;

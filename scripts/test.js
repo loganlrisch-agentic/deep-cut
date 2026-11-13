@@ -276,8 +276,9 @@ async function main() {
       check('every venue has a VIP, and the page and the server agree on the name', serverScenes.every((sc) => VIPS[sc] && drawn.VIPS[sc] && VIPS[sc].name === drawn.VIPS[sc].name), serverScenes.filter((sc) => !VIPS[sc] || !drawn.VIPS[sc] || VIPS[sc].name !== drawn.VIPS[sc].name).join(','));
       const rr = () => 0.5;
       const more = box.window.CCMore || {};
-      const upgraded = ['subway', 'house', 'backyard', 'ski', 'volcano', 'gym', 'haunted', 'arcade', 'space', 'ballroom', 'pirate', 'barn', 'desert'];
-      check('the thirteen upgraded venues each draw their extra layer, with no broken numbers in it', upgraded.every((id) => { try { const svg = more[id](rr); return svg.length > 2000 && !/NaN|undefined|\[object/.test(svg) && drawn.SCENES.includes(id); } catch { return false; } }), upgraded.filter((id) => { try { return /NaN|undefined|\[object/.test(more[id](rr)); } catch { return true; } }).join(','));
+      const upgraded = ['subway', 'house', 'backyard', 'ski', 'gym', 'haunted', 'arcade', 'space', 'ballroom', 'pirate', 'barn', 'desert'];
+      check('the twelve upgraded venues each draw their extra layer, with no broken numbers in it', upgraded.every((id) => { try { const svg = more[id](rr); return svg.length > 2000 && !/NaN|undefined|\[object/.test(svg) && drawn.SCENES.includes(id); } catch { return false; } }), upgraded.filter((id) => { try { return /NaN|undefined|\[object/.test(more[id](rr)); } catch { return true; } }).join(','));
+      check('the redrawn volcano draws, with lava channels that grow by the round', (() => { try { const svg = box.window.CCArt.volcano(rr, { ground: (a, b, c) => c }); return svg.length > 5000 && !/NaN|undefined|\[object/.test(svg) && (svg.match(/class="tc-lava"/g) || []).length >= 15; } catch { return false; } })());
       check('every venue file draws a backdrop without errors', Object.entries(box.window.CCVenues).every(([, v]) => { try { return v.art(rr, { stars: () => '', rays: () => '', ground: () => '', stringLights: () => '', pick: (q, l) => l[0], FLOOR_TRAP: '' }).length > 500; } catch { return false; } }));
     }
     check('the song list has 3,000+ songs', allSongs().length >= 3000, String(allSongs().length));
