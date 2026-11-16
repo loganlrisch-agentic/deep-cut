@@ -1020,7 +1020,8 @@
   const THROWN = ['🍅', '🥤', '👟', '🥚', '🍰', '🍅', '🧃'];
 
   // quiet: no sound from this stage (the home screen's showreel uses it).
-  function create(root, { scene: sceneName, seed, quiet = false }) {
+  // callouts: false hides the big banner text a venue shows on a reaction (the showreel turns it off).
+  function create(root, { scene: sceneName, seed, quiet = false, callouts = true }) {
     const sceneId = sceneName === 'boat' ? 'pirate' : sceneName; // the boat became the pirate ship
     const scene = SCENES[sceneId] || SCENES.club;
     const r = rng(`${seed}:${sceneId}`);
@@ -1184,6 +1185,7 @@
       return el;
     }
     function callout(text, x, y, ms = 2200) {
+      if (!callouts) return;
       const el = document.createElement('span');
       el.className = 'callout';
       el.textContent = text;

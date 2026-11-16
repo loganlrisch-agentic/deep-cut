@@ -386,7 +386,7 @@ dialog.howto::backdrop { background: rgba(0, 0, 0, 0.65); }
       box.firstChild.appendChild(el);
       let st = null;
       try {
-        st = window.CrowdStage.create(el, { scene, seed: `reel-${i}`, quiet: true });
+        st = window.CrowdStage.create(el, { scene, seed: `reel-${i}`, quiet: true, callouts: false });
         const picks = [0, 1].map(() => ({ status: 'done', verdict: { tier: 'SOLID_PICK' } }));
         st.sync({ energy: e, picks, current: -1, names: [] });
         if (!still) wait(() => { try { st.react(2, tier, Math.max(0, Math.min(100, e + (/FILLER|PLEASER/.test(tier) ? 10 : -30)))); } catch { /* a still scene is fine */ } }, i === 0 ? 1500 : 1000);
