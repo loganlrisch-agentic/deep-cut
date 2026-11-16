@@ -23,9 +23,9 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="preload" href="/fonts/archivo.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&display=swap">
-<link rel="stylesheet" href="/shared.css">
-<link rel="stylesheet" href="/crowd-control/stage.css">
-<link rel="stylesheet" href="/crowd-control/venues.css">
+<link rel="stylesheet" href="/shared.css?v=20261116b">
+<link rel="stylesheet" href="/crowd-control/stage.css?v=20261116b">
+<link rel="stylesheet" href="/crowd-control/venues.css?v=20261116b">
 <style>
 /* One window: the whole game lives in a single booth that fills the screen. No page scrolling. */
 /* Full screen: the whole page is the DJ booth, edge to edge, with no page scrolling. */
@@ -69,6 +69,8 @@ body { background-image: none; background-color: var(--w-bg); color: var(--w-ink
 @keyframes reel-in { from { transform: translateX(104%) rotate(5deg) scale(1.2); } to { transform: none; } }
 @keyframes reel-out { to { transform: translateX(-46%) rotate(-3deg) scale(0.86); opacity: 0; } }
 @keyframes reel-first { from { transform: translateY(-40%) scale(2.1) rotate(-6deg); opacity: 0; } to { transform: none; opacity: 1; } }
+/* No big banner or stamp text in the showreel, even if an older stage script is cached. */
+.reel .callout, .reel .stamp, .reel .v-bsod, .reel .aero-error { display: none !important; }
 .reel-tag { position: absolute; left: 10px; top: 10px; z-index: 3; margin: 0; display: flex; gap: 6px; flex-wrap: wrap; max-width: calc(100% - 20px); font: 700 12px/1 var(--body); }
 .reel-tag span { padding: 6px 9px; border-radius: 99px; background: rgba(12, 12, 14, 0.82); color: var(--w-ink); white-space: nowrap; }
 .reel-tag .good { background: var(--gold); color: #1a1300; } .reel-tag .bad { background: #e5322d; color: #fff; }
@@ -230,20 +232,20 @@ dialog.howto::backdrop { background: rgba(0, 0, 0, 0.65); }
   <button class="btn" type="button" id="howto-go">Let's go</button>
 </dialog>
 <p class="sr-only" id="live" aria-live="polite"></p>
-<script src="/shared.js"></script>
-<script src="/crowd-control/venues-0.js"></script>
-<script src="/crowd-control/venues-1.js"></script>
-<script src="/crowd-control/venues-2.js"></script>
-<script src="/crowd-control/venues-3.js"></script>
-<script src="/crowd-control/venues-4.js"></script>
-<script src="/crowd-control/venues-5.js"></script>
-<script src="/crowd-control/venues-6.js"></script>
-<script src="/crowd-control/venues-7.js"></script>
-<script src="/crowd-control/venues-8.js"></script>
-<script src="/crowd-control/venues-9.js"></script>
-<script src="/crowd-control/venues-10.js"></script>
-<script src="/crowd-control/stage.js"></script>
-<script src="/crowd-control/sound.js"></script>
+<script src="/shared.js?v=20261116b"></script>
+<script src="/crowd-control/venues-0.js?v=20261116b"></script>
+<script src="/crowd-control/venues-1.js?v=20261116b"></script>
+<script src="/crowd-control/venues-2.js?v=20261116b"></script>
+<script src="/crowd-control/venues-3.js?v=20261116b"></script>
+<script src="/crowd-control/venues-4.js?v=20261116b"></script>
+<script src="/crowd-control/venues-5.js?v=20261116b"></script>
+<script src="/crowd-control/venues-6.js?v=20261116b"></script>
+<script src="/crowd-control/venues-7.js?v=20261116b"></script>
+<script src="/crowd-control/venues-8.js?v=20261116b"></script>
+<script src="/crowd-control/venues-9.js?v=20261116b"></script>
+<script src="/crowd-control/venues-10.js?v=20261116b"></script>
+<script src="/crowd-control/stage.js?v=20261116b"></script>
+<script src="/crowd-control/sound.js?v=20261116b"></script>
 <script>
 (function () {
   'use strict';

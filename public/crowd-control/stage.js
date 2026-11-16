@@ -1181,6 +1181,8 @@
       const el = document.createElement('div');
       el.className = cls;
       el.innerHTML = html;
+      // Without callouts, text pop-ups (the vaporwave blue screen, the aero error box) stay off screen.
+      if (!callouts && el.textContent.replace(/\s+/g, '').length > 2) return el;
       over.appendChild(el);
       return el;
     }
@@ -2635,6 +2637,7 @@
     }
     // ms = 0 keeps the stamp up until the next one.
     function stamp(text, kind, ms = kind === 'wreck' ? 4600 : 2200) {
+      if (!callouts) return;
       fx.querySelectorAll('.stamp').forEach((el) => el.remove());
       const el = document.createElement('span');
       el.className = `stamp ${kind}`;
