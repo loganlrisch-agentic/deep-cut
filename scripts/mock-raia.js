@@ -95,6 +95,22 @@ function examples(prompt) {
 
 function crowd(prompt) {
   const date = (prompt.match(/Date: (\S+)/) || [])[1] || '';
+  // A night picked for Tornado Alley is a Hurricane Party. Request 3 forgets to name its word, so the site has to add it.
+  if (/Use "scene": "storm"/.test(prompt)) {
+    const w = { genres: [], decades: [], energy: 3, tags: ['party', 'hype'], avoid: ['sad'] };
+    return JSON.stringify({
+      scene: 'storm',
+      event: `A hurricane party with the storm chasers (${date})`,
+      requests: [
+        { name: 'Misty', who: 'Already soaked to the bone', text: 'The rain is coming in sideways! Play me a song with RAIN in the title!', want: w, lines: { great: 'Misty is dancing in the downpour like it is a music video.', bad: 'Misty wrung out her hair and stormed off to the cellar.' } },
+        { name: 'Gale', who: 'Holding the tent down', text: 'Hold onto your hats! Something with WIND or BREEZE in the title!', want: w },
+        { name: 'Doppler Dan', who: 'Channel 7 weatherman, still live', text: "We're live on Channel 7! Give the viewers at home something big!", want: w },
+        { name: 'Sparky', who: 'Keeps the generator running', text: 'The power keeps flickering! A song with LIGHT, ELECTRIC or POWER in the title!', want: w },
+        { name: 'Tornado Tina', who: 'Storm chaser. Skids in.', text: 'Category five or I am out of here! STORM, HURRICANE or TORNADO in the title!', want: w },
+      ],
+      encore: 'The storm passed and the sun is out! ONE MORE with SUN, SKY or RAINBOW in the title!',
+    });
+  }
   const events = ['A backyard wedding in Austin', 'A college homecoming party', 'A rooftop birthday in Miami'];
   return JSON.stringify({
     scene: ['backyard', 'gym', 'rooftop'][hash(date) % 3],

@@ -38,7 +38,7 @@ export async function GET(request) {
     if (!rawRoom) {
       const picked = await store.cmd('GET', PKEYS.venue(GAME, date));
       return json({
-        ok: true, date, room: existing?.puzzle?.scene || null, picked: picked || null, written: Boolean(existing),
+        ok: true, date, room: existing?.puzzle?.scene || null, picked: picked || gameFor(GAME).rooms?.[date] || null, written: Boolean(existing),
         event: existing?.puzzle?.event || null,
         requests: existing ? existing.puzzle.requests.map((r) => `${r.name} (${r.who}): ${r.text}`) : [],
         vip: existing ? existing.puzzle.vip !== undefined : null,
