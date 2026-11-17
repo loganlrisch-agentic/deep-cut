@@ -294,6 +294,44 @@
     noise(t, 0.4).connect(bp).connect(g).connect(master);
     holdUntil = t + 1.4;
   }
+  // The power cuts out (the Hurricane Party): the theme dies with a falling buzz and a roll of thunder, and comes
+  // back with a rising hum when the lights do.
+  function powerCut(ms = 2000) {
+    if (!on || !setup()) return;
+    const t = ctx.currentTime;
+    const back = t + ms / 1000;
+    holdUntil = Math.max(holdUntil, back);
+    const o = ctx.createOscillator();
+    o.type = 'sawtooth';
+    o.frequency.setValueAtTime(180, t);
+    o.frequency.exponentialRampToValueAtTime(28, t + 0.7);
+    const lp = ctx.createBiquadFilter();
+    lp.type = 'lowpass';
+    lp.frequency.value = 900;
+    const g = ctx.createGain();
+    env(g, t, 0.22, 0.01, 0.7);
+    o.connect(lp).connect(g).connect(master);
+    o.start(t);
+    o.stop(t + 0.75);
+    const rumble = ctx.createBiquadFilter();
+    rumble.type = 'lowpass';
+    rumble.frequency.setValueAtTime(420, t + 0.3);
+    rumble.frequency.exponentialRampToValueAtTime(80, t + 2);
+    const rg = ctx.createGain();
+    rg.gain.setValueAtTime(0.0001, t + 0.3);
+    rg.gain.exponentialRampToValueAtTime(0.7, t + 0.42);
+    rg.gain.exponentialRampToValueAtTime(0.0001, t + 2.1);
+    noise(t + 0.3, 1.9).connect(rumble).connect(rg).connect(master);
+    const u = ctx.createOscillator();
+    u.type = 'square';
+    u.frequency.setValueAtTime(55, back - 0.3);
+    u.frequency.exponentialRampToValueAtTime(220, back);
+    const ug = ctx.createGain();
+    env(ug, back - 0.3, 0.05, 0.25, 0.12);
+    u.connect(ug).connect(master);
+    u.start(back - 0.3);
+    u.stop(back + 0.15);
+  }
   function aww() {
     if (!on || !setup()) return;
     const t = ctx.currentTime;
@@ -467,7 +505,7 @@
       else if (tier === 'TRAINWRECK') { scratch(); setTimeout(aww, 350); }
       else if (tier === 'RIOT') { scratch(); setTimeout(siren, 400); }
     },
-    cheer, scratch, fanfare, riser, horn, glass, siren, jets,
+    cheer, scratch, fanfare, riser, horn, glass, siren, jets, powerCut,
     // For tests: how many bars of the theme don't add up to 16 steps, and how long one loop is.
     theme: { badBars: () => badBars, sections: SONG.map((x) => [x.name, x.chords.length, x.lead.length]) },
     // Renders the theme without playing it (for previews and tests). moodAt(seconds) gives the crowd's energy.

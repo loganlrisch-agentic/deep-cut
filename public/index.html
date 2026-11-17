@@ -23,9 +23,9 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="preload" href="/fonts/archivo.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&display=swap">
-<link rel="stylesheet" href="/shared.css?v=20261116b">
-<link rel="stylesheet" href="/crowd-control/stage.css?v=20261116b">
-<link rel="stylesheet" href="/crowd-control/venues.css?v=20261116b">
+<link rel="stylesheet" href="/shared.css?v=20261117a">
+<link rel="stylesheet" href="/crowd-control/stage.css?v=20261117a">
+<link rel="stylesheet" href="/crowd-control/venues.css?v=20261117a">
 <style>
 /* One window: the whole game lives in a single booth that fills the screen. No page scrolling. */
 /* Full screen: the whole page is the DJ booth, edge to edge, with no page scrolling. */
@@ -138,6 +138,25 @@ body { background-image: none; background-color: var(--w-bg); color: var(--w-ink
 .request.encore .avatar { background: var(--w-raise); color: var(--gold); }
 .badge { margin: 0 0 2px; font-size: 12px; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; color: var(--gold); }
 .request.encore .badge { color: var(--accent); }
+/* A level's rule for one request (the Hurricane Party: the word the song title needs) */
+.req-rule { display: inline-flex; align-items: baseline; flex-wrap: wrap; gap: 4px 8px; margin: 10px 0 0; padding: 5px 12px; border: 1px solid rgba(159, 216, 255, 0.35); border-radius: 99px; background: rgba(159, 216, 255, 0.1); }
+.req-rule span { font-size: 11px; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; color: #9fd8ff; }
+.req-rule b { font-size: 14px; font-weight: 800; letter-spacing: 0.02em; color: #fff; }
+.note.level { background: #10202a; color: #cfe9ff; }
+/* The power cuts out: the stage goes dark and flickers, lightning lights it up once, and the clock loses time */
+.power-note { margin: -4px 0 0; font-size: 14px; font-weight: 700; color: #e9ff9a; }
+.timer.cut i { background: #e9ff9a; }
+.app.power-out .stage::after { content: ""; position: absolute; inset: 0; z-index: 60; pointer-events: none; background: #000; animation: powerout 2.3s linear forwards; }
+@keyframes powerout {
+  0% { opacity: 0.92; } 5% { opacity: 0.15; } 9% { opacity: 0.93; } 14% { opacity: 0.35; } 18%, 44% { opacity: 0.95; background: #000; }
+  46% { opacity: 0.55; background: #e9ff9a; } 49%, 78% { opacity: 0.95; background: #000; } 82% { opacity: 0.25; } 87% { opacity: 0.9; } 100% { opacity: 0; }
+}
+.app.power-out .request, .app.power-out .meter { animation: powerdim 2.3s linear; }
+@keyframes powerdim { 0%, 100% { opacity: 1; } 6%, 80% { opacity: 0.4; } }
+@media (prefers-reduced-motion: reduce) {
+  .app.power-out .stage::after { animation: none; opacity: 0.85; }
+  .app.power-out .request, .app.power-out .meter { animation: none; }
+}
 
 /* Clock and answer */
 .clock { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 10px; }
@@ -232,20 +251,20 @@ dialog.howto::backdrop { background: rgba(0, 0, 0, 0.65); }
   <button class="btn" type="button" id="howto-go">Let's go</button>
 </dialog>
 <p class="sr-only" id="live" aria-live="polite"></p>
-<script src="/shared.js?v=20261116b"></script>
-<script src="/crowd-control/venues-0.js?v=20261116b"></script>
-<script src="/crowd-control/venues-1.js?v=20261116b"></script>
-<script src="/crowd-control/venues-2.js?v=20261116b"></script>
-<script src="/crowd-control/venues-3.js?v=20261116b"></script>
-<script src="/crowd-control/venues-4.js?v=20261116b"></script>
-<script src="/crowd-control/venues-5.js?v=20261116b"></script>
-<script src="/crowd-control/venues-6.js?v=20261116b"></script>
-<script src="/crowd-control/venues-7.js?v=20261116b"></script>
-<script src="/crowd-control/venues-8.js?v=20261116b"></script>
-<script src="/crowd-control/venues-9.js?v=20261116b"></script>
-<script src="/crowd-control/venues-10.js?v=20261116b"></script>
-<script src="/crowd-control/stage.js?v=20261116b"></script>
-<script src="/crowd-control/sound.js?v=20261116b"></script>
+<script src="/shared.js?v=20261117a"></script>
+<script src="/crowd-control/venues-0.js?v=20261117a"></script>
+<script src="/crowd-control/venues-1.js?v=20261117a"></script>
+<script src="/crowd-control/venues-2.js?v=20261117a"></script>
+<script src="/crowd-control/venues-3.js?v=20261117a"></script>
+<script src="/crowd-control/venues-4.js?v=20261117a"></script>
+<script src="/crowd-control/venues-5.js?v=20261117a"></script>
+<script src="/crowd-control/venues-6.js?v=20261117a"></script>
+<script src="/crowd-control/venues-7.js?v=20261117a"></script>
+<script src="/crowd-control/venues-8.js?v=20261117a"></script>
+<script src="/crowd-control/venues-9.js?v=20261117a"></script>
+<script src="/crowd-control/venues-10.js?v=20261117a"></script>
+<script src="/crowd-control/stage.js?v=20261117a"></script>
+<script src="/crowd-control/sound.js?v=20261117a"></script>
 <script>
 (function () {
   'use strict';
@@ -444,6 +463,7 @@ dialog.howto::backdrop { background: rgba(0, 0, 0, 0.65); }
         <li><b>${secs()}</b>seconds for each one</li>
         <li><b>×2</b>back-to-back floor fillers</li>
       </ul>
+      ${data.puzzle.level ? `<p class="note level"><b>${esc(data.puzzle.level.name)}.</b> ${esc(data.puzzle.level.about)}</p>` : ''}
       ${vipIndex() >= 0 ? '<p class="note vip"><b>VIP night.</b> Someone very important is coming, and their request counts double.</p>' : ''}
       <p class="home-foot">${window.CrowdStage ? window.CrowdStage.SCENES.length : 49} venues · 25,000 songs · a new gig every midnight ET</p>`;
     $('#start').addEventListener('click', () => DC.gate(() => (seenHowTo() ? begin() : showHowTo(begin)), 'crowd'));
@@ -475,9 +495,11 @@ dialog.howto::backdrop { background: rgba(0, 0, 0, 0.65); }
           ${isVip ? '<p class="badge">VIP request · counts double</p>' : ''}${isEncore ? '<p class="badge">Encore · one more song</p>' : ''}
           <p class="req-who"><b>${esc(r.name)}</b> · ${esc(r.who)}</p>
           <p class="req-text" id="req-text">“${esc(r.text)}”</p>
+          ${r.rule ? `<p class="req-rule"><span>In the title</span><b>${esc(r.rule)}</b></p>` : ''}
         </div>
       </article>
       ${pick ? '' : `<div class="clock"><div class="timer" id="timer" aria-hidden="true"><i id="bar"></i></div><p class="timer-num" id="clock"></p></div>
+      <p class="power-note" id="power-note" hidden></p>
       <form class="answer" id="form" autocomplete="off">
         <label class="sr-only" for="song">Song to play</label>
         <input id="song" maxlength="60" placeholder="Song (artist optional)" autocomplete="off" autocapitalize="words" spellcheck="false" enterkeyhint="send" value="${esc(S.draft || '')}">
@@ -499,13 +521,37 @@ dialog.howto::backdrop { background: rgba(0, 0, 0, 0.65); }
     wirePractice();
   }
 
+  // A level's power cut on this request (the Hurricane Party): { at: seconds in, cut: seconds lost }, or null.
+  // Set by the server from the date, so every player gets the same storm; a pick made before it beats the outage.
+  const powerAt = (i) => (reqs()[i] && reqs()[i].encore ? null : (data.puzzle.power || []).find((p) => p.i === i) || null);
+  function blackout(i, cut) {
+    S.flick = [...(S.flick || []), i];
+    save();
+    const app = $('.app');
+    app.classList.remove('power-out');
+    void app.offsetWidth;
+    app.classList.add('power-out');
+    setTimeout(() => app.classList.remove('power-out'), 2400);
+    if (window.CCSound && window.CCSound.powerCut) window.CCSound.powerCut(2000);
+    const t = $('#timer');
+    if (t) { t.classList.add('cut'); setTimeout(() => t.classList.remove('cut'), 1400); }
+    say(`The power cut out! ${cut.cut} seconds lost.`);
+  }
+
   function runClock() {
-    const deadline = S.startedAt + secs() * 1000;
+    const full = secs() * 1000;
+    const cut = powerAt(S.index);
     const paint = () => {
-      const left = Math.min(secs() * 1000, Math.max(0, deadline - now()));
+      // Once the power cuts out, the clock has lost its seconds for good (even after a reload).
+      const out = Boolean(cut) && !S.picks[S.index] && now() >= S.startedAt + cut.at * 1000;
+      if (out && !(S.flick || []).includes(S.index)) blackout(S.index, cut);
+      const note = $('#power-note');
+      if (note && out && note.hidden) { note.hidden = false; note.textContent = `⚡ The power cut out! −${cut.cut}s`; }
+      const deadline = S.startedAt + full - (out ? cut.cut * 1000 : 0);
+      const left = Math.min(full, Math.max(0, deadline - now()));
       const bar = $('#bar');
       const clock = $('#clock');
-      if (bar) bar.style.transform = `scaleX(${left / (secs() * 1000)})`;
+      if (bar) bar.style.transform = `scaleX(${left / full})`;
       const t = $('#timer');
       if (t) t.classList.toggle('low', left <= 5000);
       if (clock) clock.textContent = deadline - now() > secs() * 1000 ? (reqs()[S.index] && reqs()[S.index].encore ? 'Chanting…' : 'VIP arriving…') : `${Math.ceil(left / 1000)}s left`;
@@ -763,7 +809,7 @@ dialog.howto::backdrop { background: rgba(0, 0, 0, 0.65); }
 
   function shareText() {
     const rank = standing && !DC.isPractice ? `Ranked #${standing.rank.toLocaleString()} of ${standing.of.toLocaleString()} sets` : '';
-    return [`Crowd Control No. ${data.number} · ${num(total())} points${S.encore ? ' + encore' : ''}`, marks(), rank, DC.isPractice ? '' : `${location.origin}/`].filter(Boolean).join('\n');
+    return [`Crowd Control No. ${data.number}${data.puzzle.level ? ` · ${data.puzzle.level.name}` : ''} · ${num(total())} points${S.encore ? ' + encore' : ''}`, marks(), rank, DC.isPractice ? '' : `${location.origin}/`].filter(Boolean).join('\n');
   }
 
   function playAgain() {

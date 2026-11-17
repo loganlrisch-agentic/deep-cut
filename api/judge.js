@@ -25,7 +25,7 @@ import { findSong, looksLikeJunk, profileSong, songKey, songsByArtist, songsMatc
 import { findRecording, findRecordingLoose, findRecordingNear, recordingsTitled, useMbCache } from '../lib/musicbrainz.js';
 import { logJudged } from '../lib/songs/judged.js';
 import { monthTokens, recordTokens, recordWhy } from '../lib/usage.js';
-import { buildCrowdJudgePrompt, crowdVerdict, judgedReaction, unknownReaction, localCrowdVerdict, parseCrowdVerdict, tierInText, REQUESTS_PER_NIGHT, ENCORE } from '../lib/puzzles/crowd.js';
+import { buildCrowdJudgePrompt, crowdVerdict, judgedReaction, unknownReaction, localCrowdVerdict, parseCrowdVerdict, tierInText, unlistedTitleVerdict, REQUESTS_PER_NIGHT, ENCORE } from '../lib/puzzles/crowd.js';
 
 async function judgeWithRaia(promptText, answer) {
   const prompt = buildJudgePrompt(promptText, answer, taskRules('judge'));
@@ -224,8 +224,9 @@ async function judgeCrowd(store, cfg, request, body, date) {
   const today = todayIn(cfg.timeZone);
   // A keyboard mash or "idk" isn't a song.
   if (unknownTitle && looksLikeJunk(answer)) local = { verdict: crowdVerdict('CLEARED_THE_FLOOR', '', judgedReaction('CLEARED_THE_FLOOR', req, answer)), why: 'not a song' };
-  // Only an artist's name: their song that fits the request best.
-  if (!local && unknownTitle) local = artistOnly(req, answer, encore);
+  // Only an artist's name: their song that fits the request best. Not on a title-word request (the Hurricane
+  // Party), where naming the song with the word in it is the whole game.
+  if (!local && unknownTitle && !req.inTitle) local = artistOnly(req, answer, encore);
   // Everything else is looked up in MusicBrainz (see lookUp).
   let found = { listed: true };
   if (!local && unknownTitle) {
@@ -235,6 +236,12 @@ async function judgeCrowd(store, cfg, request, body, date) {
   }
   const route = local ? 'local' : routePick(cfg.judgeMode, { real: Boolean(found.real), reached: found.reached !== false, listed: Boolean(found.listed) });
   if (route === 'not-a-song') local = { verdict: crowdVerdict('CLEARED_THE_FLOOR', '', judgedReaction('CLEARED_THE_FLOOR', req, answer)), why: 'not a song: MusicBrainz has no recording with that title' };
+  // A title-word request is scored from the title alone, so a real song the list doesn't know is scored here too.
+  // MusicBrainz's full name can still be a song the list knows ("Mr. Blue Sky by ELO" is Electric Light Orchestra's).
+  if (!local && req.inTitle && found.real) {
+    const known = findSong(`${found.real.title} by ${found.real.artist}`);
+    local = (known && localCrowdVerdict(req, answer, { encore, song: known })) || unlistedTitleVerdict(req, found.real, answer);
+  }
   const logLocal = (v, why) => {
     const logKey = `cd:cclocal:${date}`;
     return [
@@ -244,7 +251,7 @@ async function judgeCrowd(store, cfg, request, body, date) {
     ];
   };
   if (local) {
-    if (local.song?.profiled) await logJudged(store, date, answer, local.verdict).catch(() => null);
+    if (local.song?.profiled || local.unlisted) await logJudged(store, date, answer, local.verdict).catch(() => null);
     await store.pipeline([['SET', key, JSON.stringify(local.verdict), 'NX', 'EX', VERDICT_TTL_SECONDS], ...logLocal(local.verdict, local.why)]);
     if (route === 'not-a-song') await recordWhy(store, today, 'no judge: not a real song').catch(() => null);
     return json({ ...local.verdict, cached: false });
@@ -264,6 +271,9 @@ async function judgeCrowd(store, cfg, request, body, date) {
     return json({ ...v, cached: false });
   };
   if (route === 'fallback') return withoutJudge('judge is off', true);
+  // Title-word requests never use the judge. What's left is a pick MusicBrainz didn't answer about in time:
+  // scored as a song the crowd doesn't know, and not saved, so trying again can look it up.
+  if (req.inTitle) return withoutJudge('title-word request, MusicBrainz did not answer', false);
   if (cfg.judgeMonthlyTokens && (await monthTokens(store, today, 'judge').catch(() => 0)) >= cfg.judgeMonthlyTokens) return withoutJudge('monthly token limit', true);
   // Two players naming the same new song at once: the second waits for the first one's verdict.
   if ((await store.cmd('SET', `${key}:lock`, '1', 'NX', 'EX', 30).catch(() => 'OK')) !== 'OK') {

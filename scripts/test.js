@@ -288,6 +288,16 @@ async function main() {
         check('only the current era of the time-travel venue animates (phones stay smooth)', /\.scene-timewarp\.lv-5 \.era:not\(\.e5\) \*/.test(readFileSync(path.join(root, 'public/crowd-control/venues.css'), 'utf8')));
         check('the time-travel venue draws all six eras', (box.window.CCVenues.timewarp.art(rr, { ground: () => '' }).match(/class="era e\d[^"]* rng"/g) || []).length === 6);
       }
+      {
+        const { titleHas } = await import('../lib/songs/index.js');
+        const { powerCuts, ROOM_PICKS, SCENE_TITLES, withSceneTitles } = await import('../lib/puzzles/crowd.js');
+        check('title words: prefixes, suffixes and exclusions', titleHas('Thunderstruck', ['thunder*']) && titleHas("Greased Lightnin'", ['lightning*']) && titleHas('Flashlight', ['*light']) && !titleHas('Somewhere Over the Rainbow', ['rain*', '!rainbow*']) && !titleHas('Me Gusta', ['gust']) && !titleHas('Sunday Morning', ['sun*', '!sunday*']) && titleHas('Here Comes the Sun', ['sun*', '!sunday*']));
+        check('the Hurricane Party lives in Tornado Alley, and tomorrow (Nov 18) is picked for it', Object.keys(SCENE_TITLES).join() === 'storm' && ROOM_PICKS['2026-11-18'] === 'storm');
+        check('the power cuts are the same for everyone on a night, and change from night to night', JSON.stringify(powerCuts('storm', '2026-11-18')) === JSON.stringify(powerCuts('storm', '2026-11-18')) && new Set(['2026-11-18', '2026-11-19', '2026-11-20', '2026-11-21', '2026-11-22'].map((d) => JSON.stringify(powerCuts('storm', d)))).size > 1 && powerCuts('club', '2026-11-18').length === 0);
+        const five = [0, 1, 2, 3, 4].map((k) => ({ name: `P${k}`, text: k === 0 ? 'The rain is coming in sideways!' : 'Play something!' }));
+        const pinned = withSceneTitles('storm', five, { name: 'The whole crowd', text: 'ONE MORE!' });
+        check('a request that already names its word is left as written', pinned.requests[0].text === 'The rain is coming in sideways!' && pinned.requests[1].text === 'Play something! (WIND or BREEZE in the title)' && withSceneTitles('club', five, {}).requests[1].text === 'Play something!');
+      }
       check('every venue file draws a backdrop without errors', Object.entries(box.window.CCVenues).every(([, v]) => { try { return v.art(rr, { stars: () => '', rays: () => '', ground: () => '', stringLights: () => '', pick: (q, l) => l[0], FLOOR_TRAP: '' }).length > 500; } catch { return false; } }));
     }
     check('the song list has 3,000+ songs', allSongs().length >= 3000, String(allSongs().length));
@@ -570,6 +580,43 @@ async function main() {
     check('with the key, picks for the preview are accepted', (r.status === 200 && Boolean(r.data.tier)) || r.data.error === 'rate_limited', JSON.stringify(r.data));
     r = await call(base, 'POST', '/api/puzzle', { body: { game: 'crowd', date: tmrw, score: 300, playerId: 'preview-player', practice: true, key: ADMIN } });
     check('a finished preview is not counted', r.status === 200 && (r.data.scores?.total || 0) === 0, JSON.stringify(r.data));
+
+    console.log('The Hurricane Party (Tornado Alley)');
+    {
+      const day = addDays(today, 3);
+      r = await call(base, 'GET', `/api/admin/venue?key=${ADMIN}&date=${day}&room=storm`);
+      check('Tornado Alley can be picked for a night ahead', r.status === 200 && r.data.room === 'storm', JSON.stringify(r.data));
+      const before = mock.prompts.length;
+      r = await call(base, 'GET', `/api/puzzle?game=crowd&date=${day}&key=${ADMIN}`);
+      const pz = r.data.puzzle || {};
+      const writerPrompt = mock.prompts.slice(before).find((p) => /^TASK: CROWD$/m.test(p)) || '';
+      check('the writer is told the night is a Hurricane Party with a weather word for each request', /HURRICANE PARTY/.test(writerPrompt) && /request 1 RAIN/.test(writerPrompt) && /SUN, SKY or RAINBOW/.test(writerPrompt));
+      check('a Tornado Alley night is a Hurricane Party: each request shows its word, in the order the storm builds', pz.scene === 'storm' && pz.level?.name === 'Hurricane Party' && (pz.requests || []).map((q) => q.rule).join('|') === 'RAIN|WIND or BREEZE|THUNDER or LIGHTNING|LIGHT, ELECTRIC or POWER|STORM, HURRICANE or TORNADO' && pz.encore?.rule === 'SUN, SKY or RAINBOW', JSON.stringify(pz).slice(0, 300));
+      check('the lists of words that count stay on the server', !JSON.stringify(pz).includes('inTitle') && !JSON.stringify(pz).includes('rain*'));
+      check('a request the writer wrote without its word gets the word added, and the encore asks for the sun', (pz.requests || []).every((q) => q.text.toLowerCase().includes(q.rule.split(/,| or /)[0].toLowerCase())) && /sun is out/i.test(pz.encore?.text || ''));
+      check('the power cuts out twice, always during the power request and never during the first', (pz.power || []).length === 2 && pz.power.some((p) => p.i === 3) && pz.power.every((p) => p.i > 0 && p.i < 5 && p.at >= 5 && p.at <= 11 && p.cut === 5));
+      const judgedBefore = mock.prompts.filter((p) => /^Pick: /m.test(p)).length;
+      const pick = async (index, answer) => (await call(base, 'POST', '/api/judge', { body: { game: 'crowd', date: day, index, answer, key: ADMIN }, headers: { 'x-real-ip': '10.7.7.7' } })).data;
+      const rain = await pick(0, 'Purple Rain');
+      check('a song with the word in its title fills the floor', rain.tier === 'FLOOR_FILLER' && rain.canonical === 'Purple Rain - Prince', JSON.stringify(rain));
+      const shared = await pick(0, 'Rain');
+      check('a title several songs share still fills the floor', shared.tier === 'FLOOR_FILLER', JSON.stringify(shared));
+      const umbrella = await pick(0, 'Umbrella by Rihanna');
+      check('a close word (an umbrella for rain) is a crowd pleaser', umbrella.tier === 'CROWD_PLEASER', JSON.stringify(umbrella));
+      const artistOnly = await pick(0, 'Prince');
+      check('typing only an artist does not pick their rain song for you', artistOnly.tier !== 'FLOOR_FILLER', JSON.stringify(artistOnly));
+      const band = await pick(1, 'September by Earth, Wind & Fire');
+      check('the word in the band name, not the title, is a mixed reaction with a nudge', band.tier === 'MIXED_REACTION' && /artist's name/.test(band.reaction), JSON.stringify(band));
+      const men = await pick(0, "It's Raining Men by The Weather Girls");
+      check('the famous version of a weather song is in the list', men.tier === 'FLOOR_FILLER' && /Weather Girls/.test(men.canonical), JSON.stringify(men));
+      const tina = await pick(4, 'Rock You Like a Hurricane');
+      check('the big storm request fills the floor with a hurricane', tina.tier === 'FLOOR_FILLER', JSON.stringify(tina));
+      const sun = await pick(5, 'Here Comes the Sun');
+      check('the encore fills the floor with the sun', sun.tier === 'FLOOR_FILLER', JSON.stringify(sun));
+      const unknown = await pick(2, 'Real Song 9 by The Nobodies');
+      check('a real song the list doesn\'t know, with no thunder in its title, is a mixed reaction', unknown.tier === 'MIXED_REACTION', JSON.stringify(unknown));
+      check('no Hurricane Party pick ever reaches the judge', mock.prompts.filter((p) => /^Pick: /m.test(p)).length === judgedBefore);
+    }
 
     console.log('Static site');
     {
