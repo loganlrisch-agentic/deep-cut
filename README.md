@@ -1,6 +1,12 @@
 # Deep Cut Daily
 
-Five free daily music games at deepcutdaily.com: Deep Cut, Crowd Control, Rewind, Lip Sync and Throwback.
+**Play it at [deepcutdaily.com](https://deepcutdaily.com).**
+
+Crowd Control is a free daily music game. You're the DJ at a different gig every night, and the crowd sends requests that you answer with real songs. Good picks pull people onto the floor, and bad ones (or a troll pick) clear it.
+
+The site launched with five games (Deep Cut, Crowd Control, Rewind, Lip Sync and Throwback). It now runs Crowd Control only. The code for the other puzzle games is still in `lib/puzzles/` and `raia/tasks/`.
+
+Built as the final project for a raia AI-agents course: two raia agents write each day's gig and judge song picks that aren't in the site's own list of about 25,000 songs. As of November 2026, the judge used about 2,000 tokens per judged answer (down from about 22,000), stopped every cheat attempt in testing, and the email list passed 100 sign-ups.
 
 - **raia** runs two agents: the writer makes every game's daily puzzle, and the judge scores Deep Cut answers and Crowd Control song picks.
 - **Vercel** hosts the site and runs the `api/` functions, plus a nightly job (about 9 PM Eastern) that makes tomorrow's puzzles. If it ever misses, the first visitor of the day triggers that game's puzzle.
@@ -23,8 +29,8 @@ To use your real agent locally, copy `.env.example` to `.env.local` and fill in 
 
 | Path | What it does |
 | --- | --- |
-| `public/index.html` | The hub that lists every game |
-| `public/deep-cut/`, `crowd-control/`, `rewind/`, `lip-sync/`, `throwback/` | One page per game (HTML, CSS and JavaScript, no build step) |
+| `public/index.html` | Crowd Control (HTML, CSS and JavaScript, no build step) |
+| `public/crowd-control/` | The game's stage, venues (a different one each night) and sound |
 | `public/shared.css`, `public/shared.js` | Look, email sign-up, practice mode, share and score bars used by every game |
 | `public/about.html` | Scoring and privacy page |
 | `api/today.js` | `GET` today's prompts and the scoring tiers |
